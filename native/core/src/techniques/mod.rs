@@ -1,4 +1,5 @@
 //! Read-only finders share a registry. Only the dispatcher can commit a deduction.
+mod advanced;
 mod combinations;
 mod fish;
 mod gsp;
@@ -90,10 +91,262 @@ const REGISTRY: &[Technique] = &[
         weight: 40,
         find: links::kite,
     },
+    Technique {
+        key: "emptyRectangle",
+        weight: 40,
+        find: advanced::empty,
+    },
+    Technique {
+        key: "eriPair",
+        weight: 43,
+        find: advanced::eri,
+    },
+    Technique {
+        key: "wWing",
+        weight: 44,
+        find: advanced::w_wing,
+    },
+    Technique {
+        key: "xyWing",
+        weight: 42,
+        find: advanced::xy,
+    },
+    Technique {
+        key: "xyzWing",
+        weight: 43,
+        find: advanced::xyz,
+    },
+    Technique {
+        key: "xyzRing",
+        weight: 47,
+        find: advanced::xyz_ring,
+    },
+    Technique {
+        key: "bugPlusN",
+        weight: 50,
+        find: advanced::bug,
+    },
+    Technique {
+        key: "bivalueOddagon",
+        weight: 51,
+        find: advanced::oddagon,
+    },
+    Technique {
+        key: "wxyzWing",
+        weight: 46,
+        find: advanced::wxyz,
+    },
+    Technique {
+        key: "uniqueRectangle",
+        weight: 45,
+        find: advanced::rectangle,
+    },
+    Technique {
+        key: "uniqueLoop",
+        weight: 50,
+        find: advanced::unique_loop,
+    },
+    Technique {
+        key: "extendedRectangle",
+        weight: 52,
+        find: advanced::extended,
+    },
+    Technique {
+        key: "finnedXWing",
+        weight: 43,
+        find: advanced::finned::<2>,
+    },
+    Technique {
+        key: "finnedSwordfish",
+        weight: 45,
+        find: advanced::finned::<3>,
+    },
+    Technique {
+        key: "finnedJellyfish",
+        weight: 47,
+        find: advanced::finned::<4>,
+    },
+    Technique {
+        key: "sueDeCoq",
+        weight: 55,
+        find: advanced::sue,
+    },
+    Technique {
+        key: "fireworks",
+        weight: 57,
+        find: advanced::fireworks,
+    },
+    Technique {
+        key: "brokenWing",
+        weight: 53,
+        find: advanced::broken,
+    },
+    Technique {
+        key: "xChain",
+        weight: 50,
+        find: advanced::x_chain,
+    },
+    Technique {
+        key: "xyChain",
+        weight: 52,
+        find: advanced::xy_chain,
+    },
+    Technique {
+        key: "aic",
+        weight: 70,
+        find: advanced::links_als::find::<41>,
+    },
+    Technique {
+        key: "groupedAic",
+        weight: 73,
+        find: advanced::links_als::find::<42>,
+    },
+    Technique {
+        key: "alsXZ",
+        weight: 60,
+        find: advanced::links_als::find::<43>,
+    },
+    Technique {
+        key: "alsXYWing",
+        weight: 64,
+        find: advanced::links_als::find::<44>,
+    },
+    Technique {
+        key: "alsWWing",
+        weight: 64,
+        find: advanced::links_als::find::<45>,
+    },
+    Technique {
+        key: "ahsXZ",
+        weight: 62,
+        find: advanced::links_als::find::<46>,
+    },
+    Technique {
+        key: "ahsXYWing",
+        weight: 66,
+        find: advanced::links_als::find::<47>,
+    },
+    Technique {
+        key: "ahsWWing",
+        weight: 66,
+        find: advanced::links_als::find::<48>,
+    },
+    Technique {
+        key: "alsChain",
+        weight: 65,
+        find: advanced::links_als::find::<49>,
+    },
+    Technique {
+        key: "ahsChain",
+        weight: 68,
+        find: advanced::links_als::find::<50>,
+    },
+    Technique {
+        key: "deathBlossom",
+        weight: 75,
+        find: advanced::fish_blossom::find::<51>,
+    },
+    Technique {
+        key: "complexSwordfish",
+        weight: 62,
+        find: advanced::fish_blossom::find::<52>,
+    },
+    Technique {
+        key: "complexJellyfish",
+        weight: 67,
+        find: advanced::fish_blossom::find::<53>,
+    },
+    Technique {
+        key: "complexSquirmbagFish",
+        weight: 72,
+        find: advanced::fish_blossom::find::<54>,
+    },
+    Technique {
+        key: "blossomLoop",
+        weight: 78,
+        find: advanced::fish_blossom::find::<55>,
+    },
+    Technique {
+        key: "complexAic",
+        weight: 80,
+        find: advanced::fish_blossom::find::<56>,
+    },
+    Technique {
+        key: "cellRegionFC",
+        weight: 93,
+        find: advanced::forcing::find::<57>,
+    },
+    Technique {
+        key: "whip",
+        weight: 85,
+        find: advanced::forcing::find::<58>,
+    },
+    Technique {
+        key: "gWhip",
+        weight: 89,
+        find: advanced::forcing::find::<59>,
+    },
+    Technique {
+        key: "dynamicChain",
+        weight: 106,
+        find: advanced::forcing::find::<60>,
+    },
+    Technique {
+        key: "braid",
+        weight: 92,
+        find: advanced::forcing::find::<61>,
+    },
+    Technique {
+        key: "gBraid",
+        weight: 96,
+        find: advanced::forcing::find::<62>,
+    },
+    Technique {
+        key: "skLoop",
+        weight: 100,
+        find: advanced::large_patterns::find::<63>,
+    },
+    Technique {
+        key: "msls",
+        weight: 103,
+        find: advanced::large_patterns::find::<64>,
+    },
+    Technique {
+        key: "multifish",
+        weight: 98,
+        find: advanced::large_patterns::find::<65>,
+    },
+    Technique {
+        key: "juniorExocet",
+        weight: 104,
+        find: advanced::large_patterns::find::<66>,
+    },
+    Technique {
+        key: "seniorExocet",
+        weight: 105,
+        find: advanced::large_patterns::find::<67>,
+    },
+    Technique {
+        key: "weakExocet",
+        weight: 105,
+        find: advanced::large_patterns::find::<68>,
+    },
+    Technique {
+        key: "tripletOddagon",
+        weight: 82,
+        find: advanced::large_patterns::find::<69>,
+    },
 ];
 
+// #70 is a catalogued, explicit answer reveal, not a human deduction. It has
+// no finder, rating or access path from any of the other 63 techniques.
+const REVEAL_KEY: &str = "bruteForce";
+
 pub fn keys() -> impl Iterator<Item = &'static str> {
-    REGISTRY.iter().map(|t| t.key)
+    REGISTRY
+        .iter()
+        .map(|t| t.key)
+        .chain(std::iter::once(REVEAL_KEY))
 }
 
 #[derive(Debug, Serialize, Clone, Copy, PartialEq, Eq)]
@@ -213,8 +466,9 @@ pub fn search(board: &Board, order: &[String], all: bool) -> Result<Vec<(Finding
     scan(board, order, all, false)
 }
 
-/// Explicit opt-in for interactive hints only. Never count an answer reveal
-/// as a technique, include one in a list, or use one during assessment.
+/// Interactive mode may offer a correction or an explicitly identified reveal.
+/// A mixed technique list and logical assessment never include an answer reveal;
+/// selecting only the named search fallback is an explicit reveal request.
 pub fn hint(board: &Board, order: &[String], all: bool) -> Result<Vec<(Finding, Board)>, Error> {
     scan(board, order, all, true)
 }
@@ -243,15 +497,29 @@ fn scan(
             return Err(Error::WrongExclusion);
         }
     }
+    // Selecting only the named search fallback opts into an answer reveal.
+    // A saved/default catalog containing that key is NOT such a request.
+    // In particular it never appears in a list of ordinary available moves.
+    if order.len() == 1 && order[0] == REVEAL_KEY {
+        let result = search_reveal(board, &answer)?;
+        return if view.is_some() {
+            reconcile_entries(original, &answer, result)
+        } else {
+            Ok(result)
+        };
+    }
     let mut chain = Vec::with_capacity(REGISTRY.len());
     for (index, key) in order.iter().enumerate() {
+        if order[..index].contains(key) {
+            return Err(Error::UnknownTechnique);
+        }
+        if key == REVEAL_KEY {
+            continue;
+        }
         let technique = REGISTRY
             .iter()
             .find(|t| t.key == key)
             .ok_or(Error::UnknownTechnique)?;
-        if order[..index].contains(key) {
-            return Err(Error::UnknownTechnique);
-        }
         chain.push(technique);
     }
     let mut result = vec![];
@@ -293,6 +561,29 @@ fn scan(
     Ok(result)
 }
 
+/// The caller validated uniqueness, current entries and erased candidates.
+/// As in the offline catalog, minimize live candidates; tied cells are
+/// visited in row-major order. No search result enters logical detection.
+fn search_reveal(board: &Board, answer: &Grid) -> Result<Vec<(Finding, Board)>, Error> {
+    let Some(cell) = (0..81)
+        .filter(|&i| board.grid.0[i] == 0 && board.masks[i] & bit(answer.0[i]) != 0)
+        .min_by_key(|&i| board.masks[i].count_ones())
+    else {
+        return Ok(vec![]);
+    };
+    let mut step = Deduction::fill(cell, answer.0[cell], None);
+    step.kind = Some("searchReveal");
+    step.pattern.push(cell);
+    let next = step.apply(board, answer)?;
+    Ok(vec![(
+        Finding {
+            technique: REVEAL_KEY,
+            step,
+        },
+        next,
+    )])
+}
+
 /// Check the natural deduction first. Offer a correction only when its fill
 /// or first relevant elimination actually reaches a wrong cell. Preserve all
 /// other guesses on the real board and deduplicate fixes in list mode.
@@ -330,7 +621,24 @@ fn reconcile_entries(
 }
 
 pub fn advanced_order() -> Vec<&'static str> {
-    let mut chain = REGISTRY.iter().collect::<Vec<_>>();
+    let mut logical = by_weight(REGISTRY);
+    logical.push(REVEAL_KEY);
+    logical
+}
+
+// Until Kotlin has labels and explanations, keep the Android contract
+// stable while Rust callers can use the complete registry.
+const ANDROID_COUNT: usize = 14;
+pub fn android_catalog() -> (Vec<&'static str>, Vec<&'static str>) {
+    let supported = &REGISTRY[..ANDROID_COUNT];
+    (
+        supported.iter().map(|t| t.key).collect(),
+        by_weight(supported),
+    )
+}
+
+fn by_weight(registry: &[Technique]) -> Vec<&'static str> {
+    let mut chain = registry.iter().collect::<Vec<_>>();
     chain.sort_by_key(|t| std::cmp::Reverse(t.weight));
     chain.into_iter().map(|t| t.key).collect()
 }
@@ -360,6 +668,14 @@ pub fn assess(grid: Grid) -> Result<Assessment, Error> {
 /// Always start from original clues, independent of hint preferences.
 /// Weights are tenths of a point. An incomplete trace is not a final rating.
 pub fn evaluate(grid: Grid) -> Result<Evaluation, Error> {
+    evaluate_with(grid, REGISTRY)
+}
+
+pub fn evaluate_android(grid: Grid) -> Result<Evaluation, Error> {
+    evaluate_with(grid, &REGISTRY[..ANDROID_COUNT])
+}
+
+fn evaluate_with(grid: Grid, registry: &[Technique]) -> Result<Evaluation, Error> {
     let (result, differences) = crate::inspect(&grid)?;
     let answer = match result {
         Check::Unique(solution) => solution,
@@ -369,7 +685,7 @@ pub fn evaluate(grid: Grid) -> Result<Evaluation, Error> {
     let mut board = Board::new(grid);
     let mut report = Assessment::default();
     while board.grid != answer {
-        let Some((tech, step)) = REGISTRY
+        let Some((tech, step)) = registry
             .iter()
             .find_map(|t| (t.find)(&board).map(|s| (t, s)))
         else {
