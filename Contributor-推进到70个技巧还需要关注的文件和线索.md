@@ -1,5 +1,8 @@
 # Contributor：推进到 70 个数独技巧还需要关注的文件和线索
 
+> **历史记录。** 下文保留该批次的统计、行号与待办。合并后的 `main` 已补齐 #1、#14–18，现为 69 项逻辑与 1 项显式揭晓。Android 保留 14 项。最新实现和验证范围见 [Rust 技巧目录](NATIVE.md#rust-技巧目录) 与[逻辑基准](逻辑基准.md)。
+
+
 审计基线：`Codex-Kotlin/Native/Kotlin/Collaborator/yzf-21-40`，提交 [`9a4df32d`](https://github.com/Serpens-HBC672/Sudoku-Research/commit/9a4df32d4738a592b6258397c9810ebc8b662dfd)。原网页基线为 [`1338524a448d` 的可读 JS](https://github.com/Serpens-HBC672/Sudoku-Research/blob/1338524a448dc6d6a3b6d662061b262bb806572e/wasm-migration/oracle/sudoku.html#L7632-L7689)，另核对同提交的 [AssemblyScript finder](https://github.com/Serpens-HBC672/Sudoku-Research/blob/1338524a448dc6d6a3b6d662061b262bb806572e/wasm-migration/assembly/basic-finders.ts)。离线参照为私有 YZF-70 的 `tests/techniques.json`、`src/keys.hpp`、`INDEX.md`、各条目说明和调度分支。只记录名字、定位和核对结果，不提交附件、其源码、私有题面或逐格结果。
 
 ## 结论：差六个目录项，不是差七套算法

@@ -1,10 +1,13 @@
 # Contributor：数独技巧 41–70，Rust 与两个参考实现的差异
 
+> **历史记录。** 下文保留该批次的统计、行号与待办。合并后的 `main` 已补齐 #1、#14–18，现为 69 项逻辑与 1 项显式揭晓。Android 保留 14 项。最新实现和验证范围见 [Rust 技巧目录](NATIVE.md#rust-技巧目录) 与[逻辑基准](逻辑基准.md)。
+
+
 ## 编号与入口
 
 基线是协作者分支的 `01a8c218`。该分支已经有 34 个入口，最后一个是离线目录第 40 项 XY-Chain。下面的编号沿用**离线目录**，不是把旧网页的技巧数组重新编号。Rust 的前 34 个键保留原顺序；后面是 29 个逻辑技巧和 1 个显式搜索揭示入口。Android 保留原有 14 项，不修改 Kotlin、JNI、UI、工作流、签名或发布流程。
 
-旧网页对照的是 [固定提交的可读 JavaScript](https://github.com/Serpens-HBC672/Sudoku/blob/1338524a448dc6d6a3b6d662061b262bb806572e/wasm-migration/oracle/sudoku.html)：`TECHNIQUE_CHAIN`、`findTechniqueFromMasks` 及对应 finder。链、ALS、四色关系、Exocet 与多扇区结构还可对照同次提交的 `wasm-migration/assembly/`。旧网页的 `medusa3D` 是多数字共轭双色图，不是另一个离线注册号；`niceLoop` 也不是花环的翻译。旧网页把动态强制链分成 Nishio、unary、multiple 三个入口，不能据此将 Whip、Braid 及其广义形式合并。
+旧网页对照的是 [固定提交的可读 JavaScript](https://github.com/Serpens-HBC672/Sudoku-Research/blob/1338524a448dc6d6a3b6d662061b262bb806572e/wasm-migration/oracle/sudoku.html)：`TECHNIQUE_CHAIN`、`findTechniqueFromMasks` 及对应 finder。链、ALS、四色关系、Exocet 与多扇区结构还可对照同次提交的 `wasm-migration/assembly/`。旧网页的 `medusa3D` 是多数字共轭双色图，不是另一个离线注册号；`niceLoop` 也不是花环的翻译。旧网页把动态强制链分成 Nishio、unary、multiple 三个入口，不能据此将 Whip、Braid 及其广义形式合并。
 
 ## 什么算正确
 

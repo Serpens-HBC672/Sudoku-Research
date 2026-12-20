@@ -1,10 +1,13 @@
 # 双线风筝之后的 20 项 Rust 技巧
 
+> **历史记录。** 下文保留该批次的统计、行号与待办。合并后的 `main` 已补齐 #1、#14–18，现为 69 项逻辑与 1 项显式揭晓。Android 保留 14 项。最新实现和验证范围见 [Rust 技巧目录](NATIVE.md#rust-技巧目录) 与[逻辑基准](逻辑基准.md)。
+
+
 本批以 `main` 的 `94ba7a65` 为起点。按 YZF-70 的编号 21–40 接在既有 14 项之后。编号与 Rust 数组下标不同。Rust 的 `keys()`、排序、单项查找、提示、列表和评估共用 34 项注册表。Android 仍使用原有 14 项目录和评估范围，避免界面收到缺少名称与讲解的默认项。JNI 消息格式不变。
 
 ## 复核方法
 
-- 旧版取自 [legacy/web-final 的 sudoku.html](https://github.com/Serpens-HBC672/Sudoku/blob/1338524a448dc6d6a3b6d662061b262bb806572e/wasm-migration/oracle/sudoku.html)，检查 `TECHNIQUE_CHAIN`、`findTechniqueFromMasks` 和对应查找函数。另核对同一版本的 `assembly/basic-finders.ts`、`sdc-finder.ts` 和 `firework-finders.ts`。
+- 旧版取自 [legacy/web-final 的 sudoku.html](https://github.com/Serpens-HBC672/Sudoku-Research/blob/1338524a448dc6d6a3b6d662061b262bb806572e/wasm-migration/oracle/sudoku.html)，检查 `TECHNIQUE_CHAIN`、`findTechniqueFromMasks` 和对应查找函数。另核对同一版本的 `assembly/basic-finders.ts`、`sdc-finder.ts` 和 `firework-finders.ts`。
 - 用旧版加载器从相同初盘生成掩码，传入原始已知数，逐键调用查找函数。对照附件各项自带的示例结果，把删数展开成格号和数字的集合。合并入口只要有一个对应子型返回相同集合即记作相同。不以扫描顺序或命中率判正误。
 - 下表“相同、不同、未命中”比较的是 **JS 和离线参考样例**。共 11 组可映射，其中相同 3 组，双方均命中但删数不同 4 组，JS 未命中 4 组。另 9 项没有等价的独立 JS 键。附件中 19 项有正例，BUG+n 只有未命中记录。独立按最少候选优先回溯，逐项核对唯一解与 37 个参考动作，均保留正解。未向远端提供附件题面或工具，未在这些私有输入上直接运行 Rust。
 - 另对仓库 57 道公开初盘独立回溯至第二解或搜索结束，均为唯一解且与题库一致。上述映射涉及 16 个旧版键，在公开初盘共返回 126 个步骤，未发现删掉题库正解的情况。JS 只作行为参考。Rust 的测试使用独立构造的候选图和公开基准，保留旧版 798 个初盘对照。

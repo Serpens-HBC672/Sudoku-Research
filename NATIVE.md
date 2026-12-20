@@ -1,6 +1,6 @@
 # 数独 · Android 原生迁移
 
-常规改动可直接在最新 `main` 开发并验证。高风险、复杂改动可另开主题分支，合并请求的目标选 `main`。原生迁移起点保留在 `Codex-Kotlin/android-native`。旧版定格在 [legacy/web-final](https://github.com/Serpens-HBC672/Sudoku/tree/legacy/web-final)（`1338524`），旧 APK 仍可从 [v3.23.3-rc.3](https://github.com/Serpens-HBC672/Sudoku/releases/tag/v3.23.3-rc.3) 下载。
+常规改动可直接在最新 `main` 开发并验证。高风险、复杂改动可另开主题分支，合并请求的目标选 `main`。原生迁移起点保留在 `Codex-Kotlin/android-native`。旧版定格在 [legacy/web-final](https://github.com/Serpens-HBC672/Sudoku-Research/tree/legacy/web-final)（`1338524`），旧 APK 仍可从 [v3.23.3-rc.3](https://github.com/Serpens-HBC672/Sudoku-Research/releases/tag/v3.23.3-rc.3) 下载。
 
 ## 运行与验证
 
@@ -22,9 +22,9 @@ cargo test --workspace --locked
 
 ## 获取安装包
 
-- [Android native](https://github.com/Serpens-HBC672/Sudoku/actions/workflows/android-native.yml) 在 main、迁移分支的提交和指向它们的合并请求上运行。打开一次成功的运行，在 Artifacts 下载 `Sudoku-Android-Preview` 并解压，手机安装 `-android-test.apk`。GitHub 要求登录才能下载工作流产物，预览件保留 14 天。
+- [Android native](https://github.com/Serpens-HBC672/Sudoku-Research/actions/workflows/android-native.yml) 在 main、迁移分支的提交和指向它们的合并请求上运行。打开一次成功的运行，在 Artifacts 下载 `Sudoku-Android-Preview` 并解压，手机安装 `-android-test.apk`。GitHub 要求登录才能下载工作流产物，预览件保留 14 天。
 - 测试包可与旧版并排安装。不同运行可能使用不同的临时测试签名，无法覆盖安装时先导出测试盘面，再只卸载测试版。`unsigned-internal` 是短期签名输入，不能直接安装。
-- 正式签名包名仍为 `io.github.serpenshbc672.sudoku`。它会更新签名一致的旧版。**旧网页存档尚未迁移**，请先导出重要题面。原生版当前支持 14 种技巧，回退旧版本可能需要卸载。建议先试用独立测试版。
+- 正式签名包名仍为 `io.github.serpenshbc672.sudoku`。它会更新签名一致的旧版。**旧网页存档尚未迁移**，请先导出重要题面。Android 界面当前支持 14 种技巧，回退旧版本可能需要卸载。建议先试用独立测试版。
 
 ### 真机并排对照
 
@@ -38,7 +38,7 @@ cargo test --workspace --locked
 
 ## 正式签名与发布
 
-在 [Android Release (Native)](https://github.com/Serpens-HBC672/Sudoku/actions/workflows/native-release.yml) 点击 Run workflow，选择 **main**。输入新版本标签，例如 `v4.0.0-alpha.1`。
+在 [Android Release (Native)](https://github.com/Serpens-HBC672/Sudoku-Research/actions/workflows/native-release.yml) 点击 Run workflow，选择 **main**。输入新版本标签，例如 `v4.0.0-alpha.1`。
 
 | 操作 | 结果 |
 | --- | --- |
@@ -85,11 +85,11 @@ cargo test --workspace --locked
 - 初次启动跟随系统。每次选择外观都会自动保存。Android 12 起同步系统启动模式。重置快捷键不影响外观。W、A、S、D 默认分别对应上、左、下、右，X 清除单格。可改键并选择是否记住。方向、数字、退格和删除键保留。文本框编辑时不截获按键。
 - 做题和自建的消息分别保存。消息以固定的 » 开头。计算、查看答案及提示预览临时接管显示，修改盘面后旧报告和预览失效。消息色分为普通、提示、错误、成功。自动推理时固定消息框高度，长说明可以单独滚动。
 - 翻译在 `app/src/main/res/values-语言代码/` 中提供同名资源，参照默认目录的 `strings.xml`、`guidance.xml`、`app.xml` 中的字符串。保留参数编号和类型。稳定键、JNI 枚举、存档字段和 81 位盘面不翻译。检查长文案、字号、RTL 与读屏。中文坐标采用「第1行第1列」格式。
-- `Finding` 传输格号、数字、单元、填数或删除动作及可选对称信息。`Reasoning.kt` 负责讲解，`Highlights.kt` 生成绘制图层，`MessagePanel.kt` 选择当前反馈。它们不从自然语言中反推事实。注册新技巧时同时补权重、中文名、模板和标记测试。
+- `Finding` 传输格号、数字、单元、填数或删除动作及可选对称信息。`Reasoning.kt` 负责讲解，`Highlights.kt` 生成绘制图层，`MessagePanel.kt` 选择当前反馈。它们不从自然语言中反推事实。Rust 注册时补权重和证明测试。开放给 Android 时补中文名、模板和标记测试。
 
 ### 与归档版逐项核对
 
-行为基线是 [WASM 集成版](https://github.com/Serpens-HBC672/Sudoku/blob/legacy/web-final/wasm-migration/oracle/sudoku.html)。改动交互时，用一份固定题面依次走完下面三条路径。核对棋盘上的值、按钮能否操作和消息，三者必须一致。
+行为基线是 [WASM 集成版](https://github.com/Serpens-HBC672/Sudoku-Research/blob/legacy/web-final/wasm-migration/oracle/sudoku.html)。改动交互时，用一份固定题面依次走完下面三条路径。核对棋盘上的值、按钮能否操作和消息，三者必须一致。
 
 | 页面 | 操作和预期 |
 | --- | --- |
@@ -99,21 +99,37 @@ cargo test --workspace --locked
 
 在真机上交叉检查系统浅色和深色、应用跟随系统和手动指定。手动选定外观后结束进程再启动，检查系统启动画面、首帧和状态栏。只有主动选择跟随系统才恢复跟随。检查快速填数、连续撤销、滚动和切页，留意按钮是否短暂变灰或显示上一页的盘面。
 
+## Rust 技巧目录
+
+[注册表](native/core/src/techniques/mod.rs) 中有 69 个只读逻辑查找函数。`keys()` 和 `advanced_order()` 末尾另列 `bruteForce`，共 70 个独立键。原 63 项相对顺序不变。编号沿用 YZF 对照目录，查找与排序使用稳定键，尤其注意两种 Single 和显隐子集的历史次序。权重用于排序和内部评估，尚未完成 SE 校准。
+
+| 对照编号与键 | 判据和证据 | 实现 |
+| --- | --- | --- |
+| 1 · `fullHouse` | 行、列、宫依次扫描，恰好一空格且只有一个候选，返回所在单元 | [singles.rs](native/core/src/techniques/singles.rs) |
+| 14 · `jellyfish` | 四条基线的候选恰好落在四条覆盖线上，删除覆盖线中基线以外的同数 | [fish.rs](native/core/src/techniques/fish.rs) |
+| 15、16 · `almostPair`、`almostTriple` | 宫与行列交叉。N 个数在一侧被 N−1 格占用，在另一侧的交集外仅有 N−1 个位置。交集中必须且只能用一个，分别检查两侧可删候选 | [almost.rs](native/core/src/techniques/advanced/almost.rs) |
+| 17 · `bugOne` | 唯一三值格去掉额外候选后，每个空格双值，全部 27 个单元每个数出现 0 或 2 次。唯一解迫使额外候选为真 | [uniqueness.rs](native/core/src/techniques/advanced/uniqueness.rs) |
+| 18 · `avoidableRectangle` | 跨恰好两个宫，四角均非原始已知数。支持三角后填排除第四角的基本型，以及相邻两角后填、另两角仅有一个共同额外数的类型。其他变体待核 | [uniqueness.rs](native/core/src/techniques/advanced/uniqueness.rs) |
+
+- 严格逻辑回放用 `search(..., false)`。混合目录跳过 `bruteForce`，只有单独请求该键才按实时最少候选、行优先顺序揭晓一格。此时 `hint` 与 `search` 一样拒绝冲突、错填和误删正解。普通交互提示仍可纠错或给出 `advanced` 揭晓，均不参加评分。
+- `evaluate` 使用全部 69 项逻辑。`android_catalog` 与 `evaluate_android` 共同使用 `ANDROID_KEYS` 指定的原 14 项，避免插入 Rust 技巧改变 Android 的目录、提示顺序或评分。Android 的名称、图形讲解和新增键接入另行安排。
+- 在 `native/` 下执行 `cargo test --workspace --locked`，再执行 `cargo run --locked -p sudoku-core --example logic_benchmark > /tmp/sudoku-logic.jsonl`。详见[逻辑基准](逻辑基准.md)。六项分别在 57 道初盘上单查，连续回放逐步验证唯一解和候选。稀疏局部图、转置、反例和完整唯一解见 [advanced/tests.rs](native/core/src/techniques/advanced/tests.rs) 与 [regression.rs](native/core/tests/regression.rs)。
+
 ### 如何添加技巧
 
 1. 在 `native/core/src/techniques/` 里新增只读查找函数，签名为 `fn(&Board) -> Option<Deduction>`。参照 `singles.rs` 返回填数，或参照 `locked.rs` 返回完整的模式格与删候选列表。按原版遍历次序返回首个有效结果。
-2. 在 `mod.rs` 声明模块并将稳定的技巧键、权重和函数加入 `REGISTRY`。默认顺序由表中条目决定，与文件名、文件系统顺序和模块声明顺序无关。高级优先按权重稳定降序，同权重沿用注册顺序。提示、可用技巧列表、自动推理共用此注册表。使用默认顺序的用户跟随新版注册表，用户调整过的排序会保留，新键自动补在末尾。保持查找函数无副作用，禁止直接修改棋盘。
+2. 在 `mod.rs` 声明模块并将稳定的技巧键、权重和函数加入 `REGISTRY`。默认顺序由表中条目决定，与文件名、文件系统顺序和模块声明顺序无关。高级优先按权重稳定降序，同权重沿用注册顺序。Rust 提示、可用技巧列表和自动推理复用此表。Android 仅使用已接入的键。使用默认顺序的用户跟随新版注册表，用户调整过的排序会保留，新键自动补在末尾。保持查找函数无副作用，禁止直接修改棋盘。
 3. 调度器校验动作并返回预览及应用后的快照。严格搜索拒绝错填。交互提示先把错填临时视为空格，按正常技巧顺序查找。只有命中错格时才生成单格纠正，列表对同一格去重。无技巧时，自动推理停在候选最少的首个空格，按从左到右、从上到下打破平局。手动提示可再次确认揭晓。纠正及揭晓都不作为技巧注册或计分。
-4. 在 `Labels.kt` 关联技巧名资源，在 `Reasoning.kt` 选择讲解模板。把可见文字放到默认语言资源，再检查 `Highlights.kt` 与读屏说明。沿用已有填数或排除模型时可复用 JNI 协议。需要新字段时同步更新 Rust 输出、Kotlin 模型及往返测试。
+4. 开放给 Android 时，在 `Labels.kt` 关联技巧名资源，在 `Reasoning.kt` 选择讲解模板。把可见文字放到默认语言资源，再检查 `Highlights.kt` 与读屏说明。沿用已有填数或排除模型时可复用 JNI 协议。需要新字段时同步更新 Rust 输出、Kotlin 模型及往返测试。
 5. 贡献命中、未命中、顺序冲突和连续应用用例。基准数据 `first-findings.json` 按 `benchmark.txt` 区块顺序排列，每组仅列出命中的结果，缺失表示未命中。数据源是 `1338524` 的 `findTechniqueFromMasks`，保留技巧键、单元、模式格、数字和有序动作。为新技巧增加独立的对照数据，避免重写旧预期。
 
-## 第一阶段范围
+## Android 当前范围
 
 已接入唯一余数法、排除法、锁定候选（宫指向行列及反向）、GSP、显式与隐式数对、三数组、四数组、X 翼、剑鱼、摩天楼、双线风筝。可做题、导入导出、自建校验并挑战、查看答案、编辑候选、撤销与前进、调整提示顺序和切换主题。点「提示」预览，再点「揭晓数字」或「应用排除」提交。
 
 随机生成使用最少候选优先回溯，简单、中等、困难分别尝试挖去 40、51、57 格，优先保证唯一解，实际空格可能更少。独立的精确覆盖 DLX 负责校验和解答，找到第二解即停止。搜索超限会单独报错。
 
-后续工作包括空矩形、进阶鱼形、复杂链与其图形讲解、完整 SE 评级及真机性能评测。当前难度档只代表生成目标，不能据此推断 SE 分数。基准盘面中的历史耗时只供查阅。
+后续 Android 工作包括接入 Rust 的扩展目录、补齐图形讲解、完整 SE 评级及真机性能评测。当前难度档只代表生成目标，不能据此推断 SE 分数。基准盘面中的历史耗时只供查阅。
 
 自定义出题使用 17 至 45 个已知数。22 格以上先试最多 15 次挖空。低线索或达不到目标时，使用 `legacy/web-final` 集成版的 Gordon Royle 17 线索样本（`native/core/src/seeds17.txt`），随机做保解变换，再补到指定数量。该数据参与运行。基准和差分样本仍只参与测试。
 
