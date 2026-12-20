@@ -1,0 +1,9 @@
+Pinned original wasm; selected lines only, not contiguous decompilation.
+233031 func[1131]:
+ 233032: 07 7f                      | local[8..14] type=i32
+ 233034: 23 00                      | global.get 0
+ 233036: 41 d0 03                   | i32.const 464
+ 233039: 6b                         | i32.sub
+ 23303a: 22 08                      | local.tee 8
+ 23303c: 24 00                      | global.set 0
+ 233245: 10 aa 06                   |   call 810

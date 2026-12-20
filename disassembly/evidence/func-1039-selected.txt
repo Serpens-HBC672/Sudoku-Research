@@ -1,0 +1,8 @@
+Pinned original wasm; selected lines only, not contiguous decompilation.
+19b1b9 func[1039]:
+ 19b1ba: 6a 7f                      | local[4..109] type=i32
+ 19b1bc: 35 7e                      | local[110..162] type=i64
+ 19b1be: 23 00                      | global.get 0
+ 19b1c0: 41 b0 0a                   | i32.const 1328
+ 19b1c3: 6b                         | i32.sub
+ 19b1c4: 22 04                      | local.tee 4

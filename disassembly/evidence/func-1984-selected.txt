@@ -1,0 +1,9 @@
+Pinned original wasm; selected lines only, not contiguous decompilation.
+369f63 func[1984]:
+ 369f64: 0d 7f                      | local[3..15] type=i32
+ 369f66: 01 7e                      | local[16] type=i64
+ 369f68: 23 00                      | global.get 0
+ 369f6a: 41 40                      | i32.const 4294967232
+ 369f6c: 6a                         | i32.add
+ 369f6d: 22 04                      | local.tee 4
+ 36a8b7: 10 8c 0b                   |   call 1420

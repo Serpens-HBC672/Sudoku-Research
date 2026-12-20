@@ -1,0 +1,15 @@
+Pinned original wasm; selected lines only, not contiguous decompilation.
+122c25 func[808]:
+ 122c26: 2a 7f                      | local[5..46] type=i32
+ 122c28: 06 7e                      | local[47..52] type=i64
+ 122c2a: 23 00                      | global.get 0
+ 122c2c: 41 30                      | i32.const 48
+ 122c2e: 6b                         | i32.sub
+ 122c2f: 22 1d                      | local.tee 29
+ 122ff9: 10 8e 03                   |                         call 398
+ 12b71d: 10 8e 03                   |                       call 398
+ 12b732: 10 8e 03                   |                       call 398
+ 12b864: 10 8e 03                   |                                   call 398
+ 12b960: 10 8e 03                   |                                 call 398
+ 12baa1: 10 8e 03                   |                                 call 398
+ 12bb9d: 10 8e 03                   |                               call 398
