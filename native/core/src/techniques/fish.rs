@@ -1,4 +1,4 @@
-//! X-Wing and Swordfish. N base lines must place the digit in N cover lines.
+//! X-Wing, Swordfish and Jellyfish. N base lines must place the digit in N cover lines.
 use super::lines::{finding, indices, Axis};
 use super::*;
 

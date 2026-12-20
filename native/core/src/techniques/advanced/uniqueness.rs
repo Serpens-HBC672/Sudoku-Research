@@ -341,3 +341,90 @@ fn choose_pairs(
     s.digits = extras.iter().map(|f| f.digit).collect();
     Some(s)
 }
+
+/// BUG+1 requires exactly one extra candidate. Counts::add rejects a third
+/// occurrence, and zero remaining odd parities proves 0 or 2 in *every* house.
+pub(in crate::techniques) fn bug_one(b: &Board) -> Option<Deduction> {
+    let mut counts = Counts::default();
+    let mut pivot = None;
+    for (i, &mask) in b.masks.iter().enumerate() {
+        if b.grid.0[i] != 0 {
+            continue;
+        }
+        match mask.count_ones() {
+            2 if counts.add(i, mask) => {}
+            3 if pivot.is_none() => pivot = Some(i),
+            _ => return None,
+        }
+    }
+    let i = pivot?;
+    for d in digits(b.masks[i]) {
+        let mut skeleton = counts.clone();
+        if skeleton.add(i, b.masks[i] ^ bit(d)) && skeleton.once == [0; 27] {
+            // Without d, exchanging the two values in each empty cell
+            // would produce a second completion of the original givens.
+            let mut s = Deduction::fill(i, d, None);
+            s.pattern.push(i);
+            return Some(s);
+        }
+    }
+    None
+}
+
+/// Two adjacent, later-filled corners form a base. Completing the other
+/// corners with the same pair reversed would admit a second solution by
+/// swapping all four digits. This requires two boxes and no givens.
+pub(in crate::techniques) fn avoidable(b: &Board) -> Option<Deduction> {
+    let filled = (0..81)
+        .filter(|&i| b.grid.0[i] != 0 && b.givens.0[i] == 0)
+        .fold(0, |set, i| set | at(i));
+    if filled.count_ones() < 2 {
+        return None;
+    }
+    for a in members(filled) {
+        for (axis, line, pos) in [
+            (lines::Axis::Row, a / 9, a % 9),
+            (lines::Axis::Column, a % 9, a / 9),
+        ] {
+            for q in pos + 1..9 {
+                let c = axis.cell(line, q);
+                if filled & at(c) == 0 {
+                    continue;
+                }
+                for other in 0..9 {
+                    if line == other || (line / 3 == other / 3) == (pos / 3 == q / 3) {
+                        continue;
+                    }
+                    let x = axis.cell(other, pos);
+                    let y = axis.cell(other, q);
+                    if let Some(s) = avoidable_roof(b, a, c, x, y) {
+                        return Some(s);
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+fn avoidable_roof(b: &Board, a: usize, c: usize, x: usize, y: usize) -> Option<Deduction> {
+    if b.givens.0[x] != 0 || b.givens.0[y] != 0 {
+        return None;
+    }
+    let (p, q) = (b.grid.0[a], b.grid.0[c]);
+    let pair = bit(p) | bit(q);
+    let pattern = at(a) | at(c) | at(x) | at(y);
+    match (b.grid.0[x], b.grid.0[y]) {
+        (v, 0) if v == q => step("type1", pattern, pair, remove(b, at(y), bit(p))),
+        (0, v) if v == p => step("type1", pattern, pair, remove(b, at(x), bit(q))),
+        (0, 0) if b.masks[x] & bit(q) != 0 && b.masks[y] & bit(p) != 0 => {
+            // The only other value must occur in one of the two roofs.
+            let extra = (b.masks[x] | b.masks[y]) & !pair;
+            if extra.count_ones() != 1 {
+                return None;
+            }
+            step("type2", pattern, pair, remove(b, PEER[x] & PEER[y], extra))
+        }
+        _ => None,
+    }
+}

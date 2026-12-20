@@ -3,28 +3,27 @@ use sudoku_core::{
     check, count_solutions, generate, techniques, Board, Check, Difficulty, Error, Grid,
 };
 
-fn corpus() -> Vec<(Grid, Grid)> {
-    let mut corpus = vec![];
-    for block in include_str!("../../../fixtures/benchmark.txt")
-        .split("\n#")
-        .skip(1)
-    {
-        let digits: String = block
-            .lines()
-            .filter(|l| l.len() == 9 && l.bytes().all(|b| b.is_ascii_digit()))
-            .collect();
-        assert_eq!(digits.len(), 162);
-        corpus.push((
-            Grid::parse(&digits[..81]).unwrap(),
-            Grid::parse(&digits[81..]).unwrap(),
-        ));
-    }
-    assert_eq!(corpus.len(), 57);
-    corpus
-}
+mod support;
+use support::corpus;
 
 fn order() -> Vec<String> {
     techniques::keys().map(str::to_owned).collect()
+}
+
+// Preserve the collaborator's historical groups independently of insertions.
+const NEW: [&str; 6] = [
+    "fullHouse",
+    "jellyfish",
+    "almostPair",
+    "almostTriple",
+    "bugOne",
+    "avoidableRectangle",
+];
+fn previous_order() -> Vec<String> {
+    order()
+        .into_iter()
+        .filter(|k| !NEW.contains(&k.as_str()))
+        .collect()
 }
 
 #[test]
@@ -63,28 +62,10 @@ fn five_finders_match_baseline_including_misses() {
 #[test]
 fn replay_until_stalled_preserves_givens_and_answer() {
     let (mut total_moves, mut solved) = (0_usize, 0_usize);
+    let keys: Vec<_> = order().into_iter().filter(|k| k != "bruteForce").collect();
     for (grid, answer) in corpus() {
-        let mut board = Board::new(grid);
-        let mut moves = 0;
-        while let Some((_, next)) = techniques::search(&board, &order(), false)
-            .unwrap()
-            .into_iter()
-            .next()
-        {
-            assert_eq!(next.givens(), &grid);
-            assert!(board.grid() != next.grid() || board.masks() != next.masks());
-            for (i, &d) in next.grid().values().iter().enumerate() {
-                if d == 0 {
-                    assert_ne!(next.masks()[i] & (1 << (answer.values()[i] - 1)), 0);
-                } else {
-                    assert_eq!(d, answer.values()[i]);
-                }
-            }
-            moves += 1;
-            assert!(moves <= 729);
-            board = next;
-        }
-        total_moves += moves;
+        let (board, trace) = support::replay(grid, answer, &keys);
+        total_moves += trace.len();
         solved += usize::from(*board.grid() == answer);
     }
     eprintln!(
@@ -192,7 +173,7 @@ fn custom_counts_and_advanced_order() {
     assert_eq!(sudoku_core::custom(16, 1), Err(Error::InvalidMove));
     assert_eq!(techniques::android_catalog().1.first(), Some(&"hiddenQuad"));
     let full = techniques::advanced_order();
-    let previous = order()[..34].to_vec();
+    let previous = previous_order()[..34].to_vec();
     let legacy: Vec<_> = full
         .iter()
         .copied()
@@ -201,7 +182,10 @@ fn custom_counts_and_advanced_order() {
     assert_eq!(legacy.first(), Some(&"fireworks"));
     assert_eq!(legacy.last(), Some(&"hiddenSingle"));
     assert_eq!(full.first(), Some(&"dynamicChain"));
-    assert_eq!(full[full.len() - 2..], ["hiddenSingle", "bruteForce"]);
+    assert_eq!(
+        full[full.len() - 3..],
+        ["hiddenSingle", "fullHouse", "bruteForce"]
+    );
     let (_, differences) = sudoku_core::inspect(&Grid::EMPTY).unwrap();
     assert!(!differences.is_empty());
     for (puzzle, _) in corpus() {
@@ -216,7 +200,7 @@ fn line_finders_match_archived_oracle_including_order() {
         serde_json::from_str(include_str!("../../../fixtures/line-findings.json")).unwrap();
     let keys = ["xWing", "swordfish", "skyscraper", "twoStringKite"].map(str::to_owned);
     assert_eq!(expected.len(), 57);
-    assert_eq!(&order()[10..14], &keys);
+    assert_eq!(&previous_order()[10..14], &keys);
     for (index, (grid, answer)) in corpus().into_iter().enumerate() {
         let steps = techniques::suggest(&Board::new(grid), &keys).unwrap();
         let actual: Vec<_> = steps.iter().map(|(f, _)| f).collect();
@@ -289,7 +273,7 @@ fn reveal_is_not_a_technique_and_respects_erased_candidates() {
 #[test]
 fn interactive_corrections_only_touch_the_next_deduction() {
     let (puzzle, answer) = corpus()[0];
-    let chain = order();
+    let chain = previous_order();
     let later_wrong = Board::new(puzzle).enter(0, 6).unwrap();
     let steps = techniques::hint(&later_wrong, &chain, false).unwrap();
     assert_eq!(steps[0].0.step.fill.unwrap().cell, 64);
@@ -315,7 +299,7 @@ fn interactive_corrections_only_touch_the_next_deduction() {
 
 #[test]
 fn advanced_finders_preserve_all_reference_answers() {
-    let keys = order();
+    let keys = previous_order();
     assert_eq!(keys.len(), 64);
     assert_eq!(techniques::android_catalog().0, keys[..14]);
     let mut hits = 0;
@@ -360,7 +344,20 @@ fn advanced_finders_preserve_all_reference_answers() {
 
 #[test]
 fn yzf_catalog_and_reveal_are_separate_from_logic() {
-    let keys = order();
+    let all = order();
+    assert_eq!(all.len(), 70);
+    assert_eq!(
+        all.iter().collect::<std::collections::BTreeSet<_>>().len(),
+        70
+    );
+    assert_eq!(all[0], "fullHouse");
+    assert_eq!(&all[13..18], &NEW[1..]);
+    assert_eq!(&all[18..20], ["skyscraper", "twoStringKite"]);
+    assert_eq!(all[69], "bruteForce");
+    let advanced = techniques::advanced_order();
+    assert_eq!(advanced.len(), 70);
+    assert!(all.iter().all(|k| advanced.contains(&k.as_str())));
+    let keys = previous_order();
     assert_eq!(
         &keys[34..],
         [
@@ -437,7 +434,7 @@ fn yzf_catalog_and_reveal_are_separate_from_logic() {
 
 #[test]
 fn advanced_only_traces_preserve_each_live_solution_candidate() {
-    let keys = order();
+    let keys = previous_order();
     let mut steps = 0;
     for (grid, answer) in corpus().into_iter().step_by(8) {
         let mut b = Board::new(grid);
@@ -498,9 +495,9 @@ fn explicit_fallback_always_uses_live_mrv_on_the_public_corpus() {
 #[test]
 fn historical_all_finder_replay_still_checks_alternatives_at_each_step() {
     // Retain the earlier all-mode intermediate-state coverage as well as the
-    // new 64-key first-hit trace. A later invalid suggestion must not be
+    // full first-hit trace. A later invalid suggestion must not be
     // hidden merely because a higher-ranked technique was successful.
-    let keys: Vec<_> = order().into_iter().take(34).collect();
+    let keys: Vec<_> = previous_order().into_iter().take(34).collect();
     for (grid, answer) in corpus() {
         let mut board = Board::new(grid);
         let mut moves = 0;
@@ -525,4 +522,101 @@ fn historical_all_finder_replay_still_checks_alternatives_at_each_step() {
             board = next;
         }
     }
+}
+
+#[test]
+fn reveal_hint_rejects_wrong_entries_conflicts_and_exclusions() {
+    let (grid, solution) = corpus()[0];
+    let b = Board::new(grid);
+    let only = ["bruteForce".to_owned()];
+    for all in [false, true] {
+        assert_eq!(
+            techniques::hint(&b, &only, all).unwrap()[0].0.step.kind,
+            Some("searchReveal")
+        );
+        for (invalid, error) in [
+            (b.enter(0, 1).unwrap(), Error::WrongEntry),
+            (b.enter(0, 6).unwrap(), Error::Conflict),
+            (
+                b.candidate(0, solution.values()[0], true).unwrap(),
+                Error::WrongExclusion,
+            ),
+        ] {
+            assert_eq!(techniques::hint(&invalid, &only, all).unwrap_err(), error);
+            assert_eq!(techniques::search(&invalid, &only, all).unwrap_err(), error);
+        }
+    }
+}
+
+#[test]
+fn avoidable_requires_later_fills_with_a_unique_witness() {
+    let (grid, solution) = corpus()[0];
+    let only = ["avoidableRectangle".to_owned()];
+    let b = Board::new(grid)
+        .enter(7, 4)
+        .unwrap()
+        .enter(4, 7)
+        .unwrap()
+        .enter(16, 7)
+        .unwrap();
+    assert_eq!(check(b.grid()), Ok(Check::Unique(solution)));
+    let hits = techniques::suggest(&b, &only).unwrap();
+    assert_eq!(
+        hits[0].0.step.eliminations,
+        [techniques::Fact { cell: 13, digit: 4 }]
+    );
+    assert_eq!(solution.values()[13], 9);
+    for i in [4, 7, 16] {
+        let given = Board::new(grid).enter(i, solution.values()[i]).unwrap();
+        let fixed = Board::restore(*given.grid(), *b.grid(), &[0; 81]).unwrap();
+        assert_eq!(fixed.masks(), b.masks());
+        assert!(techniques::suggest(&fixed, &only).unwrap().is_empty());
+    }
+}
+
+#[test]
+fn six_new_finders_are_safe_individually_on_public_starting_grids() {
+    let mut hits = [0; 6];
+    for (grid, answer) in corpus() {
+        let board = Board::new(grid);
+        for (i, key) in NEW.iter().enumerate() {
+            let result = techniques::suggest(&board, &[key.to_string()]).unwrap();
+            if let Some((finding, next)) = result.first() {
+                assert_eq!(finding.technique, *key);
+                assert_eq!(next.givens(), &grid);
+                assert!(!finding.step.pattern.is_empty());
+                for f in &finding.step.eliminations {
+                    assert_ne!(f.digit, answer.values()[f.cell]);
+                    assert_ne!(
+                        next.masks()[f.cell] & (1 << (answer.values()[f.cell] - 1)),
+                        0
+                    );
+                }
+                if let Some(f) = finding.step.fill {
+                    assert_eq!(f.digit, answer.values()[f.cell]);
+                }
+                hits[i] += 1;
+            }
+        }
+    }
+    // Only the three eliminators have positive initial examples in this corpus.
+    for i in 1..=3 {
+        assert!(hits[i] > 0, "{}", NEW[i]);
+    }
+    eprintln!("initial hits {NEW:?}: {hits:?}");
+}
+
+#[test]
+fn android_rating_uses_the_original_singles_even_for_a_full_house() {
+    let mut s = corpus()[0].1.encode();
+    s.replace_range(0..1, "0");
+    let g = Grid::parse(&s).unwrap();
+    let techniques::Evaluation::Rated(android) = techniques::evaluate_android(g).unwrap() else {
+        panic!()
+    };
+    assert_eq!(json!(android)["hardest"], "nakedSingle");
+    assert_eq!(
+        json!(techniques::assess(g).unwrap())["hardest"],
+        "fullHouse"
+    );
 }

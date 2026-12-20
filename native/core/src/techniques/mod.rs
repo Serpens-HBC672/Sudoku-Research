@@ -15,12 +15,18 @@ use crate::board::{bit, cells, digits, units};
 use crate::{check, Board, Check, Error, Grid};
 use serde::Serialize;
 
+#[derive(Clone, Copy)]
 struct Technique {
     weight: u16,
     key: &'static str,
     find: fn(&Board) -> Option<Deduction>,
 }
 const REGISTRY: &[Technique] = &[
+    Technique {
+        key: "fullHouse",
+        weight: 10,
+        find: singles::full_house,
+    },
     Technique {
         key: "nakedSingle",
         weight: 23,
@@ -80,6 +86,31 @@ const REGISTRY: &[Technique] = &[
         key: "swordfish",
         weight: 38,
         find: fish::find::<3>,
+    },
+    Technique {
+        key: "jellyfish",
+        weight: 41,
+        find: fish::find::<4>,
+    },
+    Technique {
+        key: "almostPair",
+        weight: 35,
+        find: advanced::almost::<2>,
+    },
+    Technique {
+        key: "almostTriple",
+        weight: 42,
+        find: advanced::almost::<3>,
+    },
+    Technique {
+        key: "bugOne",
+        weight: 49,
+        find: advanced::bug_one,
+    },
+    Technique {
+        key: "avoidableRectangle",
+        weight: 46,
+        find: advanced::avoidable,
     },
     Technique {
         key: "skyscraper",
@@ -339,7 +370,7 @@ const REGISTRY: &[Technique] = &[
 ];
 
 // #70 is a catalogued, explicit answer reveal, not a human deduction. It has
-// no finder, rating or access path from any of the other 63 techniques.
+// no finder, rating or access path from any of the other 69 techniques.
 const REVEAL_KEY: &str = "bruteForce";
 
 pub fn keys() -> impl Iterator<Item = &'static str> {
@@ -479,7 +510,11 @@ fn scan(
     all: bool,
     interactive: bool,
 ) -> Result<Vec<(Finding, Board)>, Error> {
-    if !interactive && !original.conflicts.is_empty() {
+    // Explicit reveals must validate the actual board. Only ordinary
+    // interactive hints may reason on a temporary view to propose a fix.
+    let reveal_only = order.len() == 1 && order[0] == REVEAL_KEY;
+    let can_correct = interactive && !reveal_only;
+    if !can_correct && !original.conflicts.is_empty() {
         return Err(Error::Conflict);
     }
     let answer = match check(&original.givens)? {
@@ -488,7 +523,7 @@ fn scan(
         Check::Multiple => return Err(Error::Multiple),
     };
     let view = original.without_wrong_entries(&answer);
-    if !interactive && view.is_some() {
+    if !can_correct && view.is_some() {
         return Err(Error::WrongEntry);
     }
     let board = view.as_ref().unwrap_or(original);
@@ -500,13 +535,8 @@ fn scan(
     // Selecting only the named search fallback opts into an answer reveal.
     // A saved/default catalog containing that key is NOT such a request.
     // In particular it never appears in a list of ordinary available moves.
-    if order.len() == 1 && order[0] == REVEAL_KEY {
-        let result = search_reveal(board, &answer)?;
-        return if view.is_some() {
-            reconcile_entries(original, &answer, result)
-        } else {
-            Ok(result)
-        };
+    if reveal_only {
+        return search_reveal(original, &answer);
     }
     let mut chain = Vec::with_capacity(REGISTRY.len());
     for (index, key) in order.iter().enumerate() {
@@ -626,15 +656,36 @@ pub fn advanced_order() -> Vec<&'static str> {
     logical
 }
 
-// Until Kotlin has labels and explanations, keep the Android contract
-// stable while Rust callers can use the complete registry.
-const ANDROID_COUNT: usize = 14;
+// Android exposes an explicit allow-list in its historical order. Adding a
+// Rust finder anywhere in REGISTRY cannot silently replace an Android key.
+const ANDROID_KEYS: [&str; 14] = [
+    "nakedSingle",
+    "hiddenSingle",
+    "lockedCandidate",
+    "gsp",
+    "nakedPair",
+    "hiddenPair",
+    "nakedTriple",
+    "hiddenTriple",
+    "nakedQuad",
+    "hiddenQuad",
+    "xWing",
+    "swordfish",
+    "skyscraper",
+    "twoStringKite",
+];
+
+fn android_registry() -> [Technique; ANDROID_KEYS.len()] {
+    ANDROID_KEYS.map(|key| {
+        *REGISTRY
+            .iter()
+            .find(|t| t.key == key)
+            .expect("registered Android technique")
+    })
+}
+
 pub fn android_catalog() -> (Vec<&'static str>, Vec<&'static str>) {
-    let supported = &REGISTRY[..ANDROID_COUNT];
-    (
-        supported.iter().map(|t| t.key).collect(),
-        by_weight(supported),
-    )
+    (ANDROID_KEYS.to_vec(), by_weight(&android_registry()))
 }
 
 fn by_weight(registry: &[Technique]) -> Vec<&'static str> {
@@ -672,7 +723,7 @@ pub fn evaluate(grid: Grid) -> Result<Evaluation, Error> {
 }
 
 pub fn evaluate_android(grid: Grid) -> Result<Evaluation, Error> {
-    evaluate_with(grid, &REGISTRY[..ANDROID_COUNT])
+    evaluate_with(grid, &android_registry())
 }
 
 fn evaluate_with(grid: Grid, registry: &[Technique]) -> Result<Evaluation, Error> {

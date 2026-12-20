@@ -1,6 +1,7 @@
 //! Cell sets use bits 0..80, digit masks retain the board's d-1 convention.
 //! These finders never inspect the answer. The dispatcher verifies uniqueness.
 use super::*;
+mod almost;
 mod chains;
 pub(super) mod fish_blossom;
 pub(super) mod forcing;
@@ -14,10 +15,11 @@ mod tests;
 mod uniqueness;
 mod wings;
 
+pub(super) use almost::almost;
 pub(super) use chains::{broken, x_chain, xy_chain};
 pub(super) use geometry::{empty, finned};
 pub(super) use intersections::{fireworks, sue};
-pub(super) use uniqueness::{bug, extended, oddagon, rectangle, unique_loop};
+pub(super) use uniqueness::{avoidable, bug, bug_one, extended, oddagon, rectangle, unique_loop};
 pub(super) use wings::{eri, w_wing, wxyz, xy, xyz, xyz_ring};
 
 const ALL_CELLS: u128 = (1 << 81) - 1;
