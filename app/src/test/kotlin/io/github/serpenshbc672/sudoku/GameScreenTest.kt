@@ -1,13 +1,16 @@
 package io.github.serpenshbc672.sudoku
 
-import androidx.lifecycle.ViewModelProvider
+import android.os.Looper
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
+import java.time.Duration
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -295,7 +298,13 @@ class GameScreenTest {
             }
         }
         press("自动推理")
-        waitFor(hasText("自动推理已经停下", substring = true), timeoutMs = 45_000)
+        val looper = shadowOf(Looper.getMainLooper())
+        val stopped = hasText("自动推理已经停下", substring = true)
+        // Compose advances its frame clock, while the auto-step delays run on Android's looper.
+        ui.waitUntil(45_000) {
+            looper.idleFor(Duration.ofMillis(MIN_STEP_MS.toLong()))
+            ui.onAllNodes(stopped).fetchSemanticsNodes().isNotEmpty()
+        }
         val before = ui.runOnIdle { checkNotNull(game.board) }
         val minimum = before.grid.indices.filter { before.grid[it] == '0' }
             .minBy { before.masks[it].countOneBits() }
