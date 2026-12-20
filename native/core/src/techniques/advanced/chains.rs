@@ -64,6 +64,11 @@ pub(in crate::techniques) fn x_chain(b: &Board) -> Option<Deduction> {
                             "strongLoop"
                         });
                         s.pattern = path;
+                        let diagram = ProofPath::alternating(
+                            s.pattern.iter().map(|&cell| ProofNode::single(cell, d)),
+                            !assume,
+                        );
+                        s.proof().paths.push(diagram);
                         return Some(s);
                     }
                 }
@@ -126,6 +131,15 @@ pub(in crate::techniques) fn xy_chain(b: &Board) -> Option<Deduction> {
                             s.pattern = chain;
                             s.digits = labels;
                             s.digits.push(z);
+                            let mut nodes =
+                                Vec::with_capacity(s.pattern.len() * 2 + usize::from(closed));
+                            for (pair, &cell) in s.digits.windows(2).zip(&s.pattern) {
+                                nodes.extend(pair.iter().map(|&d| ProofNode::single(cell, d)));
+                            }
+                            if closed {
+                                nodes.push(ProofNode::single(start, z));
+                            }
+                            s.proof().paths.push(ProofPath::alternating(nodes, true));
                             return Some(s);
                         }
                     }
@@ -192,6 +206,14 @@ fn guardian_cycle(
                     s.pattern = path.clone();
                     s.pattern.push(path[0]);
                     s.pattern.extend(members(all));
+                    s.proof().groups = vec![
+                        ProofGroup::new(ProofRole::Base)
+                            .cells(path.iter().copied())
+                            .candidates(path.iter().map(|&cell| Fact { cell, digit: d })),
+                        ProofGroup::new(ProofRole::Guardian)
+                            .cells(members(all))
+                            .candidates(facts(all, d)),
+                    ];
                     return Some(s);
                 }
                 continue;

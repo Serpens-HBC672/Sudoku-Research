@@ -19,13 +19,20 @@ pub(super) fn find(board: &Board) -> Option<Deduction> {
                     .filter(|i| !pattern.contains(i))
                     .map(|cell| Fact { cell, digit: d })
                     .collect();
-                if let Some(step) = Deduction::eliminate(
+                if let Some(mut step) = Deduction::eliminate(
                     source,
                     Some(target),
                     pattern.clone(),
                     vec![d],
                     eliminations,
                 ) {
+                    step.proof().groups = vec![
+                        ProofGroup::new(ProofRole::Base)
+                            .houses([source])
+                            .cells(pattern.iter().copied())
+                            .candidates(pattern.into_iter().map(|cell| Fact { cell, digit: d })),
+                        ProofGroup::new(ProofRole::Cover).houses([target]),
+                    ];
                     return Some(step);
                 }
             }

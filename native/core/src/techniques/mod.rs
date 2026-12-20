@@ -6,6 +6,8 @@ mod gsp;
 mod lines;
 mod links;
 mod locked;
+mod proof;
+mod rating;
 mod singles;
 mod subsets;
 use combinations::combinations;
@@ -13,358 +15,434 @@ pub use gsp::Symmetry;
 
 use crate::board::{bit, cells, digits, units};
 use crate::{check, Board, Check, Error, Grid};
+pub use proof::{
+    LinkKind, Proof, ProofBranch, ProofContradiction, ProofGroup, ProofNode, ProofPath, ProofRole,
+};
+pub use rating::{assess, evaluate, Assessment, Evaluation};
 use serde::Serialize;
 
 #[derive(Clone, Copy)]
 struct Technique {
-    weight: u16,
+    weight: u16, // SE-style hundredths
+    yzf_base: u16,
     key: &'static str,
     find: fn(&Board) -> Option<Deduction>,
 }
+// YZF base points come from the catalog recorded in the solver performance benchmark.
+// They do not include any variant-specific adjustments in the reference solver.
 const REGISTRY: &[Technique] = &[
     Technique {
         key: "fullHouse",
-        weight: 10,
+        weight: 100,
+        yzf_base: 4,
         find: singles::full_house,
     },
     Technique {
         key: "nakedSingle",
-        weight: 23,
+        weight: 230,
+        yzf_base: 14,
         find: singles::naked,
     },
     Technique {
         key: "hiddenSingle",
-        weight: 15,
+        weight: 150,
+        yzf_base: 8,
         find: singles::hidden,
     },
     Technique {
         key: "lockedCandidate",
-        weight: 26,
+        weight: 260,
+        yzf_base: 50,
         find: locked::find,
     },
     Technique {
         key: "gsp",
-        weight: 28,
+        weight: 280,
+        yzf_base: 55,
         find: gsp::find,
     },
     Technique {
         key: "nakedPair",
-        weight: 30,
+        weight: 300,
+        yzf_base: 60,
         find: subsets::naked::<2>,
     },
     Technique {
         key: "hiddenPair",
-        weight: 34,
+        weight: 340,
+        yzf_base: 70,
         find: subsets::hidden::<2>,
     },
     Technique {
         key: "nakedTriple",
-        weight: 36,
+        weight: 360,
+        yzf_base: 80,
         find: subsets::naked::<3>,
     },
     Technique {
         key: "hiddenTriple",
-        weight: 40,
+        weight: 400,
+        yzf_base: 100,
         find: subsets::hidden::<3>,
     },
     Technique {
         key: "nakedQuad",
-        weight: 50,
+        weight: 500,
+        yzf_base: 120,
         find: subsets::naked::<4>,
     },
     Technique {
         key: "hiddenQuad",
-        weight: 54,
+        weight: 540,
+        yzf_base: 150,
         find: subsets::hidden::<4>,
     },
     Technique {
         key: "xWing",
-        weight: 32,
+        weight: 320,
+        yzf_base: 140,
         find: fish::find::<2>,
     },
     Technique {
         key: "swordfish",
-        weight: 38,
+        weight: 380,
+        yzf_base: 150,
         find: fish::find::<3>,
     },
     Technique {
         key: "jellyfish",
-        weight: 41,
+        weight: 410,
+        yzf_base: 160,
         find: fish::find::<4>,
     },
     Technique {
         key: "almostPair",
-        weight: 35,
+        weight: 350,
+        yzf_base: 140,
         find: advanced::almost::<2>,
     },
     Technique {
         key: "almostTriple",
-        weight: 42,
+        weight: 420,
+        yzf_base: 160,
         find: advanced::almost::<3>,
     },
     Technique {
         key: "bugOne",
-        weight: 49,
+        weight: 490,
+        yzf_base: 100,
         find: advanced::bug_one,
     },
     Technique {
         key: "avoidableRectangle",
-        weight: 46,
+        weight: 460,
+        yzf_base: 100,
         find: advanced::avoidable,
     },
     Technique {
         key: "skyscraper",
-        weight: 40,
+        weight: 400,
+        yzf_base: 130,
         find: links::skyscraper,
     },
     Technique {
         key: "twoStringKite",
-        weight: 40,
+        weight: 400,
+        yzf_base: 150,
         find: links::kite,
     },
     Technique {
         key: "emptyRectangle",
-        weight: 40,
+        weight: 400,
+        yzf_base: 120,
         find: advanced::empty,
     },
     Technique {
         key: "eriPair",
-        weight: 43,
+        weight: 430,
+        yzf_base: 130,
         find: advanced::eri,
     },
     Technique {
         key: "wWing",
-        weight: 44,
+        weight: 440,
+        yzf_base: 150,
         find: advanced::w_wing,
     },
     Technique {
         key: "xyWing",
-        weight: 42,
+        weight: 420,
+        yzf_base: 160,
         find: advanced::xy,
     },
     Technique {
         key: "xyzWing",
-        weight: 43,
+        weight: 430,
+        yzf_base: 180,
         find: advanced::xyz,
     },
     Technique {
         key: "xyzRing",
-        weight: 47,
+        weight: 470,
+        yzf_base: 190,
         find: advanced::xyz_ring,
     },
     Technique {
         key: "bugPlusN",
-        weight: 50,
+        weight: 500,
+        yzf_base: 190,
         find: advanced::bug,
     },
     Technique {
         key: "bivalueOddagon",
-        weight: 51,
+        weight: 510,
+        yzf_base: 190,
         find: advanced::oddagon,
     },
     Technique {
         key: "wxyzWing",
-        weight: 46,
+        weight: 460,
+        yzf_base: 200,
         find: advanced::wxyz,
     },
     Technique {
         key: "uniqueRectangle",
-        weight: 45,
+        weight: 450,
+        yzf_base: 150,
         find: advanced::rectangle,
     },
     Technique {
         key: "uniqueLoop",
-        weight: 50,
+        weight: 500,
+        yzf_base: 200,
         find: advanced::unique_loop,
     },
     Technique {
         key: "extendedRectangle",
-        weight: 52,
+        weight: 520,
+        yzf_base: 200,
         find: advanced::extended,
     },
     Technique {
         key: "finnedXWing",
-        weight: 43,
+        weight: 430,
+        yzf_base: 140,
         find: advanced::finned::<2>,
     },
     Technique {
         key: "finnedSwordfish",
-        weight: 45,
+        weight: 450,
+        yzf_base: 220,
         find: advanced::finned::<3>,
     },
     Technique {
         key: "finnedJellyfish",
-        weight: 47,
+        weight: 470,
+        yzf_base: 250,
         find: advanced::finned::<4>,
     },
     Technique {
         key: "sueDeCoq",
-        weight: 55,
+        weight: 550,
+        yzf_base: 250,
         find: advanced::sue,
     },
     Technique {
         key: "fireworks",
-        weight: 57,
+        weight: 570,
+        yzf_base: 250,
         find: advanced::fireworks,
     },
     Technique {
         key: "brokenWing",
-        weight: 53,
+        weight: 530,
+        yzf_base: 250,
         find: advanced::broken,
     },
     Technique {
         key: "xChain",
-        weight: 50,
+        weight: 500,
+        yzf_base: 260,
         find: advanced::x_chain,
     },
     Technique {
         key: "xyChain",
-        weight: 52,
+        weight: 520,
+        yzf_base: 260,
         find: advanced::xy_chain,
     },
     Technique {
         key: "aic",
-        weight: 70,
+        weight: 700,
+        yzf_base: 280,
         find: advanced::links_als::find::<41>,
     },
     Technique {
         key: "groupedAic",
-        weight: 73,
+        weight: 730,
+        yzf_base: 290,
         find: advanced::links_als::find::<42>,
     },
     Technique {
         key: "alsXZ",
-        weight: 60,
+        weight: 600,
+        yzf_base: 300,
         find: advanced::links_als::find::<43>,
     },
     Technique {
         key: "alsXYWing",
-        weight: 64,
+        weight: 640,
+        yzf_base: 320,
         find: advanced::links_als::find::<44>,
     },
     Technique {
         key: "alsWWing",
-        weight: 64,
+        weight: 640,
+        yzf_base: 340,
         find: advanced::links_als::find::<45>,
     },
     Technique {
         key: "ahsXZ",
-        weight: 62,
+        weight: 620,
+        yzf_base: 300,
         find: advanced::links_als::find::<46>,
     },
     Technique {
         key: "ahsXYWing",
-        weight: 66,
+        weight: 660,
+        yzf_base: 320,
         find: advanced::links_als::find::<47>,
     },
     Technique {
         key: "ahsWWing",
-        weight: 66,
+        weight: 660,
+        yzf_base: 340,
         find: advanced::links_als::find::<48>,
     },
     Technique {
         key: "alsChain",
-        weight: 65,
+        weight: 650,
+        yzf_base: 350,
         find: advanced::links_als::find::<49>,
     },
     Technique {
         key: "ahsChain",
-        weight: 68,
+        weight: 680,
+        yzf_base: 350,
         find: advanced::links_als::find::<50>,
     },
     Technique {
         key: "deathBlossom",
-        weight: 75,
+        weight: 750,
+        yzf_base: 360,
         find: advanced::fish_blossom::find::<51>,
     },
     Technique {
         key: "complexSwordfish",
-        weight: 62,
+        weight: 620,
+        yzf_base: 350,
         find: advanced::fish_blossom::find::<52>,
     },
     Technique {
         key: "complexJellyfish",
-        weight: 67,
+        weight: 670,
+        yzf_base: 350,
         find: advanced::fish_blossom::find::<53>,
     },
     Technique {
         key: "complexSquirmbagFish",
-        weight: 72,
+        weight: 720,
+        yzf_base: 370,
         find: advanced::fish_blossom::find::<54>,
     },
     Technique {
         key: "blossomLoop",
-        weight: 78,
+        weight: 780,
+        yzf_base: 400,
         find: advanced::fish_blossom::find::<55>,
     },
     Technique {
         key: "complexAic",
-        weight: 80,
+        weight: 800,
+        yzf_base: 400,
         find: advanced::fish_blossom::find::<56>,
     },
     Technique {
         key: "cellRegionFC",
-        weight: 93,
+        weight: 930,
+        yzf_base: 400,
         find: advanced::forcing::find::<57>,
     },
     Technique {
         key: "whip",
-        weight: 85,
+        weight: 850,
+        yzf_base: 450,
         find: advanced::forcing::find::<58>,
     },
     Technique {
         key: "gWhip",
-        weight: 89,
+        weight: 890,
+        yzf_base: 475,
         find: advanced::forcing::find::<59>,
     },
     Technique {
         key: "dynamicChain",
-        weight: 106,
+        weight: 1060,
+        yzf_base: 500,
         find: advanced::forcing::find::<60>,
     },
     Technique {
         key: "braid",
-        weight: 92,
+        weight: 920,
+        yzf_base: 500,
         find: advanced::forcing::find::<61>,
     },
     Technique {
         key: "gBraid",
-        weight: 96,
+        weight: 960,
+        yzf_base: 500,
         find: advanced::forcing::find::<62>,
     },
     Technique {
         key: "skLoop",
-        weight: 100,
+        weight: 1000,
+        yzf_base: 500,
         find: advanced::large_patterns::find::<63>,
     },
     Technique {
         key: "msls",
-        weight: 103,
+        weight: 1030,
+        yzf_base: 500,
         find: advanced::large_patterns::find::<64>,
     },
     Technique {
         key: "multifish",
-        weight: 98,
+        weight: 980,
+        yzf_base: 500,
         find: advanced::large_patterns::find::<65>,
     },
     Technique {
         key: "juniorExocet",
-        weight: 104,
+        weight: 1040,
+        yzf_base: 500,
         find: advanced::large_patterns::find::<66>,
     },
     Technique {
         key: "seniorExocet",
-        weight: 105,
+        weight: 1050,
+        yzf_base: 600,
         find: advanced::large_patterns::find::<67>,
     },
     Technique {
         key: "weakExocet",
-        weight: 105,
+        weight: 1050,
+        yzf_base: 500,
         find: advanced::large_patterns::find::<68>,
     },
     Technique {
         key: "tripletOddagon",
-        weight: 82,
+        weight: 820,
+        yzf_base: 500,
         find: advanced::large_patterns::find::<69>,
     },
 ];
@@ -405,9 +483,15 @@ pub struct Deduction {
     pub symmetry: Option<Symmetry>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kind: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub proof: Option<Box<Proof>>,
 }
 
 impl Deduction {
+    fn proof(&mut self) -> &mut Proof {
+        self.proof.get_or_insert_with(Box::default)
+    }
+
     fn fill(cell: usize, digit: u8, unit: Option<usize>) -> Self {
         Self {
             fill: Some(Fact { cell, digit }),
@@ -418,6 +502,7 @@ impl Deduction {
             target: None,
             symmetry: None,
             kind: None,
+            proof: None,
         }
     }
     fn eliminate(
@@ -439,6 +524,7 @@ impl Deduction {
             target,
             symmetry: None,
             kind: None,
+            proof: None,
         })
     }
 
@@ -656,9 +742,8 @@ pub fn advanced_order() -> Vec<&'static str> {
     logical
 }
 
-// Android exposes an explicit allow-list in its historical order. Adding a
-// Rust finder anywhere in REGISTRY cannot silently replace an Android key.
-const ANDROID_KEYS: [&str; 14] = [
+// Preserve the initial Android hint order. New keys follow registry order.
+const ANDROID_FIRST: [&str; 14] = [
     "nakedSingle",
     "hiddenSingle",
     "lockedCandidate",
@@ -675,17 +760,37 @@ const ANDROID_KEYS: [&str; 14] = [
     "twoStringKite",
 ];
 
-fn android_registry() -> [Technique; ANDROID_KEYS.len()] {
-    ANDROID_KEYS.map(|key| {
-        *REGISTRY
-            .iter()
-            .find(|t| t.key == key)
-            .expect("registered Android technique")
-    })
+pub fn android_catalog() -> (Vec<&'static str>, Vec<&'static str>) {
+    let remaining = REGISTRY
+        .iter()
+        .map(|t| t.key)
+        .filter(|key| !ANDROID_FIRST.contains(key));
+    (
+        ANDROID_FIRST.into_iter().chain(remaining).collect(),
+        by_weight(REGISTRY),
+    )
 }
 
-pub fn android_catalog() -> (Vec<&'static str>, Vec<&'static str>) {
-    (ANDROID_KEYS.to_vec(), by_weight(&android_registry()))
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TechniqueRating {
+    se_weight: u16,
+    yzf_base: u16,
+}
+
+pub fn android_ratings() -> std::collections::BTreeMap<&'static str, TechniqueRating> {
+    REGISTRY
+        .iter()
+        .map(|t| {
+            (
+                t.key,
+                TechniqueRating {
+                    se_weight: t.weight,
+                    yzf_base: t.yzf_base,
+                },
+            )
+        })
+        .collect()
 }
 
 fn by_weight(registry: &[Technique]) -> Vec<&'static str> {
@@ -694,65 +799,6 @@ fn by_weight(registry: &[Technique]) -> Vec<&'static str> {
     chain.into_iter().map(|t| t.key).collect()
 }
 
-#[derive(Serialize, Debug, Default)]
-pub struct Assessment {
-    steps: usize,
-    peak: u16,
-    sum: u32,
-    hardest: Option<&'static str>,
-    solved: bool,
-}
-
-/// Preserve differing cells for the editor without solving the grid twice.
-pub enum Evaluation {
-    Rated(Assessment),
-    Multiple(Vec<usize>),
-}
-
-pub fn assess(grid: Grid) -> Result<Assessment, Error> {
-    match evaluate(grid)? {
-        Evaluation::Rated(report) => Ok(report),
-        Evaluation::Multiple(_) => Err(Error::Multiple),
-    }
-}
-
-/// Always start from original clues, independent of hint preferences.
-/// Weights are tenths of a point. An incomplete trace is not a final rating.
-pub fn evaluate(grid: Grid) -> Result<Evaluation, Error> {
-    evaluate_with(grid, REGISTRY)
-}
-
-pub fn evaluate_android(grid: Grid) -> Result<Evaluation, Error> {
-    evaluate_with(grid, &android_registry())
-}
-
-fn evaluate_with(grid: Grid, registry: &[Technique]) -> Result<Evaluation, Error> {
-    let (result, differences) = crate::inspect(&grid)?;
-    let answer = match result {
-        Check::Unique(solution) => solution,
-        Check::NoSolution => return Err(Error::NoSolution),
-        Check::Multiple => return Ok(Evaluation::Multiple(differences)),
-    };
-    let mut board = Board::new(grid);
-    let mut report = Assessment::default();
-    while board.grid != answer {
-        let Some((tech, step)) = registry
-            .iter()
-            .find_map(|t| (t.find)(&board).map(|s| (t, s)))
-        else {
-            return Ok(Evaluation::Rated(report));
-        };
-        board = step.apply(&board, &answer)?;
-        report.steps += 1;
-        report.sum += u32::from(tech.weight);
-        if tech.weight > report.peak {
-            report.peak = tech.weight;
-            report.hardest = Some(tech.key);
-        }
-    }
-    report.solved = true;
-    Ok(Evaluation::Rated(report))
-}
 #[cfg(test)]
 mod tests {
     use super::*;

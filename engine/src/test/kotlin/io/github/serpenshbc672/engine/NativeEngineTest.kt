@@ -63,7 +63,32 @@ class NativeEngineTest {
     }
 
     @Test
-    fun fourteenTechniquesAssessmentAndSymmetryPayload() {
+    fun advancedProofKeepsCandidateNodesAndForcingBranches() {
+        val xyBoard = engine.load(
+            "006005003207000050040000000800003060060204000001000002080006400000800000003070105"
+        )
+        val path = engine.hints(xyBoard, listOf("xyChain")).single().finding.proof!!.paths.single()
+        assertEquals(path.nodes.size - 1, path.links.size)
+        assertEquals(LinkKind.Strong, path.links.first())
+        assertTrue(path.links.zipWithNext().all { (a, b) -> a != b })
+        for (node in path.nodes) {
+            assertTrue(node.cells.isNotEmpty())
+            assertTrue(node.cells.all { xyBoard.masks[it] and (1 shl (node.digit - 1)) != 0 })
+        }
+
+        val board = engine.load(puzzle)
+        val grouped = engine.hints(board, listOf("groupedAic")).single().finding.proof!!.paths.single()
+        assertTrue(grouped.nodes.any { it.cells.size > 1 })
+        val multiple = engine.hints(board, listOf("cellRegionFC")).single().finding.proof!!.branches
+        assertTrue(multiple.size >= 3)
+        assertTrue(multiple.all { it.positive && it.depth > 0 && it.contradiction == null })
+        val braid = engine.hints(board, listOf("gBraid")).single().finding.proof!!.branches.single()
+        assertTrue(braid.positive)
+        assertNotNull(braid.contradiction)
+    }
+
+    @Test
+    fun expandedCatalogAssessmentAndSymmetryPayload() {
         val catalog = engine.catalog()
         assertEquals(
             listOf(
@@ -82,17 +107,28 @@ class NativeEngineTest {
                 "skyscraper",
                 "twoStringKite",
             ),
-            catalog,
+            catalog.take(14),
         )
-        assertEquals("hiddenQuad", engine.catalog(advanced = true).first())
+        assertEquals(69, catalog.size)
+        assertEquals(69, catalog.toSet().size)
+        assertFalse("bruteForce" in catalog)
+        val advanced = engine.catalog(advanced = true)
+        assertEquals(catalog.toSet(), advanced.toSet())
+        assertEquals("dynamicChain", advanced.first())
+        assertEquals(TechniqueRating(730, 290), engine.techniqueCatalog().ratings["groupedAic"])
         val custom = engine.custom(17, 2)
         assertEquals(17, custom.givens.count { it != '0' })
         val solution = engine.solveUnique(custom.givens)
         val report = engine.assess(solution.replaceRange(0, 1, "0"))
         assertTrue(report.solved)
         assertEquals(1, report.steps)
-        assertEquals("nakedSingle", report.hardest)
-        assertEquals(23, report.peak)
+        assertEquals("fullHouse", report.hardest)
+        assertEquals(1, report.hardestCount)
+        assertEquals(100, report.peak)
+        assertEquals(100, report.sum)
+        assertEquals(100, report.ep)
+        assertEquals(100, report.ed)
+        assertEquals(4, report.yzfSum)
         val multiple = assertFailsWith<EngineError> { engine.solveUnique("0".repeat(81)) }
         assertTrue(multiple.differences.isNotEmpty())
         val assessed = assertFailsWith<EngineError> { engine.assess("0".repeat(81)) }

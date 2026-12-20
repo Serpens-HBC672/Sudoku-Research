@@ -12,6 +12,19 @@ fn order() -> Vec<String> {
     techniques::keys().map(str::to_owned).collect()
 }
 
+fn archived_findings(steps: &[(techniques::Finding, Board)]) -> Value {
+    Value::Array(
+        steps
+            .iter()
+            .map(|(finding, _)| {
+                let mut value = json!(finding);
+                value.as_object_mut().unwrap().remove("proof");
+                value
+            })
+            .collect(),
+    )
+}
+
 // Preserve the collaborator's historical groups independently of insertions.
 const NEW: [&str; 6] = [
     "fullHouse",
@@ -56,8 +69,12 @@ fn five_finders_match_baseline_including_misses() {
     .map(str::to_owned);
     for (index, (grid, _)) in corpus().into_iter().enumerate() {
         let steps = techniques::suggest(&Board::new(grid), &keys).unwrap();
-        let actual: Vec<_> = steps.iter().map(|(f, _)| f).collect();
-        assert_eq!(json!(actual), expected[index], "case {}", index + 1);
+        assert_eq!(
+            archived_findings(&steps),
+            expected[index],
+            "case {}",
+            index + 1
+        );
     }
 }
 
@@ -166,8 +183,12 @@ fn five_more_finders_match_archived_oracle() {
     assert_eq!(expected.len(), 57);
     for (index, (grid, _)) in corpus().into_iter().enumerate() {
         let steps = techniques::suggest(&Board::new(grid), &keys).unwrap();
-        let actual: Vec<_> = steps.iter().map(|(f, _)| f).collect();
-        assert_eq!(json!(actual), expected[index], "case {}", index + 1);
+        assert_eq!(
+            archived_findings(&steps),
+            expected[index],
+            "case {}",
+            index + 1
+        );
     }
 }
 
@@ -179,7 +200,10 @@ fn custom_counts_and_advanced_order() {
         assert_eq!(count_solutions(&grid), Ok(1));
     }
     assert_eq!(sudoku_core::custom(16, 1), Err(Error::InvalidMove));
-    assert_eq!(techniques::android_catalog().1.first(), Some(&"hiddenQuad"));
+    assert_eq!(
+        techniques::android_catalog().1.first(),
+        Some(&"dynamicChain")
+    );
     let full = techniques::advanced_order();
     let previous = previous_order()[..34].to_vec();
     let legacy: Vec<_> = full
@@ -211,9 +235,15 @@ fn line_finders_match_archived_oracle_including_order() {
     assert_eq!(&previous_order()[10..14], &keys);
     for (index, (grid, answer)) in corpus().into_iter().enumerate() {
         let steps = techniques::suggest(&Board::new(grid), &keys).unwrap();
-        let actual: Vec<_> = steps.iter().map(|(f, _)| f).collect();
-        assert_eq!(json!(actual), expected[index], "case {}", index + 1);
+        assert_eq!(
+            archived_findings(&steps),
+            expected[index],
+            "case {}",
+            index + 1
+        );
         for (f, next) in steps {
+            let proof = f.step.proof.as_ref().expect("line proof");
+            assert!(!proof.groups.is_empty());
             for action in f.step.eliminations {
                 assert_ne!(answer.values()[action.cell], action.digit);
                 assert_eq!(next.masks()[action.cell] & (1 << (action.digit - 1)), 0);
@@ -309,7 +339,7 @@ fn interactive_corrections_only_touch_the_next_deduction() {
 fn advanced_finders_preserve_all_reference_answers() {
     let keys = previous_order();
     assert_eq!(keys.len(), 64);
-    assert_eq!(techniques::android_catalog().0, keys[..14]);
+    assert_eq!(techniques::android_catalog().0[..14], keys[..14]);
     let mut hits = 0;
     let mut modern = [0_u16; 29];
     let (mut fills, mut eliminations) = (0_usize, 0_usize);
@@ -615,16 +645,16 @@ fn six_new_finders_are_safe_individually_on_public_starting_grids() {
 }
 
 #[test]
-fn android_rating_uses_the_original_singles_even_for_a_full_house() {
+fn rating_reports_full_house_and_independent_scales() {
     let mut s = corpus()[0].1.encode();
     s.replace_range(0..1, "0");
     let g = Grid::parse(&s).unwrap();
-    let techniques::Evaluation::Rated(android) = techniques::evaluate_android(g).unwrap() else {
-        panic!()
-    };
-    assert_eq!(json!(android)["hardest"], "nakedSingle");
-    assert_eq!(
-        json!(techniques::assess(g).unwrap())["hardest"],
-        "fullHouse"
-    );
+    let report = json!(techniques::assess(g).unwrap());
+    assert_eq!(report["hardest"], "fullHouse");
+    assert_eq!(report["hardestCount"], 1);
+    assert_eq!(report["peak"], 100);
+    assert_eq!(report["sum"], 100);
+    assert_eq!(report["ep"], 100);
+    assert_eq!(report["ed"], 100);
+    assert_eq!(report["yzfSum"], 4);
 }

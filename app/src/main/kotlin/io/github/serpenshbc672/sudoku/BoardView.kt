@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -30,6 +31,7 @@ fun BoardView(
     solution: String?,
     showCandidates: Boolean,
     enabled: Boolean,
+    proofLayer: Int? = null,
     onSelect: (Int) -> Unit,
 ) {
     val conflictLabel = stringResource(R.string.cell_conflict)
@@ -37,10 +39,20 @@ fun BoardView(
     val grid = solution ?: board.grid
     val selected = selectedCell?.takeIf { solution == null }
     val showMasks = solution == null && (showCandidates || hint?.eliminations?.isNotEmpty() == true)
-    val marks = remember(hint) { Highlights(hint) }
+    val marks =
+        remember(hint, board, solution, proofLayer) {
+            Highlights(hint?.takeIf { solution == null }, board, proofLayer)
+        }
+    val accents = remember(palette) { ProofTone.entries.map(palette::proofAccent) }
+    val proofChips = remember(palette) { ProofTone.entries.map(palette::proofChip) }
     val activeDigit = selected?.let { grid[it].digitToInt() }
     val visibleMasks =
-        remember(board, showMasks) { IntArray(81) { board.visibleMask(it, showMasks) } }
+        remember(board, showMasks, marks) {
+            IntArray(81) {
+                board.visibleMask(it, showMasks) or
+                    (board.masks[it] and (marks.keep[it] or marks.remove[it]))
+            }
+        }
     val coordinatePattern = stringResource(R.string.cell_coordinates)
     val coordinates =
         remember(coordinatePattern) {
@@ -53,6 +65,7 @@ fun BoardView(
     Box(Modifier.fillMaxWidth().aspectRatio(1f).background(palette.surfaceContainerLowest)) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width / 9
+            fun accent(mask: Int) = proofTone(mask)?.let { accents[it.ordinal] }
             fun label(digit: Char, color: Color, x: Float, y: Float, small: Boolean) {
                 paint.typeface = if (small) Typeface.MONOSPACE else type
                 paint.textSize = w * if (small) 0.29f else 0.70f
@@ -77,11 +90,21 @@ fun BoardView(
                             (i / 27 == selected / 27 && i % 9 / 3 == selected % 9 / 3))
                 val invalid = solution == null && i in board.conflicts
                 val hintCell = marks.pattern[i]
+                val roleColor = accent(marks.cellColors[i])
+                val houseColor =
+                    accent(
+                        marks.houseColors[i / 9] or
+                            marks.houseColors[9 + i % 9] or
+                            marks.houseColors[18 + i / 27 * 3 + i % 9 / 3]
+                    )
                 val bg =
                     when {
                         invalid -> palette.errorContainer
                         hintCell -> palette.secondaryContainer
+                        roleColor != null -> roleColor.copy(alpha = .115f)
                         marks.source[i] -> palette.secondary.copy(alpha = .085f)
+                        houseColor != null -> houseColor.copy(alpha = .055f)
+                        marks.branchTouch[i] -> accents[ProofTone.Violet.ordinal].copy(alpha = .07f)
                         selected == i -> palette.primaryContainer
                         same -> palette.primary.copy(alpha = 0.15f)
                         peer -> palette.secondary.copy(alpha = 0.065f)
@@ -114,28 +137,34 @@ fun BoardView(
                             else -> palette.primary
                         }
                     label(d, ink, x + w / 2, y + w / 2, false)
-                } else if (showMasks || board.manual.isNotEmpty()) {
+                } else if (visibleMasks[i] != 0) {
                     val manual = board.manual.getOrElse(i) { 0 }
                     val visible = visibleMasks[i]
                     for (k in 0..8) {
                         if (visible and (1 shl k) == 0) continue
-                        val cx = x + (k % 3 + 0.5f) * w / 3
-                        val cy = y + (k / 3 + 0.5f) * w / 3
+                        val center = candidateCenter(i, k + 1, w)
+                        val cx = center.x
+                        val cy = center.y
                         val flag = 1 shl k
                         val conflict = board.masks[i] and flag == 0
                         val removed = marks.remove[i] and flag != 0
                         val proof = marks.keep[i] and flag != 0
+                        val tones = marks.candidateColors[i * 9 + k]
+                        val proofTone = proofTone(tones)
+                        val proofColor = proofTone?.let { accents[it.ordinal] }
+                        val accentStripe =
+                            if (removed) proofColor else accent(tones and (tones - 1))
                         val sameCandidate = focusMask and flag != 0
                         val ink =
                             when {
                                 conflict -> palette.error
                                 removed -> palette.onError
+                                proofColor != null -> proofColor
                                 proof -> palette.onSecondary
                                 sameCandidate -> palette.onPrimary
                                 manual and flag != 0 -> palette.primary
                                 else -> palette.onSurfaceVariant
                             }
-                        val center = Offset(cx, cy)
                         when {
                             conflict ->
                                 drawLine(
@@ -150,10 +179,25 @@ fun BoardView(
                                     Offset(cx - w * .15f, cy - w * .15f),
                                     Size(w * .30f, w * .30f),
                                 )
+                            proofTone != null ->
+                                drawRoundRect(
+                                    proofChips[proofTone.ordinal],
+                                    Offset(cx - w * .151f, cy - w * .145f),
+                                    Size(w * .302f, w * .29f),
+                                    cornerRadius = CornerRadius(w * .07f),
+                                )
                             proof -> drawCircle(palette.secondary, w * .153f, center)
                             sameCandidate -> drawCircle(palette.primary, w * .153f, center)
                         }
                         label('1' + k, ink, cx, cy, true)
+                        if (accentStripe != null && !conflict) {
+                            drawLine(
+                                accentStripe,
+                                Offset(cx - w * .115f, cy + w * .12f),
+                                Offset(cx + w * .115f, cy + w * .12f),
+                                1.dp.toPx(),
+                            )
+                        }
                         if (removed)
                             drawLine(
                                 ink,
@@ -181,6 +225,8 @@ fun BoardView(
                 )
             }
         }
+        if (solution == null)
+            ProofOverlay(hint?.proof?.paths.orEmpty().focusing(proofLayer), palette)
         // Each cell is independently focusable by keyboard and TalkBack.
         Column(Modifier.fillMaxSize().semantics { collectionInfo = CollectionInfo(9, 9) }) {
             repeat(9) { row ->
@@ -196,24 +242,16 @@ fun BoardView(
                             }
                         val visible = visibleMasks[i]
                         val cue =
-                            when {
-                                grid[i] != '0' || solution != null -> null
-                                visible and board.masks[i].inv() != 0 ->
-                                    stringResource(
-                                        R.string.manual_conflict,
-                                        maskDigits(visible and board.masks[i].inv()),
-                                    )
-                                marks.remove[i] != 0 ->
-                                    stringResource(R.string.to_delete, maskDigits(marks.remove[i]))
-                                marks.keep[i] and visible != 0 ->
-                                    stringResource(
-                                        R.string.to_keep,
-                                        maskDigits(marks.keep[i] and visible),
-                                    )
-                                visible and focusMask != 0 ->
-                                    stringResource(R.string.same_candidate, activeDigit!!)
-                                else -> null
-                            }
+                            if (grid[i] != '0' || solution != null) null
+                            else
+                                candidateCue(
+                                    visible,
+                                    board.masks[i],
+                                    marks.keep[i],
+                                    marks.remove[i],
+                                    focusMask,
+                                    activeDigit,
+                                )
                         Box(
                             Modifier.weight(1f)
                                 .fillMaxHeight()
@@ -231,6 +269,32 @@ fun BoardView(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun candidateCue(
+    visible: Int,
+    legal: Int,
+    keep: Int,
+    remove: Int,
+    focusMask: Int,
+    digit: Int?,
+): String? {
+    val conflict = visible and legal.inv()
+    val proof = visible and keep
+    val parts =
+        listOfNotNull(
+            if (conflict != 0) stringResource(R.string.manual_conflict, maskDigits(conflict))
+            else null,
+            if (remove != 0) stringResource(R.string.to_delete, maskDigits(remove)) else null,
+            if (proof != 0) stringResource(R.string.to_keep, maskDigits(proof)) else null,
+        )
+    return when {
+        parts.isNotEmpty() -> parts.joinToString(stringResource(R.string.item_separator))
+        digit != null && visible and focusMask != 0 ->
+            stringResource(R.string.same_candidate, digit)
+        else -> null
     }
 }
 

@@ -20,6 +20,20 @@ impl Axis {
             Self::Column => position * 9 + line,
         }
     }
+    pub fn house(self, line: usize) -> usize {
+        if self == Self::Row {
+            line
+        } else {
+            9 + line
+        }
+    }
+    pub fn across(self) -> Self {
+        if self == Self::Row {
+            Self::Column
+        } else {
+            Self::Row
+        }
+    }
     pub fn positions(self, board: &Board, digit: u8) -> [u16; 9] {
         let flag = bit(digit);
         std::array::from_fn(|line| {
@@ -53,5 +67,6 @@ pub(super) fn finding(
         target: None,
         symmetry: None,
         kind: axis.map(Axis::name),
+        proof: None,
     })
 }

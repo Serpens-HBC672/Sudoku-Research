@@ -115,7 +115,8 @@ private fun Puzzle(game: GameViewModel) {
         game.solution,
         playing && (game.candidates || game.auto),
         editable && !game.auto,
-        game::select,
+        proofLayer = game.proofLayer,
+        onSelect = game::select,
     )
 }
 

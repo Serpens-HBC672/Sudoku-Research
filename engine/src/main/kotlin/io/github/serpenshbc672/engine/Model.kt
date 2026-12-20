@@ -1,5 +1,6 @@
 package io.github.serpenshbc672.engine
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -31,6 +32,64 @@ data class Position(
 @Serializable data class Fact(val cell: Int, val digit: Int)
 
 @Serializable
+enum class ProofRole {
+    @SerialName("base") Base,
+    @SerialName("cover") Cover,
+    @SerialName("bridge") Bridge,
+    @SerialName("endpoint") Endpoint,
+    @SerialName("pivot") Pivot,
+    @SerialName("wing") Wing,
+    @SerialName("fin") Fin,
+    @SerialName("set") Set,
+    @SerialName("target") Target,
+    @SerialName("guardian") Guardian,
+    @SerialName("assumption") Assumption,
+}
+
+@Serializable
+data class ProofGroup(
+    val role: ProofRole,
+    val cells: List<Int> = emptyList(),
+    val candidates: List<Fact> = emptyList(),
+    val houses: List<Int> = emptyList(),
+)
+
+@Serializable data class ProofNode(val cells: List<Int>, val digit: Int)
+
+@Serializable
+enum class LinkKind {
+    @SerialName("strong") Strong,
+    @SerialName("weak") Weak,
+}
+
+@Serializable data class ProofPath(val nodes: List<ProofNode>, val links: List<LinkKind>)
+
+@Serializable
+sealed interface ProofContradiction {
+    @Serializable @SerialName("cell") data class Cell(val cell: Int) : ProofContradiction
+
+    @Serializable
+    @SerialName("house")
+    data class House(val house: Int, val digit: Int) : ProofContradiction
+}
+
+@Serializable
+data class ProofBranch(
+    val assumption: Fact,
+    val positive: Boolean,
+    val cells: List<Int>,
+    val depth: Int,
+    val contradiction: ProofContradiction? = null,
+)
+
+@Serializable
+data class Proof(
+    val groups: List<ProofGroup> = emptyList(),
+    val paths: List<ProofPath> = emptyList(),
+    val branches: List<ProofBranch> = emptyList(),
+)
+
+@Serializable
 data class Finding(
     val technique: String,
     val fill: Fact?,
@@ -41,6 +100,7 @@ data class Finding(
     val target: Int?,
     val symmetry: String? = null,
     val kind: String? = null,
+    val proof: Proof? = null,
 )
 
 /** A preview and the corresponding validated state, applied together or discarded. */
@@ -59,12 +119,27 @@ data class Assessment(
     val sum: Int,
     val hardest: String?,
     val solved: Boolean,
+    val hardestCount: Int,
+    val ep: Int,
+    val ed: Int,
+    val yzfSum: Int,
+)
+
+@Serializable data class TechniqueRating(val seWeight: Int, val yzfBase: Int)
+
+data class TechniqueCatalog(
+    val keys: List<String>,
+    val advanced: List<String>,
+    val ratings: Map<String, TechniqueRating>,
 )
 
 class EngineError(val code: String, val differences: List<Int> = emptyList()) : Exception(code)
 
 interface SudokuEngine {
-    fun catalog(advanced: Boolean = false): List<String>
+    fun techniqueCatalog(): TechniqueCatalog
+
+    fun catalog(advanced: Boolean = false): List<String> =
+        techniqueCatalog().let { if (advanced) it.advanced else it.keys }
 
     fun custom(clues: Int, seed: Long): Board
 

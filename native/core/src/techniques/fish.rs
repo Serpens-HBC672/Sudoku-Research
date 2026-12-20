@@ -35,7 +35,16 @@ pub(super) fn find<const N: u32>(board: &Board) -> Option<Deduction> {
                         }
                     }
                 }
-                finding(Some(axis), digit, pattern, removals)
+                let mut step = finding(Some(axis), digit, pattern, removals)?;
+                let basis = ProofGroup::new(ProofRole::Base)
+                    .houses(indices(base).map(|i| axis.house(i)))
+                    .candidates(step.pattern.iter().map(|&cell| Fact { cell, digit }));
+                step.proof().groups = vec![
+                    basis,
+                    ProofGroup::new(ProofRole::Cover)
+                        .houses(indices(covered).map(|i| axis.across().house(i))),
+                ];
+                Some(step)
             });
             if step.is_some() {
                 return step;

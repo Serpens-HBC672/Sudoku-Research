@@ -35,6 +35,18 @@ pub(in crate::techniques) fn empty(b: &Board) -> Option<Deduction> {
                         ) {
                             s.unit = Some(box_id);
                             s.target = Some(line);
+                            let proof = s.proof();
+                            proof.groups = vec![
+                                proof_group(b, ProofRole::Base, inside, bit(d))
+                                    .houses([box_id, arm]),
+                                proof_group(b, ProofRole::Bridge, at(near), bit(d))
+                                    .houses([line, link]),
+                                proof_group(b, ProofRole::Endpoint, other, bit(d)),
+                            ];
+                            proof.paths.push(ProofPath::alternating(
+                                [ProofNode::single(near, d), proof_node(other, d)],
+                                true,
+                            ));
                             return Some(s);
                         }
                     }
@@ -96,7 +108,16 @@ pub(in crate::techniques) fn finned<const N: u32>(b: &Board) -> Option<Deduction
                     victims &= common(fins);
                     if victims != 0 {
                         let pattern = members(body).chain(members(fins)).collect();
-                        return lines::finding(Some(axis), d, pattern, facts(victims, d));
+                        let mut s = lines::finding(Some(axis), d, pattern, facts(victims, d))?;
+                        s.proof().groups = vec![
+                            proof_group(b, ProofRole::Base, body, bit(d))
+                                .houses(indices(base).map(|i| axis.house(i))),
+                            ProofGroup::new(ProofRole::Cover)
+                                .houses(indices(cover).map(|i| axis.across().house(i))),
+                            proof_group(b, ProofRole::Fin, fins, bit(d))
+                                .houses([units(fins.trailing_zeros() as usize)[2]]),
+                        ];
+                        return Some(s);
                     }
                 }
             }

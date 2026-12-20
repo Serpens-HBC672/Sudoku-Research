@@ -261,7 +261,7 @@ impl Support<'_> {
             return None;
         }
         let cells = a.cells() | a.cross | twin.map_or(0, |f| f.cells() | f.cross);
-        step(
+        let mut s = step(
             if twin.is_some() {
                 "doubleJuniorExocet"
             } else {
@@ -270,7 +270,23 @@ impl Support<'_> {
             cells,
             a.digits,
             out,
-        )
+        )?;
+        for frame in std::iter::once(a).chain(twin) {
+            let groups = &mut s.proof().groups;
+            groups.push(proof_group(
+                b,
+                ProofRole::Base,
+                at(frame.base[0]) | at(frame.base[1]),
+                frame.digits,
+            ));
+            groups.extend(
+                frame
+                    .targets
+                    .map(|set| proof_group(b, ProofRole::Target, set, frame.digits)),
+            );
+            groups.push(proof_group(b, ProofRole::Cover, frame.cross, frame.digits));
+        }
+        Some(s)
     }
 }
 

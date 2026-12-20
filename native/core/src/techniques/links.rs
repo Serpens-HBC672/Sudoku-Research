@@ -96,7 +96,22 @@ fn combine(
                 }
             }
             if !eliminations.is_empty() {
-                return finding(axis, digit, vec![x, y, p, q], eliminations);
+                let mut step = finding(axis, digit, vec![x, y, p, q], eliminations)?;
+                let group = |role, cells: [usize; 2]| {
+                    ProofGroup::new(role)
+                        .cells(cells)
+                        .candidates(cells.map(|cell| Fact { cell, digit }))
+                };
+                let proof = step.proof();
+                proof.groups = vec![
+                    group(ProofRole::Bridge, [x, y]).houses([units(x)[shared]]),
+                    group(ProofRole::Endpoint, [p, q]),
+                ];
+                proof.paths.push(ProofPath::alternating(
+                    [p, x, y, q].map(|cell| ProofNode::single(cell, digit)),
+                    true,
+                ));
+                return Some(step);
             }
         }
     }

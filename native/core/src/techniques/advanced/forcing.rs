@@ -148,7 +148,7 @@ struct Run {
     no: [Link; N],
     yes: [Link; N],
     why: Vec<Evidence>,
-    ends: Vec<Evidence>,
+    ends: Vec<(usize, Evidence)>,
 }
 
 impl Run {
@@ -285,7 +285,7 @@ fn trace(m: &Model, start: usize, positive: bool, opt: Options) -> Run {
                 queue.push(r);
                 out.why.push(e);
             } else {
-                out.ends.push(e);
+                out.ends.push((v, e));
             }
         }
         next += 1;
@@ -303,6 +303,42 @@ fn result(name: &'static str, e: Evidence, x: usize, yes: bool) -> Option<Deduct
     } else {
         step(name, e.pattern, bit(f.digit), vec![f])
     }
+}
+
+fn branch(x: usize, positive: bool, e: Evidence, exhausted: Option<usize>) -> ProofBranch {
+    let contradiction = exhausted.map(|v| {
+        if v < 81 {
+            ProofContradiction::Cell { cell: v }
+        } else {
+            ProofContradiction::House {
+                house: (v - 81) / 9,
+                digit: ((v - 81) % 9) as u8 + 1,
+            }
+        }
+    });
+    ProofBranch {
+        assumption: fact(x),
+        positive,
+        cells: members(e.pattern).collect(),
+        depth: e.height,
+        contradiction,
+    }
+}
+
+fn add_branches(s: &mut Deduction, branches: impl IntoIterator<Item = ProofBranch>) {
+    let proof = s.proof();
+    for branch in branches {
+        proof
+            .groups
+            .push(ProofGroup::new(ProofRole::Assumption).candidates([branch.assumption]));
+        proof.branches.push(branch);
+    }
+}
+
+fn explains(run: &Run, x: usize, yes: bool) -> Option<Evidence> {
+    run.why
+        .get(usize::from(if yes { run.yes[x] } else { run.no[x] }))
+        .copied()
 }
 
 /// An exhaustive alternative in a cell or house is not a guess: at least
@@ -349,7 +385,7 @@ fn multiple(b: &Board, m: &Model) -> Option<Deduction> {
                     intersection(arms.iter().map(|&a| cache[a].as_ref().unwrap()), x, yes)
                 {
                     if e.height >= 2 {
-                        return result(
+                        let mut s = result(
                             if v < 81 {
                                 "cellForcing"
                             } else {
@@ -358,7 +394,15 @@ fn multiple(b: &Board, m: &Model) -> Option<Deduction> {
                             e,
                             x,
                             yes,
+                        )?;
+                        add_branches(
+                            &mut s,
+                            arms.iter().filter_map(|&a| {
+                                explains(cache[a].as_ref()?, x, yes)
+                                    .map(|proof| branch(a, true, proof, None))
+                            }),
                         );
+                        return Some(s);
                     }
                 }
             }
@@ -416,13 +460,17 @@ fn search<const INDEX: u8>(
             continue;
         }
         let t = trace(m, x, true, opt);
-        if let Some(&e) = t.ends.iter().find(|e| matches(e)) {
-            return result(name, e, x, false);
+        if let Some(&(v, e)) = t.ends.iter().find(|(_, e)| matches(e)) {
+            let mut s = result(name, e, x, false)?;
+            add_branches(&mut s, [branch(x, true, e, Some(v))]);
+            return Some(s);
         }
         if INDEX == 60 {
             let f = trace(m, x, false, opt);
-            if let Some(&e) = f.ends.iter().find(|e| matches(e)) {
-                return result(name, e, x, true);
+            if let Some(&(v, e)) = f.ends.iter().find(|(_, e)| matches(e)) {
+                let mut s = result(name, e, x, true)?;
+                add_branches(&mut s, [branch(x, false, e, Some(v))]);
+                return Some(s);
             }
             if !t.ends.is_empty()
                 || !f.ends.is_empty()
@@ -437,7 +485,17 @@ fn search<const INDEX: u8>(
                     }
                     if let Some(e) = intersection([&t, &f].into_iter(), y, yes) {
                         if matches(&e) {
-                            return result(name, e, y, yes);
+                            let mut s = result(name, e, y, yes)?;
+                            add_branches(
+                                &mut s,
+                                [(true, &t), (false, &f)].into_iter().filter_map(
+                                    |(positive, run)| {
+                                        explains(run, y, yes)
+                                            .map(|proof| branch(x, positive, proof, None))
+                                    },
+                                ),
+                            );
+                            return Some(s);
                         }
                     }
                 }
@@ -480,6 +538,7 @@ mod tests {
         )
         .ends
         .into_iter()
+        .map(|(_, e)| e)
         .find(|e| e.matches(n))
     }
     fn excludes(s: &Deduction, c: usize, d: u8) -> bool {

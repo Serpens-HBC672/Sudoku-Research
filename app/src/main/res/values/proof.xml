@@ -1,0 +1,130 @@
+<resources>
+    <string name="proof_base">基础结构</string>
+    <string name="proof_cover">覆盖区域</string>
+    <string name="proof_bridge">连接候选</string>
+    <string name="proof_endpoint">端点</string>
+    <string name="proof_pivot">枢纽</string>
+    <string name="proof_wing">翼格</string>
+    <string name="proof_fin">鱼鳍</string>
+    <string name="proof_set">候选集</string>
+    <string name="proof_target">目标格</string>
+    <string name="proof_guardian">守卫候选</string>
+    <string name="proof_details">查看推理细节</string>
+    <string name="proof_all_layers">全部 %1$d 条 · 逐条查看</string>
+    <string name="proof_selected_layer">第 %1$d / %2$d 条 · 切换</string>
+    <string name="proof_strong_legend">实线表示强链</string>
+    <string name="proof_weak_legend">虚线表示弱链</string>
+    <string name="proof_path_number">第 %1$d 条推理路径</string>
+    <string name="proof_eliminations">将要划掉的候选</string>
+    <string name="guide_candidate_node">%1$s的候选 %2$d</string>
+    <string name="guide_candidate_group">%1$s这一组的候选 %2$d</string>
+    <string name="guide_strong_link">%1$s → %2$s（强链）</string>
+    <string name="guide_weak_link">%1$s → %2$s（弱链）</string>
+    <string name="guide_full_house">%1$s里已经填了八个数字，只剩%2$s这一个空格。\n\n看看这个区域还缺哪个数字，它只能填在这里。</string>
+    <string name="guide_almost_subset">先看%1$s和%2$s交叉的部分，关注数字 %3$s。%1$s在交叉区外有 %5$d 个格子只能从这 %4$d 个数字里选，所以最多留一个给交叉区。\n\n%2$s仍需要这 %4$d 个数字，交叉区外却只有 %5$d 个位置可以容纳它们，所以交叉区至少要用其中一个。一多一少合起来，交叉区恰好使用其中一个，两侧的位置也随之锁定。</string>
+    <string name="guide_empty_rectangle">在%2$s里，数字 %1$d 的候选只落在%3$s或%4$s。宫外的%5$s和%6$s又是%7$s里仅剩的两个 %1$d。\n\n如果宫内的 %1$d 落在%3$s，那里已经挡住同一条线上的删除目标。如果它落在%4$s，就会挡住近端%5$s，迫使远端%6$s填 %1$d。两种情况都会挡住标出的候选。</string>
+    <string name="guide_eri_pair">%1$s这两个双值格都只剩 %2$s。若它们同时填其中同一个数字，就会把那个数字从%3$s全部挡掉。\n\n因此两端要分别取不同的数字。知道一端取什么，也就知道宫里必须在哪一侧安放同一个数字。和这些位置或端点必然冲突的候选可以划掉。</string>
+    <string name="guide_w_wing">%1$s是两个互相看不见的双值格，候选都是 %2$s。%3$s中的 %4$d 无论落在标出的哪个连接候选上，都会挡住至少一个翼格的 %4$d。\n\n受到阻挡的翼格只好填 %5$d。因此，凡同时看得见两个翼格的位置，都不能再填 %5$d。</string>
+    <string name="guide_xy_wing">先看枢纽%1$s，再看两个翼格%2$s。枢纽取其中一个候选，就会挡住一个翼格的另一个数字，迫使那个翼格填 %3$d。\n\n枢纽取另一个候选，结论只会换到另一个翼格。无论哪边成立，同时看得见两个翼格的位置都不能是 %3$d。</string>
+    <string name="guide_xyz_wing">枢纽%1$s有三个候选，%2$s这两个翼格都含有 %3$d。枢纽如果取另外两个数字中的一个，就会迫使相应翼格取 %3$d。\n\n枢纽自己也可能取 %3$d。因此这次需要同时看得见枢纽和两个翼格，才能划掉 %3$d。</string>
+    <string name="guide_xyz_ring">%1$s和两个翼格%2$s首先构成一个 XYZ 翼。若两个翼格都填 %5$d，就会挡掉%3$s里标出的所有 %5$d，造成矛盾。\n\n因此三个结构格要各用一次 %4$s。把桥接区域也算进来后，标出的待删候选在任何允许的摆法里都会冲突。</string>
+    <string name="guide_wxyz_wing">%1$s合起来只有 %2$s。除了 %3$d，其余每个数字的所有候选都彼此看得见，因此每个至多在这四格出现一次。\n\n四个格子不能只靠三个数字填满，所以 %3$d 至少出现一次。看得见它所有可能位置的候选就可以划掉。</string>
+    <string name="guide_finned_fish">在%2$s中安放数字 %1$d。大部分候选落在%3$s，只有%4$s这些位置伸到外面，称为鱼鳍。\n\n如果鱼鳍都不成立，%5$d 个基础区域刚好占满这 %5$d 个覆盖区域。如果任意鱼鳍成立，能看见每个鱼鳍的目标也会被挡住。标出的 %1$d 在两种情况下都不能成立。</string>
+    <string name="guide_sue_de_coq">把%1$s与%2$s的交叉格看作一组，两侧各有一个候选集。两侧能用的数字互不重叠，同时会和交叉格争用数字。\n\n标出的格子数恰好等于候选数字 %3$s 的个数，所以每个数字都必须在结构里安排一次。结构外看得见某个数字所有落点的位置，不能再填那个数字。</string>
+    <string name="guide_fireworks_triple">以%1$s为中心，看同行和同列在本宫之外还能放数字 %2$s 的位置，各只剩一个翼格。\n\n如果某个数字既不在中心也不在对应的外侧翼格，行和列就只能在中心宫的两条内臂分别放它，导致同宫重复。因此这三个数字必须各占中心和两个翼格中的一格。</string>
+    <string name="guide_fireworks_dual">以%1$s为中心，分别看数字 %2$s 如何出现在中心所在的行与列。同一个数字要么占住中心，要么必须占据行、列中彼此不冲突的两个位置。\n\n把两个数字可同时成立的摆法放在一起比较。每一种摆法都挡住的候选，可以划掉。</string>
+    <string name="guide_broken_wing">先假设所有标出的守卫候选都不成立。环上的数字 %1$s 在每一段所属的区域里就只剩两个位置，真与假必须交替。\n\n环有奇数个位置，交替一圈会自相矛盾。于是至少有一个守卫成立，和每个守卫都冲突的候选可以划掉。</string>
+    <string name="guide_x_chain">顺着箭头看同一个候选数字如何传递。强链意味着这一端若不成立，另一端必须成立。弱链意味着这一端若成立，另一端就不能成立。</string>
+    <string name="guide_xy_chain">每个链格只有两个候选。在同一格里排除其中一个，就必须填另一个。跨格的相同数字又彼此可见，其中一个成立就会排除另一个。这样就能在强链和弱链之间交替传递。</string>
+    <string name="guide_aic">按箭头跟踪候选的真假。实线连接的两端至少有一端成立，虚线连接的两端不能同时成立。交替使用这两个条件，可以从一端的假设推出另一端的结论。</string>
+    <string name="guide_grouped_aic">这条交替推理链里，有些节点把同一个数字的几个位置当成一组。组的命题是其中至少一处成立。判断一条边时要看整组候选之间的约束。\n\n沿实线用「一端不成立，另一端必须成立」，沿虚线用「一端成立，另一端便不成立」，逐段把结论传到另一端。</string>
+    <string name="guide_chain_open">从%1$s不成立出发，推到%2$s必须成立。因此两端至少有一端成立，任何与两端都冲突的候选都可以划掉。</string>
+    <string name="guide_chain_strong_loop">假设起点不成立，沿链回到同一候选时却推出它必须成立。这个假设走不通，所以标出的格子必须采用链所确定的数字。</string>
+    <string name="guide_chain_weak_loop">假设%1$s成立，顺着环回到同一候选时，却推得它不成立。因此可以直接把这个候选划掉。</string>
+    <string name="guide_chain_continuous">首尾之间还有同数的弱链，形成一个闭环。环上每条弱链都恰好需要一端成立，同时和该边两端冲突的候选可以划掉。</string>
+    <string name="guide_als_xz">把两种底色分别看成两个几乎锁定集。每组有 N 个格子和 N＋1 个数字，最终只能少用其中一个数字。两组的受限公共数字 %1$s 不能在两边同时出现。\n\n至少有一组得放弃这个受限数字，于是那组的其他数字全都必须出现。能同时挡住两组同一个公共数字的位置，就可以删去那个候选。</string>
+    <string name="guide_als_double">两个几乎锁定集的受限公共数字是 %1$s。每个受限数字在两边都互斥，而每组只能少用一个数字。\n\n所以两组必须分别放弃不同的受限数字，其余数字在各自的集合里都被锁定。挡住这些必需落点的候选可以去掉。</string>
+    <string name="guide_als_chain">这条链连了 %1$d 个几乎锁定集。相邻集合通过受限公共数字 %2$s 相连，这些数字不能在相邻集合中同时成立。\n\n如果第一组不用 %3$d，就得使用它的其余数字，迫使下一组放弃相应的受限数字。沿链传下去，末组就必须使用 %3$d。能同时挡住两端所有对应落点的 %3$d 可以划掉。</string>
+    <string name="guide_als_loop">%1$d 个几乎锁定集由受限公共数字 %2$s 串起来。如果首端的公共候选不成立，结论沿着链传一圈却会迫使同一个候选成立。这个候选因此被确定。</string>
+    <string name="guide_als_w_wing">两侧各有一个几乎锁定集，中间的强链负责限制连接数字。强链至少有一端成立，至少会挡掉一个集合中的连接数字。\n\n被挡住的集合只能用齐其余数字，其中包括 %1$d。能看见两组所有 %1$d 落点的位置可以划掉 %1$d。</string>
+    <string name="guide_death_blossom">从花心%1$s出发。花心的每个候选都对应一个不同颜色的花瓣。假设花心填某个数字，相应花瓣里同一个数字的全部位置就会被挡住。\n\n该花瓣是几乎锁定集，少用一个数字就得用齐其余数字，其中包括 %2$d。花心总要选一个值，所以能挡住所有对应花瓣的 %2$d 可以划掉。</string>
+    <string name="guide_msls">高亮的 %1$d 个结构格各需要一个成立的候选。按数字把这些候选放进覆盖区域，同一个「区域与数字」组合最多只容纳一个成立的候选。\n\n实际使用了 %2$d 个这样的组合，容量刚好用满。区域中在结构格之外、会和这些必占落点争用容量的同名候选可以划掉。</string>
+    <string name="guide_exocet">%1$s是基准格，它们的候选并集是 %3$s。沿盘面标出的交叉线摆放基准数字时，同行、同列和同宫都不能重复。\n\n对基准格的可行取值逐一核对，目标格%2$s必须接住基准数字。因此可以去掉目标中的非基准候选。</string>
+    <string name="guide_exocet_fixed">%1$s提供基准数字 %3$s。目标%2$s中已有一个基准数字固定；检查其余基准数字沿交叉线的合法摆法，它们一旦被基准格选中，就会迫使未填目标承接该数字。\n\n两个基准格不能都迫使同一目标放入不同的数字。结合固定的目标，可以划掉与这些位置关系冲突的候选。</string>
+    <string name="guide_exocet_linked">%1$s给出基准候选 %3$s，分组标出的%2$s是可承接这些数字的目标位置。先利用三条交叉线限制基准数字在目标组中的摆法。\n\n再把相关数字能同时成立的摆法放在一起对照。标出的删数在所有允许的摆法中都无法保留。</string>
+    <string name="guide_exocet_weak">从%1$s的基准候选 %3$s 出发，检查目标组%2$s。若某个待检目标不承接基准数字，就要把相应数字全移到目标之外。\n\n结合行列宫和基准格检查这些摆法，没有一种能同时成立。因此这个目标中标出的非基准候选可以划掉。</string>
+    <string name="guide_triplet_oddagon">图中的结构跨四个宫。如果所有基础格都只使用 %1$s，行、列和宫的限制无法同时满足。\n\n至少一个标出的守卫候选必须成立。守卫若都在同一格，那格就不能取基础数字；若一个同名候选看得见所有守卫位置，它也不能为真。</string>
+    <string name="rating_se">SE 风格　峰值 %1$.2f　累加 %2$.2f</string>
+    <string name="rating_early">ER %1$.2f　EP %2$.2f　ED %3$.2f</string>
+    <string name="rating_highest">共 %1$d 步，最高技巧为%2$s，使用 %3$d 次。难度 %4$s。</string>
+    <string name="rating_yzf">同轨迹 YZF 基础分合计 %1$d</string>
+    <string name="rating_step_weights">SE %1$.2f　YZF 基础分 %2$d</string>
+    <string name="rating_explain">峰值取最难一步，累加统计每一步。EP 取首次填数之前及该步的最高分，ED 取第一步的分值。YZF 基础分按同一条轨迹加总。</string>
+    <string name="rating_tier_intro">入门</string>
+    <string name="rating_tier_easy">简单</string>
+    <string name="rating_tier_medium">中等</string>
+    <string name="rating_tier_hard">困难</string>
+    <string name="rating_tier_very_hard">很困难</string>
+    <string name="rating_tier_extreme">极难</string>
+    <string name="proof_assumption">起始假设</string>
+    <string name="proof_group_number">%1$s %2$d</string>
+    <string name="proof_assume_true">假设%1$s填 %2$d</string>
+    <string name="proof_assume_false">假设%1$s不能填 %2$d</string>
+    <string name="proof_empty_cell">%1$s的候选被全部排除</string>
+    <string name="proof_empty_house">%1$s内的数字 %2$d 无处可填</string>
+    <string name="proof_branch_support">依赖深度 %1$d。用到的格子包括%2$s。</string>
+    <string name="guide_cell_forcing">从同一格的所有候选出发逐个推理。这个格子必定有一个候选成立，所以这些分支覆盖了实际可能发生的所有情况。</string>
+    <string name="guide_region_forcing">选一个区域和其中还没填的数字，逐个检查它的所有候选位置。这个数字必须落在这些位置中的一处，因此这些分支合起来覆盖了所有可能。</string>
+    <string name="guide_whip">从标出的候选开始做一次假设。每一轮排除都让下一处约束只剩一个可用位置，这个位置又继续排除后面的候选。</string>
+    <string name="guide_grouped_whip">从标出的候选出发沿约束推理。有一步剩下的是行列与宫相交的一组同名候选，只能断定组内至少一处成立。后续只排除和整组候选都冲突的位置。</string>
+    <string name="guide_braid">一次假设会沿几条有共同起点的推理分支传播。它们各自排除一部分候选，合到一起才让最后的约束无处可用。</string>
+    <string name="guide_grouped_braid">一次假设引出几条相互依赖的推理分支，其中有一组同名候选至少一处成立。合并各分支可以确定哪些位置都被排除，进而看出矛盾。</string>
+    <string name="guide_dynamic_chain">沿假设排除候选后，原先有三个或更多位置的约束可能被压缩成只剩一个位置，或一组同名位置。把这些新出现的联系继续用于推理，再检查最后的结果。</string>
+    <string name="guide_forcing_contradiction">%1$s，沿分支推出%2$s。这与数独要求冲突，所以原来的假设不能成立。</string>
+    <string name="guide_forcing_common">这 %1$d 条分支覆盖该处的所有情况，都会推出同一个填数或排除。因此无论实际是哪一条分支，最后的结论都一样。</string>
+    <string name="guide_unique_rectangle">这四个角横跨两行、两列和两个宫。若只用基础数字 %1$s 完成矩形，对调四角的两种数字也会满足同样的行列宫条件，与原题只有一个解冲突。</string>
+    <string name="guide_unique_loop">顺着标出的基础结构看数字 %1$s。若环上全用这两个数字交替填入，每个经过的行、列和宫仍会在交换两数后保留原有分布，原题就会出现两个解。</string>
+    <string name="guide_extended_rectangle">比较两条平行线上对应的结构格。若两侧都只用基础数字 %1$s，交换成对的位置仍会满足各区域的约束，原始题面就不会有唯一解。</string>
+    <string name="guide_bivalue_oddagon">标出的奇数个格子围成一圈，相邻位置彼此看得见。若只用两个基础数字 %1$s，它们必须交替，绕回起点时便会自相矛盾。</string>
+    <string name="guide_unique_single_escape">只有一个格子还有机会用额外候选打破这个结构。因此这个格子必须采用额外数字，可以划掉它的基础候选。</string>
+    <string name="guide_unique_shared_escape">至少一个守卫格必须用标出的额外数字。如果另一个位置看得见这个额外数字在守卫中的全部落点，就不能再填它。</string>
+    <string name="guide_unique_subset_escape">守卫的额外候选至少需要一个位置。把这个必需的位置与着色的辅助格一起看，它们恰好占满同一个区域允许的数字数，区域内其他位置就不能再用这些数字。</string>
+    <string name="guide_unique_strong_link">箭头连接的两处是该区域里某个基础数字仅剩的位置，必须有一处用它。如果两处也用上另一个基础数字，整个矩形就会被锁成可以交换的布局，因此能划掉另一个基础数字。</string>
+    <string name="guide_unique_hidden_links">目标格和两个相邻角之间各有一条同数强链。若目标采用另一个基础数字，两个相邻角都会被迫采用强链上的数字，四角就会形成可交换矩形，所以目标的这个候选可以划掉。</string>
+    <string name="guide_avoidable_single">标出的四角中，有几个是后来填入的数字。若把最后一个角按基础数字 %1$s 补齐，交换四角后仍然满足行列宫，也不会改动任何原始已知数。
+
+这会使原题出现两个解，因此最后一个角不能按这种方式填。</string>
+    <string name="guide_avoidable_double">若两个空角取基础数字 %1$s 完成矩形，交换四角也不会动到原始已知数。这样的盘面不能来自一题唯一解数独。
+
+因此两个空角中至少有一格会用额外数字，能够挡住这个数字在两角所有落点的候选可以划掉。</string>
+    <string name="guide_bug_one">%1$s是唯一有三个候选的空格，其余空格都只有两个。试着找出这里的额外候选。一旦把它删去，每个区域里的候选数字都成对出现。
+
+在那样的盘面里，把每格实际采用的数字换成它的另一候选，也会得到一个满足原始已知数的完成盘。这和唯一解矛盾，所以%1$s必须取这个额外候选。</string>
+    <string name="guide_bug_plus_n">把着色的额外候选暂时去掉，每个空格都只剩两个候选，各区域里的同名候选也成对出现。在这样的盘面中，翻转所有空格所选的数字会产生第二个完成盘。
+
+原题有唯一解，因此至少一个额外候选成立。和所有额外候选都冲突的候选可以去掉。</string>
+    <string name="guide_ahs_xz">每个几乎隐藏集有 N 个必须出现的数字，却有 N＋1 个格子，因此恰好允许一格放集合以外的数字。在%1$s，两组所需的候选互不相容。
+
+%2$s</string>
+    <string name="guide_ahs_one_slot">这个共享位置必须由至少一组让出它唯一的空余名额。其他共享位置不能再同时采用两组之外的数字。</string>
+    <string name="guide_ahs_two_slots">两个共享位置用尽了两组可让出的名额。各组剩余位置就必须用于各自规定的数字，另外两个共享格也不能采用两组之外的候选。</string>
+    <string name="guide_ahs_chain">一个几乎隐藏集恰好要让出一格给组外数字。这里每组只有两种方式腾出这个位置，因此两种方式有且只有一种成立。
+
+箭头把不同组中相互冲突的方式接起来。沿强弱交替的关系可推出两端至少一端成立，可以去掉与两端都冲突的候选。</string>
+    <string name="guide_ahs_w_wing">两侧几乎隐藏集分别提供一对互补的组外候选。中间的同数强链至少有一端成立，会挡掉其中一个集合里的一种方式。
+
+那一组只好使用另一种方式。与两侧外端都冲突的候选可以划掉。</string>
+    <string name="guide_complex_aic">这条链使用了普通候选之间的强弱关系，也使用了几乎锁定集或格组提供的整体联系。强链表示两端至少一端成立，弱链表示两端不能同时成立。</string>
+    <string name="guide_rectangle_force_chain">四角全部取基础数字会形成可交换的唯一矩形，因此标出的守卫候选至少有一个为真。
+
+每条箭头路径从一个守卫出发。它们分别通过强弱链接，最终都排除同一个候选，所以这一步可以应用。</string>
+    <string name="guide_oddagon_force_chain">三值奇环无法只用基础的三个数字完成，因此至少一个着色的守卫候选成立。
+
+分别沿每个守卫的证明路径走下去，都会排除同一个目标候选，可以把它划掉。</string>
+    <string name="guide_blossom_loop">从%1$s的不同候选分别出发，每个候选都对应一条推理路径。至少有一条路径还会回到这个枢纽，限制它可选的另一数字。
+
+枢纽总得取一个数字。逐个核对这些路径，无论哪个选择成立，标出的目标都不能再填 %2$d。</string>
+    <string name="guide_multifish">%2$s各需要安放数字 %1$s，两条基础区域一共有四个必需的位置。%3$s可以接住其中一部分，但每格只能接住一个数字。
+
+把这些共享格和另外标出的区域一起计算，覆盖容量恰好也是四。于是共享格不能再用其他数字，区域里与必占落点争用位置的同名候选也可以划掉。</string>
+</resources>

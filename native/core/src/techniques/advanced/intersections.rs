@@ -44,6 +44,11 @@ pub(in crate::techniques) fn sue(b: &Board) -> Option<Deduction> {
                         if let Some(mut s) = step("sueDeCoq", group, mask, out) {
                             s.unit = Some(v);
                             s.target = Some(u);
+                            s.proof().groups = vec![
+                                proof_group(b, ProofRole::Bridge, middle, m),
+                                proof_group(b, ProofRole::Set, a, x).houses([v]),
+                                proof_group(b, ProofRole::Set, c, y).houses([u]),
+                            ];
                             return Some(s);
                         }
                     }
@@ -82,7 +87,8 @@ pub(in crate::techniques) fn fireworks(b: &Board) -> Option<Deduction> {
             }
             let group = at(stem) | (p & (row | col));
             if mask.count_ones() == 3 {
-                if let Some(s) = step("triple", group, mask, remove(b, group, !mask)) {
+                if let Some(mut s) = step("triple", group, mask, remove(b, group, !mask)) {
+                    describe_firework(b, &mut s, stem, p & row, p & col, mask);
                     return Some(s);
                 }
                 continue;
@@ -111,10 +117,20 @@ pub(in crate::techniques) fn fireworks(b: &Board) -> Option<Deduction> {
                 if let Some(mut s) = step("dual", group, mask, out) {
                     s.unit = Some(r);
                     s.target = Some(c);
+                    describe_firework(b, &mut s, stem, p & row, p & col, mask);
                     return Some(s);
                 }
             }
         }
     }
     None
+}
+
+fn describe_firework(b: &Board, s: &mut Deduction, stem: usize, row: u128, col: u128, mask: u16) {
+    let [r, c, region] = units(stem);
+    s.proof().groups = vec![
+        proof_group(b, ProofRole::Pivot, at(stem), mask).houses([region]),
+        proof_group(b, ProofRole::Wing, row, mask).houses([r]),
+        proof_group(b, ProofRole::Wing, col, mask).houses([c]),
+    ];
 }

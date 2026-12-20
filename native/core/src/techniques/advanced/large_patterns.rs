@@ -105,7 +105,22 @@ pub(super) fn locked_cells(
     if !has_safe_actions(b, &out) {
         return None;
     }
-    step(kind, set, union(b, set), out)
+    let mut s = step(kind, set, union(b, set), out)?;
+    let groups = &mut s.proof().groups;
+    groups.push(ProofGroup::new(ProofRole::Base).cells(members(set)));
+    for (d, cover) in covers
+        .into_iter()
+        .enumerate()
+        .filter(|&(_, cover)| cover != 0)
+    {
+        let digit = d as u8 + 1;
+        groups.push(
+            ProofGroup::new(ProofRole::Cover)
+                .houses((0..27).filter(|i| cover & (1 << i) != 0))
+                .candidates(facts(set & pos[d], digit)),
+        );
+    }
+    Some(s)
 }
 
 fn sk(b: &Board) -> Option<Deduction> {
@@ -208,7 +223,27 @@ fn multifish(b: &Board) -> Option<Deduction> {
                                 ));
                             }
                             if has_safe_actions(b, &out) {
-                                return step("multiFish", p[0] | p[1], ds, out);
+                                let mut s = step("multiFish", p[0] | p[1], ds, out)?;
+                                let groups = &mut s.proof().groups;
+                                groups.extend([
+                                    proof_group(b, ProofRole::Base, p[0], 1 << x)
+                                        .houses([offset + a, offset + bline]),
+                                    proof_group(b, ProofRole::Base, p[1], 1 << y),
+                                    proof_group(b, ProofRole::Bridge, cell_links, ds),
+                                ]);
+                                for (j, d) in [x, y].into_iter().enumerate() {
+                                    let houses = (0..27).filter(|&i| covers[j] & (1 << i) != 0);
+                                    groups.push(
+                                        proof_group(
+                                            b,
+                                            ProofRole::Cover,
+                                            p[j] & house_union(covers[j]),
+                                            1 << d,
+                                        )
+                                        .houses(houses),
+                                    );
+                                }
+                                return Some(s);
                             }
                         }
                     }
@@ -344,7 +379,24 @@ fn fixed_target(
     if !has_safe_actions(b, &out) {
         return None;
     }
-    step(kind, base | at(live) | at(fixed) | cross, ds, out)
+    exocet_step(b, kind, (base, at(live) | at(fixed), cross), ds, out)
+}
+
+fn exocet_step(
+    b: &Board,
+    kind: &'static str,
+    shape: (u128, u128, u128),
+    ds: u16,
+    out: Vec<Fact>,
+) -> Option<Deduction> {
+    let (base, targets, cross) = shape;
+    let mut s = step(kind, base | targets | cross, ds, out)?;
+    s.proof().groups = vec![
+        proof_group(b, ProofRole::Base, base, ds),
+        proof_group(b, ProofRole::Target, targets, ds),
+        proof_group(b, ProofRole::Cover, cross, ds),
+    ];
+    Some(s)
 }
 
 fn exocet<const INDEX: u8>(b: &Board) -> Option<Deduction> {
@@ -484,13 +536,14 @@ fn exocet<const INDEX: u8>(b: &Board) -> Option<Deduction> {
                                             let targets = at(t) | at(u);
                                             let out = remove(b, targets, !ds);
                                             if has_safe_actions(b, &out) {
-                                                return step(
+                                                return exocet_step(
+                                                    b,
                                                     if INDEX == 66 {
                                                         "juniorExocet"
                                                     } else {
                                                         "seniorExocet"
                                                     },
-                                                    base | targets | cross,
+                                                    (base, targets, cross),
                                                     ds,
                                                     out,
                                                 );
@@ -510,9 +563,10 @@ fn exocet<const INDEX: u8>(b: &Board) -> Option<Deduction> {
                                                 }
                                             }
                                             if has_safe_actions(b, &out) {
-                                                return step(
+                                                return exocet_step(
+                                                    b,
                                                     "weakExocet",
-                                                    base | cross | targets,
+                                                    (base, targets, cross),
                                                     ds,
                                                     out,
                                                 );
@@ -685,7 +739,12 @@ fn tridagon(b: &Board) -> Option<Deduction> {
             out.extend(remove(b, common(guardians), extra_digits));
         }
         if has_safe_actions(b, &out) {
-            return step("tripletOddagon", pattern, ds, out);
+            let mut s = step("tripletOddagon", pattern, ds, out)?;
+            s.proof().groups = vec![
+                proof_group(b, ProofRole::Base, pattern, ds),
+                proof_group(b, ProofRole::Guardian, guardians, !ds),
+            ];
+            return Some(s);
         }
         None
     })

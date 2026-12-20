@@ -19,6 +19,10 @@ impl Atom {
         Self { cells: at(i), d }
     }
 
+    fn proof(self) -> ProofNode {
+        proof_node(self.cells, self.d)
+    }
+
     fn excludes(self, other: Self) -> bool {
         if self.d == other.d {
             other.cells & !common(self.cells) == 0
@@ -206,6 +210,13 @@ fn aic(b: &Board, p: &Spots, grouped: bool) -> Option<Deduction> {
                             .flat_map(|&u| members(nodes[u / 4].cells))
                             .collect();
                         finding.digits = path.iter().map(|&u| nodes[u / 4].d).collect();
+                        finding.proof().paths.push(ProofPath::alternating(
+                            path.iter().map(|&u| {
+                                let atom = nodes[u / 4];
+                                proof_node(atom.cells, atom.d)
+                            }),
+                            !truth,
+                        ));
                         return s;
                     }
                 }
@@ -252,6 +263,20 @@ fn port(p: &Spots, s: Set, d: u8) -> Atom {
     }
 }
 
+fn als_group(b: &Board, set: Set) -> ProofGroup {
+    proof_group(b, ProofRole::Set, set.cells, set.ds)
+}
+
+fn als_path(p: &Spots, sets: &[Set], labels: &[u8], z: u8) -> ProofPath {
+    let node = |s, d| proof_node(port(p, s, d).cells, d);
+    let mut nodes = vec![node(sets[0], z)];
+    for (sets, &digit) in sets.windows(2).zip(labels) {
+        nodes.extend([node(sets[0], digit), node(sets[1], digit)]);
+    }
+    nodes.push(node(sets[sets.len() - 1], z));
+    ProofPath::alternating(nodes, true)
+}
+
 fn restrictions(p: &Spots, a: Set, c: Set) -> u16 {
     if a.cells & c.cells != 0 {
         return 0;
@@ -288,7 +313,7 @@ fn als_xz(b: &Board, p: &Spots, sets: &[Set]) -> Option<Deduction> {
                     }
                 }
             }
-            if let Some(s) = conclusion(
+            if let Some(mut s) = conclusion(
                 b,
                 if r.count_ones() == 2 {
                     "alsDoubleRcc"
@@ -299,6 +324,27 @@ fn als_xz(b: &Board, p: &Spots, sets: &[Set]) -> Option<Deduction> {
                 a.ds | c.ds,
                 out,
             ) {
+                let common_targets = s
+                    .eliminations
+                    .iter()
+                    .fold(0, |mask, fact| mask | bit(fact.digit))
+                    & a.ds
+                    & c.ds;
+                let proof = s.proof();
+                proof.groups = vec![als_group(b, a), als_group(b, c)];
+                for x in digits(r) {
+                    proof.groups.push(proof_group(
+                        b,
+                        ProofRole::Bridge,
+                        port(p, a, x).cells | port(p, c, x).cells,
+                        bit(x),
+                    ));
+                }
+                for z in digits(common_targets) {
+                    for x in digits(r & !bit(z)) {
+                        proof.paths.push(als_path(p, &[a, c], &[x], z));
+                    }
+                }
                 return Some(s);
             }
         }
@@ -340,6 +386,7 @@ impl AlsGraph<'_> {
                     s.pattern = members(cells).collect();
                     s.digits = labels.clone();
                     s.digits.push(z);
+                    self.describe(&mut s, path, labels, z);
                     return Some(s);
                 }
                 let v = self.p[usize::from(z - 1)]
@@ -358,6 +405,7 @@ impl AlsGraph<'_> {
                 ) {
                     s.digits = labels.clone();
                     s.digits.push(z);
+                    self.describe(&mut s, path, labels, z);
                     return Some(s);
                 }
             }
@@ -395,6 +443,13 @@ impl AlsGraph<'_> {
             }
         }
         None
+    }
+
+    fn describe(&self, s: &mut Deduction, path: &[usize], labels: &[u8], z: u8) {
+        let sets: Vec<_> = path.iter().map(|&i| self.sets[i]).collect();
+        let proof = s.proof();
+        proof.groups = sets.iter().map(|&set| als_group(self.b, set)).collect();
+        proof.paths.push(als_path(self.p, &sets, labels, z));
     }
 }
 fn als_chain(b: &Board, p: &Spots, sets: &[Set], wing: bool) -> Option<Deduction> {
@@ -477,13 +532,36 @@ fn als_w(b: &Board, p: &Spots, sets: &[Set]) -> Option<Deduction> {
                         let z_index = usize::from(z - 1);
                         let victims =
                             visible[i][z_index] & visible[j][z_index] & !(a.cells | c.cells);
-                        if let Some(s) = conclusion(
+                        if let Some(mut s) = conclusion(
                             b,
                             "alsWWing",
                             a.cells | c.cells | u.cells | v.cells,
                             bit(x) | bit(z),
                             facts(victims, z),
                         ) {
+                            let (u, v) = if u.cells & !left == 0 && v.cells & !right == 0 {
+                                (u, v)
+                            } else {
+                                (v, u)
+                            };
+                            let node = |a: Atom| proof_node(a.cells, a.d);
+                            let proof = s.proof();
+                            proof.groups = vec![
+                                als_group(b, a),
+                                als_group(b, c),
+                                proof_group(b, ProofRole::Bridge, u.cells | v.cells, bit(x)),
+                            ];
+                            proof.paths.push(ProofPath::alternating(
+                                [
+                                    node(port(p, a, z)),
+                                    node(port(p, a, x)),
+                                    node(u),
+                                    node(v),
+                                    node(port(p, c, x)),
+                                    node(port(p, c, z)),
+                                ],
+                                true,
+                            ));
                             return Some(s);
                         }
                     }
@@ -538,7 +616,12 @@ fn ahs_xz(b: &Board, sets: &[Set]) -> Option<Deduction> {
                 out.extend(remove(b, c.cells & !x, !c.ds));
                 out.extend(remove(b, x, !(a.ds | c.ds)));
             }
-            if let Some(s) = conclusion(b, "ahsXz", a.cells | c.cells, a.ds | c.ds, out) {
+            if let Some(mut s) = conclusion(b, "ahsXz", a.cells | c.cells, a.ds | c.ds, out) {
+                s.proof().groups = vec![
+                    als_group(b, a),
+                    als_group(b, c),
+                    proof_group(b, ProofRole::Bridge, x, a.ds | c.ds),
+                ];
                 return Some(s);
             }
         }
@@ -599,7 +682,7 @@ fn ahs_path(b: &Board, p: &Spots, choices: &[Choice], len: usize) -> Option<Dedu
                     continue;
                 }
                 let cells = path.iter().fold(0, |s, &j| s | choices[j / 2].set.cells);
-                if let Some(s) = conclusion(
+                if let Some(mut s) = conclusion(
                     b,
                     if len == 3 {
                         "ahsXyWing"
@@ -610,6 +693,16 @@ fn ahs_path(b: &Board, p: &Spots, choices: &[Choice], len: usize) -> Option<Dedu
                     bit(u.d) | bit(v.d),
                     endpoint_elims(p, u, v),
                 ) {
+                    let proof = s.proof();
+                    proof.groups = path
+                        .iter()
+                        .map(|&j| als_group(b, choices[j / 2].set))
+                        .collect();
+                    proof.paths.push(ProofPath::alternating(
+                        path.iter()
+                            .flat_map(|&j| [entry(j).proof(), exit(j).proof()]),
+                        true,
+                    ));
                     return Some(s);
                 }
                 continue;
@@ -662,13 +755,28 @@ fn ahs_w(b: &Board, p: &Spots, choices: &[Choice]) -> Option<Deduction> {
                         if !(u.excludes(x) && v.excludes(y) || u.excludes(y) && v.excludes(x)) {
                             continue;
                         }
-                        if let Some(s) = conclusion(
+                        if let Some(mut s) = conclusion(
                             b,
                             "ahsWWing",
                             left.set.cells | right.set.cells | x.cells | y.cells,
                             bit(u.d) | bit(v.d) | bit(outside[0].d) | bit(outside[1].d),
                             endpoint_elims(p, outside[0], outside[1]),
                         ) {
+                            let (x, y) = if u.excludes(x) && v.excludes(y) {
+                                (x, y)
+                            } else {
+                                (y, x)
+                            };
+                            let proof = s.proof();
+                            proof.groups = vec![
+                                als_group(b, left.set),
+                                als_group(b, right.set),
+                                proof_group(b, ProofRole::Bridge, x.cells | y.cells, bit(x.d)),
+                            ];
+                            proof.paths.push(ProofPath::alternating(
+                                [outside[0], u, x, y, v, outside[1]].map(Atom::proof),
+                                true,
+                            ));
                             return Some(s);
                         }
                     }

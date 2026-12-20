@@ -32,7 +32,7 @@ class OrderDialogTest {
                     rememberLazyListState(),
                     Modifier.height(260.dp),
                     { from, to -> order = order.toMutableList().apply { add(to, removeAt(from)) } },
-                    {},
+                    specify = {},
                 )
             }
         }

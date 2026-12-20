@@ -11,16 +11,20 @@ fn escapes(b: &Board, group: u128, base: u16) -> Option<Deduction> {
         return None;
     }
     if roofs.count_ones() == 1 {
-        return step("type1", group, base, remove(b, roofs, base));
+        let mut s = step("type1", group, base, remove(b, roofs, base))?;
+        describe_escape(b, &mut s, group, base, roofs);
+        return Some(s);
     }
     let extra = union(b, roofs) & !base;
     if extra.count_ones() == 1 {
-        return step(
+        let mut s = step(
             "type2",
             group,
             base,
             remove(b, common(roofs) & !group, extra),
-        );
+        )?;
+        describe_escape(b, &mut s, group, base, roofs);
+        return Some(s);
     }
     // The extra digits collectively occupy at least one slot in a
     // shared house. Treat them as one virtual cell in a naked subset.
@@ -38,11 +42,22 @@ fn escapes(b: &Board, group: u128, base: u16) -> Option<Deduction> {
             if let Some(mut s) = step("type3", group, base, out) {
                 s.pattern.extend(members(aux));
                 s.unit = Some(u);
+                describe_escape(b, &mut s, group, base, roofs);
+                s.proof()
+                    .groups
+                    .push(proof_group(b, ProofRole::Set, aux, locked).houses([u]));
                 return Some(s);
             }
         }
     }
     None
+}
+
+fn describe_escape(b: &Board, s: &mut Deduction, group: u128, base: u16, roofs: u128) {
+    s.proof().groups = vec![
+        proof_group(b, ProofRole::Base, group, base),
+        proof_group(b, ProofRole::Guardian, roofs, !base),
+    ];
 }
 
 pub(in crate::techniques) fn rectangle(b: &Board) -> Option<Deduction> {
@@ -68,20 +83,59 @@ pub(in crate::techniques) fn rectangle(b: &Board) -> Option<Deduction> {
                 let [r, c, _] = units(target);
                 if q & (HOUSE[r] | HOUSE[c]) == 0 {
                     let out = remove(b, at(target), pair ^ bit(d));
-                    return step("hidden", group, pair, out);
+                    let mut s = step("hidden", group, pair, out)?;
+                    describe_rectangle_links(b, &mut s, group, pair, target, d, &[(x, c), (y, r)]);
+                    return Some(s);
                 }
                 // Type 4: the two roofs must use d once. Using the
                 // other base digit as well would complete the rectangle.
                 for (u, partner, other) in [(r, y, x), (c, x, y)] {
                     if b.masks[other] == pair && q & HOUSE[u] == 0 {
                         let out = remove(b, at(partner) | at(target), pair ^ bit(d));
-                        return step("type4", group, pair, out);
+                        let mut s = step("type4", group, pair, out)?;
+                        describe_rectangle_links(
+                            b,
+                            &mut s,
+                            group,
+                            pair,
+                            target,
+                            d,
+                            &[(partner, u)],
+                        );
+                        return Some(s);
                     }
                 }
             }
         }
     }
     None
+}
+
+fn describe_rectangle_links(
+    b: &Board,
+    s: &mut Deduction,
+    group: u128,
+    pair: u16,
+    target: usize,
+    digit: u8,
+    links: &[(usize, usize)],
+) {
+    let proof = s.proof();
+    proof
+        .groups
+        .push(proof_group(b, ProofRole::Base, group, pair));
+    for &(cell, house) in links {
+        proof.groups.push(
+            proof_group(b, ProofRole::Bridge, at(cell) | at(target), bit(digit)).houses([house]),
+        );
+        proof.paths.push(ProofPath::alternating(
+            [
+                ProofNode::single(cell, digit),
+                ProofNode::single(target, digit),
+            ],
+            true,
+        ));
+    }
 }
 
 // Select N matching positions on parallel lines. If all use the same N
@@ -339,6 +393,10 @@ fn choose_pairs(
     let mut s = step("bug+n", 0, 0, out)?;
     s.pattern = extras.iter().map(|f| f.cell).collect();
     s.digits = extras.iter().map(|f| f.digit).collect();
+    let group = extras.iter().fold(0, |cells, fact| cells | at(fact.cell));
+    s.proof().groups = vec![ProofGroup::new(ProofRole::Guardian)
+        .cells(members(group))
+        .candidates(extras.iter().copied())];
     Some(s)
 }
 
@@ -365,6 +423,11 @@ pub(in crate::techniques) fn bug_one(b: &Board) -> Option<Deduction> {
             // would produce a second completion of the original givens.
             let mut s = Deduction::fill(i, d, None);
             s.pattern.push(i);
+            s.proof().groups.push(
+                ProofGroup::new(ProofRole::Pivot)
+                    .cells([i])
+                    .houses(units(i)),
+            );
             return Some(s);
         }
     }
@@ -414,7 +477,7 @@ fn avoidable_roof(b: &Board, a: usize, c: usize, x: usize, y: usize) -> Option<D
     let (p, q) = (b.grid.0[a], b.grid.0[c]);
     let pair = bit(p) | bit(q);
     let pattern = at(a) | at(c) | at(x) | at(y);
-    match (b.grid.0[x], b.grid.0[y]) {
+    let mut s = match (b.grid.0[x], b.grid.0[y]) {
         (v, 0) if v == q => step("type1", pattern, pair, remove(b, at(y), bit(p))),
         (0, v) if v == p => step("type1", pattern, pair, remove(b, at(x), bit(q))),
         (0, 0) if b.masks[x] & bit(q) != 0 && b.masks[y] & bit(p) != 0 => {
@@ -426,5 +489,16 @@ fn avoidable_roof(b: &Board, a: usize, c: usize, x: usize, y: usize) -> Option<D
             step("type2", pattern, pair, remove(b, PEER[x] & PEER[y], extra))
         }
         _ => None,
+    }?;
+    let fixed = members(pattern).filter(|&cell| b.grid.0[cell] != 0);
+    s.proof().groups = vec![
+        ProofGroup::new(ProofRole::Base).cells(fixed),
+        proof_group(b, ProofRole::Target, at(x) | at(y), pair),
+    ];
+    if s.kind == Some("type2") {
+        s.proof()
+            .groups
+            .push(proof_group(b, ProofRole::Guardian, at(x) | at(y), !pair));
     }
+    Some(s)
 }

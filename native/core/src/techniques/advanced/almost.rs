@@ -48,5 +48,10 @@ fn prove<const N: u32>(b: &Board, a: usize, h: usize, als: u128) -> Option<Deduc
     s.pattern.extend(members(als));
     s.unit = Some(a);
     s.target = Some(h);
+    s.proof().groups = vec![
+        proof_group(b, ProofRole::Base, als, ds).houses([a]),
+        proof_group(b, ProofRole::Cover, ahs, ds).houses([h]),
+        proof_group(b, ProofRole::Bridge, middle, ds),
+    ];
     Some(s)
 }

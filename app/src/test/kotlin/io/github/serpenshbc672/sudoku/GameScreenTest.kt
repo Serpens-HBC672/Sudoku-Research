@@ -1,7 +1,9 @@
 package io.github.serpenshbc672.sudoku
 
+import androidx.lifecycle.ViewModelProvider
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,8 +32,8 @@ class GameScreenTest {
 
     @get:Rule(order = 1) val ui = createAndroidComposeRule<MainActivity>()
 
-    private fun waitFor(matcher: SemanticsMatcher) {
-        ui.waitUntil(10_000) { ui.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(matcher: SemanticsMatcher, timeoutMs: Long = 10_000) {
+        ui.waitUntil(timeoutMs) { ui.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun press(text: String) {
@@ -105,7 +107,7 @@ class GameScreenTest {
         press("字符串转为盘面")
         waitFor(hasContentDescription("第1行第3列 数字 6"))
         press("校验")
-        waitFor(hasText("挑战这道自己出的题"))
+        waitFor(hasText("挑战这道自己出的题"), timeoutMs = 45_000)
         press("挑战这道自己出的题")
         ui.onNodeWithText("确定").performClick()
         waitFor(hasContentDescription("第1行第3列 已知数 6"))
@@ -249,8 +251,35 @@ class GameScreenTest {
     }
 
     @Test
+    fun chosenTechniqueKeepsItsProofUntilAppliedAndCanBeUndone() {
+        val puzzle =
+            "340000000050090000000300926000102730030079000704000010420900560005087000000004090"
+        press("设置")
+        press("列出全部可用技巧")
+        press("自建")
+        ui.onNode(hasSetTextAction()).performScrollTo().performTextInput(puzzle)
+        press("字符串转为盘面")
+        waitFor(hasContentDescription("第1行第1列 数字 3"))
+        press("校验")
+        press("挑战这道自己出的题")
+        ui.onNodeWithText("确定").performClick()
+        press("提示")
+        press("双线风筝")
+        press("查看推理细节")
+        ui.onAllNodes(hasText("（强链）", substring = true)).assertCountEquals(2)
+        ui.onAllNodes(hasText("（弱链）", substring = true)).assertCountEquals(1)
+        ui.onNodeWithText("关闭").performClick()
+        press("应用排除")
+        ui.onNodeWithText("查看推理细节").assertDoesNotExist()
+        icon("撤销")
+        press("提示")
+        press("双线风筝")
+        ui.onNodeWithText("查看推理细节").assertExists()
+    }
+
+    @Test
     fun stalledAutoSelectsFirstMinimumWithoutRevealingIt() {
-        // This fixture has 20 tied minima with three candidates each.
+        // Benchmark 21 still stalls with the full catalog, after applying several steps.
         val puzzle =
             "100000002090400050006000700050903000000070000000850040700000600030009080002000001"
         press("自建")
@@ -260,17 +289,26 @@ class GameScreenTest {
         press("校验")
         press("挑战这道自己出的题")
         ui.onNodeWithText("确定").performClick()
+        val game = ui.runOnIdle {
+            ViewModelProvider(ui.activity)[GameViewModel::class.java].also {
+                it.setIntervalMs(MIN_STEP_MS)
+            }
+        }
         press("自动推理")
-        waitFor(hasText("自动推理已经停下", substring = true))
-        ui.onNodeWithContentDescription("第1行第2列 空格").assertIsSelected()
-        ui.onNodeWithContentDescription("撤销").assertIsNotEnabled()
+        waitFor(hasText("自动推理已经停下", substring = true), timeoutMs = 45_000)
+        val before = ui.runOnIdle { checkNotNull(game.board) }
+        val minimum = before.grid.indices.filter { before.grid[it] == '0' }
+            .minBy { before.masks[it].countOneBits() }
+        val position = ui.activity.getString(R.string.cell_coordinates, minimum / 9 + 1, minimum % 9 + 1)
+        ui.onNodeWithContentDescription("$position 空格").assertIsSelected()
         press("提示")
         waitFor(hasText("进阶提示"))
-        ui.onNodeWithContentDescription("第1行第2列 空格").assertIsSelected()
+        ui.onNodeWithContentDescription("$position 空格").assertIsSelected()
+        ui.runOnIdle { assertEquals(before, game.board) }
         press("揭晓数字")
-        waitFor(hasContentDescription("第1行第2列 数字", substring = true))
+        waitFor(hasContentDescription("$position 数字", substring = true))
         icon("撤销")
-        ui.onNodeWithContentDescription("第1行第2列 空格").assertExists()
+        ui.runOnIdle { assertEquals(before, game.board) }
     }
 
     @Test

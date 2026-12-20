@@ -55,6 +55,10 @@ pub(super) fn find(board: &Board) -> Option<Deduction> {
                 step.symmetry = Some(symmetry);
                 step.kind = Some("pair");
                 step.pattern.push(source);
+                step.proof().groups = vec![
+                    ProofGroup::new(ProofRole::Base).cells([source]),
+                    ProofGroup::new(ProofRole::Target).cells([cell]),
+                ];
                 return Some(step);
             }
         }
@@ -84,7 +88,11 @@ pub(super) fn find(board: &Board) -> Option<Deduction> {
                 }
             }
             if !eliminations.is_empty() {
-                return Some(Deduction {
+                let targets: std::collections::BTreeSet<_> =
+                    eliminations.iter().map(|f| f.cell).collect();
+                let sources: std::collections::BTreeSet<_> =
+                    targets.iter().map(|&cell| symmetry.mirror(cell)).collect();
+                let mut step = Deduction {
                     fill: None,
                     eliminations,
                     pattern: vec![],
@@ -93,7 +101,17 @@ pub(super) fn find(board: &Board) -> Option<Deduction> {
                     target: None,
                     symmetry: Some(symmetry),
                     kind: Some(if fixed { "axis" } else { "mirror" }),
-                });
+                    proof: None,
+                };
+                step.proof()
+                    .groups
+                    .push(ProofGroup::new(ProofRole::Target).cells(targets));
+                if !fixed {
+                    step.proof()
+                        .groups
+                        .push(ProofGroup::new(ProofRole::Base).cells(sources));
+                }
+                return Some(step);
             }
         }
     }

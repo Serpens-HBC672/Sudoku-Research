@@ -89,6 +89,19 @@ fn facts(set: u128, digit: u8) -> Vec<Fact> {
     members(set).map(|cell| Fact { cell, digit }).collect()
 }
 
+fn proof_group(b: &Board, role: ProofRole, set: u128, mask: u16) -> ProofGroup {
+    ProofGroup::new(role)
+        .cells(members(set))
+        .candidates(remove(b, set, mask))
+}
+
+fn proof_node(set: u128, digit: u8) -> ProofNode {
+    ProofNode {
+        cells: members(set).collect(),
+        digit,
+    }
+}
+
 fn remove(b: &Board, set: u128, mask: u16) -> Vec<Fact> {
     members(set)
         .flat_map(|cell| digits(b.masks[cell] & mask).map(move |digit| Fact { cell, digit }))
@@ -113,6 +126,7 @@ fn step(
         target: None,
         symmetry: None,
         kind: Some(kind),
+        proof: None,
     })
 }
 

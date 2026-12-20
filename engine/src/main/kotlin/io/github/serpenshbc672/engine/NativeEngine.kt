@@ -34,6 +34,7 @@ private data class Reply(
     val solution: String? = null,
     val keys: List<String>? = null,
     val advanced: List<String>? = null,
+    val ratings: Map<String, TechniqueRating> = emptyMap(),
     val differences: List<Int> = emptyList(),
     val assessment: Assessment? = null,
     val suggestions: List<Suggestion>? = null,
@@ -48,9 +49,13 @@ object NativeEngine : SudokuEngine {
         return reply
     }
 
-    override fun catalog(advanced: Boolean): List<String> {
+    override fun techniqueCatalog(): TechniqueCatalog {
         val reply = call(Request("catalog"))
-        return requireNotNull(if (advanced) reply.advanced else reply.keys)
+        return TechniqueCatalog(
+            requireNotNull(reply.keys),
+            requireNotNull(reply.advanced),
+            reply.ratings,
+        )
     }
 
     override fun custom(clues: Int, seed: Long) =

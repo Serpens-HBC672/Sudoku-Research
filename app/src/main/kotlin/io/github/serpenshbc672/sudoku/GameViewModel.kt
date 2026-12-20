@@ -66,6 +66,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     private var advancedOrder = emptyList<String>()
+    var techniqueRatings by mutableStateOf<Map<String, TechniqueRating>>(emptyMap())
+        private set
     private var request: Job? = null
     private var play by mutableStateOf<Timeline?>(null)
     private var draft by mutableStateOf<Timeline?>(null)
@@ -123,6 +125,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     var pending by mutableStateOf<Suggestion?>(null)
+        private set
+
+    var proofLayer by mutableStateOf<Int?>(null)
         private set
 
     var choices by mutableStateOf<List<Suggestion>>(emptyList())
@@ -219,10 +224,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun open() = launchRequest {
         val saved = initial
-        val catalogs =
-            withContext(Dispatchers.Default) { engine.catalog() to engine.catalog(advanced = true) }
-        defaults = catalogs.first
-        advancedOrder = catalogs.second
+        val catalog = withContext(Dispatchers.Default) { engine.techniqueCatalog() }
+        defaults = catalog.keys
+        advancedOrder = catalog.advanced
+        techniqueRatings = catalog.ratings
         val known = saved?.order.orEmpty().filter { it in defaults }.distinct()
         order =
             if (known == defaults.filter { it in known }) defaults
@@ -289,6 +294,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (clearFeedback) feedback = Feedback()
         lastStep = null
         pending = null
+        proofLayer = null
         choices = emptyList()
         solution = null
     }
@@ -505,6 +511,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun pickHint(item: Suggestion) {
         if (!busy && choices.any { it === item }) choose(item)
+    }
+
+    fun cycleProofLayer() {
+        val proof = pending?.finding?.proof ?: return
+        val count = maxOf(proof.paths.size, proof.branches.size)
+        if (count > 1) proofLayer = ((proofLayer ?: -1) + 1).takeIf { it < count }
     }
 
     private fun choose(item: Suggestion) {

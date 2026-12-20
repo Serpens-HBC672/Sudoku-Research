@@ -49,6 +49,7 @@ impl Branches<'_> {
                 }
                 let mut support = pattern;
                 let mut chained = false;
+                let mut paths = Vec::with_capacity(roots.len());
                 for root in &roots {
                     let tr = g.trace(g.ids[&(at(root.cell), root.digit)], true, None);
                     let end = g
@@ -60,9 +61,17 @@ impl Branches<'_> {
                         .min_by_key(|&k| tr[k].depth)?;
                     chained |= tr[end].depth >= 3;
                     support |= g.witness(&tr, end);
+                    paths.push(g.proof_path(&tr, end));
                 }
                 if chained {
-                    return step(kind, support, base, vec![Fact { cell: c, digit: d }]);
+                    let mut s = step(kind, support, base, vec![Fact { cell: c, digit: d }])?;
+                    let proof = s.proof();
+                    proof.groups = vec![
+                        proof_group(b, ProofRole::Base, pattern, base),
+                        ProofGroup::new(ProofRole::Guardian).candidates(roots),
+                    ];
+                    proof.paths = paths;
+                    return Some(s);
                 }
             }
         }

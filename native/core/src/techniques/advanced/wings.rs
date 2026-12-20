@@ -39,6 +39,27 @@ pub(in crate::techniques) fn w_wing(b: &Board) -> Option<Deduction> {
                 s.unit = Some(u);
                 s.pattern = vec![a, c];
                 s.pattern.extend(members(bridge));
+                let proof = s.proof();
+                proof.groups = vec![
+                    proof_group(b, ProofRole::Wing, at(a), pair),
+                    proof_group(b, ProofRole::Wing, at(c), pair),
+                    proof_group(b, ProofRole::Bridge, bridge, bit(d)).houses([u]),
+                ];
+                // The grouped case can have positions visible to both wings.
+                // Preserve the whole bridge as a group; do not invent a partition.
+                if bridge.count_ones() == 2 {
+                    proof.paths.push(ProofPath::alternating(
+                        [
+                            ProofNode::single(a, z),
+                            ProofNode::single(a, d),
+                            proof_node(bridge & PEER[a], d),
+                            proof_node(bridge & PEER[c], d),
+                            ProofNode::single(c, d),
+                            ProofNode::single(c, z),
+                        ],
+                        true,
+                    ));
+                }
                 return Some(s);
             }
         }
@@ -75,6 +96,10 @@ pub(in crate::techniques) fn eri(b: &Board) -> Option<Deduction> {
                 s.unit = Some(u);
                 s.pattern = vec![a, c];
                 s.pattern.extend(members(arms));
+                s.proof().groups = vec![
+                    proof_group(b, ProofRole::Endpoint, ends, pair),
+                    proof_group(b, ProofRole::Base, arms, pair).houses([u]),
+                ];
                 return Some(s);
             }
         }
@@ -120,6 +145,22 @@ fn hinge(b: &Board, size: u32, ring: bool) -> Option<Deduction> {
                         step("wing", pattern, pair, facts(p & common(need) & !pattern, d))
                     {
                         s.pattern = vec![pivot, a, c];
+                        s.proof().groups = wing_groups(b, pivot, [a, c], pair);
+                        if size == 2 {
+                            let x = digits(b.masks[a] & mask).next().expect("one pivot digit");
+                            let y = digits(b.masks[c] & mask).next().expect("one pivot digit");
+                            s.proof().paths.push(ProofPath::alternating(
+                                [
+                                    ProofNode::single(a, d),
+                                    ProofNode::single(a, x),
+                                    ProofNode::single(pivot, x),
+                                    ProofNode::single(pivot, y),
+                                    ProofNode::single(c, y),
+                                    ProofNode::single(c, d),
+                                ],
+                                true,
+                            ));
+                        }
                         return Some(s);
                     }
                 }
@@ -127,6 +168,21 @@ fn hinge(b: &Board, size: u32, ring: bool) -> Option<Deduction> {
         }
     }
     None
+}
+
+fn wing_groups(
+    b: &Board,
+    pivot: usize,
+    wings: impl IntoIterator<Item = usize>,
+    digits: u16,
+) -> Vec<ProofGroup> {
+    std::iter::once(proof_group(b, ProofRole::Pivot, at(pivot), digits))
+        .chain(
+            wings
+                .into_iter()
+                .map(|cell| proof_group(b, ProofRole::Wing, at(cell), digits)),
+        )
+        .collect()
 }
 
 fn close_ring(b: &Board, trio: [usize; 3], mask: u16, z: u8, p: u128) -> Option<Deduction> {
@@ -163,6 +219,11 @@ fn close_ring(b: &Board, trio: [usize; 3], mask: u16, z: u8, p: u128) -> Option<
                 s.unit = Some(u);
                 s.pattern = trio.to_vec();
                 s.pattern.extend(members(bridge));
+                let proof = s.proof();
+                proof.groups = wing_groups(b, pivot, [a, c], mask);
+                proof
+                    .groups
+                    .push(proof_group(b, ProofRole::Bridge, bridge, bit(z)).houses([u]));
                 return Some(s);
             }
         }
@@ -206,6 +267,7 @@ pub(in crate::techniques) fn wxyz(b: &Board) -> Option<Deduction> {
                             let targets = common(loc) & places(b, bit(d)) & !group;
                             if let Some(mut s) = step("wxyz", group, all, facts(targets, d)) {
                                 s.pattern = vec![i, a, c, e];
+                                s.proof().groups = wing_groups(b, i, [a, c, e], all);
                                 return Some(s);
                             }
                         }

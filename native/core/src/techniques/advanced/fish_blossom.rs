@@ -87,12 +87,29 @@ fn blossom(b: &Board) -> Option<Deduction> {
             if let Some(victim) = members(live).next() {
                 let mut witness = at(stem);
                 let mut victims = removables(b, z) & !at(stem);
-                for branch in &choices {
+                let mut proof = Proof::default();
+                proof
+                    .groups
+                    .push(proof_group(b, ProofRole::Pivot, at(stem), ds));
+                for (d, branch) in digits(ds).zip(&choices) {
                     let &(v, c) = branch.iter().find(|(v, _)| v & at(victim) != 0)?;
                     witness |= c;
                     victims &= v;
+                    proof
+                        .groups
+                        .push(proof_group(b, ProofRole::Set, c, bit(d) | bit(z)));
+                    proof.paths.push(ProofPath::alternating(
+                        [
+                            ProofNode::single(stem, d),
+                            proof_node(c & pos[usize::from(d - 1)], d),
+                            proof_node(c & pos[usize::from(z - 1)], z),
+                        ],
+                        false,
+                    ));
                 }
-                return step("alsPetals", witness, ds | bit(z), facts(victims, z));
+                let mut s = step("alsPetals", witness, ds | bit(z), facts(victims, z))?;
+                s.proof = Some(Box::new(proof));
+                return Some(s);
             }
         }
     }
@@ -200,7 +217,7 @@ fn complex_fish(b: &Board, k: usize) -> Option<Deduction> {
                                 if !irreducible(&bases[..k], &core[..k]) {
                                     continue;
                                 }
-                                return step(
+                                let mut s = step(
                                     if fins == 0 {
                                         "franken"
                                     } else {
@@ -209,7 +226,28 @@ fn complex_fish(b: &Board, k: usize) -> Option<Deduction> {
                                     all,
                                     bit(d),
                                     facts(victims, d),
-                                );
+                                )?;
+                                let base_houses = members(bs)
+                                    .map(|i| usize::from(flip) * 9 + i)
+                                    .chain(base_box.map(|i| 18 + i));
+                                let cover_houses = members(u128::from(all_lines) ^ missing)
+                                    .map(|i| usize::from(!flip) * 9 + i)
+                                    .chain(
+                                        boxes
+                                            .iter()
+                                            .position(|&p| p == box_cover && p != 0)
+                                            .map(|i| 18 + i),
+                                    );
+                                let groups = &mut s.proof().groups;
+                                groups.extend([
+                                    proof_group(b, ProofRole::Base, all & cover, bit(d))
+                                        .houses(base_houses),
+                                    ProofGroup::new(ProofRole::Cover).houses(cover_houses),
+                                ]);
+                                if fins != 0 {
+                                    groups.push(proof_group(b, ProofRole::Fin, fins, bit(d)));
+                                }
+                                return Some(s);
                             }
                         }
                     }
@@ -454,6 +492,20 @@ impl Inference {
         }
     }
 
+    fn proof_path(&self, tr: &[Trace], mut literal: usize) -> ProofPath {
+        let mut nodes = Vec::with_capacity(tr[literal].depth as usize + 1);
+        loop {
+            let group = self.nodes[literal / 2];
+            nodes.push(proof_node(group.cells, group.d));
+            let previous = tr[literal].prev;
+            if previous == literal {
+                nodes.reverse();
+                return ProofPath::alternating(nodes, literal % 2 == 0);
+            }
+            literal = previous;
+        }
+    }
+
     fn complex_aic(&self, b: &Board) -> Option<Deduction> {
         if !self.complex {
             return None;
@@ -482,6 +534,10 @@ impl Inference {
                     s.kind = Some("complexStrongLoop");
                     s.pattern = members(proof).collect();
                 }
+                s.proof().paths.push(self.proof_path(&tr, end));
+                s.proof()
+                    .groups
+                    .push(ProofGroup::new(ProofRole::Set).cells(members(proof)));
                 return Some(s);
             }
         }
@@ -500,6 +556,7 @@ impl Inference {
             let roots: Vec<_> = digits(m).map(|d| self.ids[&(stem, d)]).collect();
             let mut branch_traces = Vec::new();
             let mut ring = 0;
+            let mut ring_path = None;
             let mut victims: BTreeSet<usize> = BTreeSet::new();
             for (k, &root) in roots.iter().enumerate() {
                 let tr = self.trace(root, true, Some(stem));
@@ -510,6 +567,7 @@ impl Inference {
                         let t = tr[other * 2];
                         if other != root && t.depth >= 3 && t.complex {
                             ring = self.witness(&tr, other * 2);
+                            ring_path = Some(self.proof_path(&tr, other * 2));
                             break;
                         }
                     }
@@ -540,7 +598,16 @@ impl Inference {
                 let proof = branch_traces
                     .iter()
                     .fold(ring, |s, tr| s | self.witness(tr, i * 2));
-                return step("cellBlossomLoop", proof, m | bit(g.d), facts(g.cells, g.d));
+                let mut s = step("cellBlossomLoop", proof, m | bit(g.d), facts(g.cells, g.d))?;
+                let diagram = s.proof();
+                diagram
+                    .groups
+                    .push(proof_group(b, ProofRole::Pivot, stem, m));
+                diagram.paths.extend(ring_path);
+                diagram
+                    .paths
+                    .extend(branch_traces.iter().map(|tr| self.proof_path(tr, i * 2)));
+                return Some(s);
             }
         }
         None

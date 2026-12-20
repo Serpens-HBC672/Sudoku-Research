@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
+import io.github.serpenshbc672.engine.TechniqueRating
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -42,7 +43,8 @@ fun OrderDialog(game: GameViewModel, dismiss: () -> Unit) {
                     color = colors.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                ReorderList(game.order, state, Modifier.weight(1f, fill = false), game::move) {
+                ReorderList(game.order, state, Modifier.weight(1f, fill = false), game::move,
+                    ratings = game.techniqueRatings) {
                     target = it
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -96,6 +98,7 @@ internal fun ReorderList(
     state: LazyListState,
     modifier: Modifier,
     move: (Int, Int) -> Unit,
+    ratings: Map<String, TechniqueRating> = emptyMap(),
     specify: (String) -> Unit,
 ) {
     // Keep the preview local. Cancelled drags never mutate the stored order.
@@ -167,7 +170,14 @@ internal fun ReorderList(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("${index+1}", color = colors.primary, modifier = Modifier.width(36.dp))
-                Text(label, Modifier.weight(1f))
+                Column(Modifier.weight(1f).padding(vertical = 5.dp)) {
+                    Text(label)
+                    ratings[key]?.let { rating ->
+                        Text(stringResource(R.string.rating_step_weights, rating.seWeight / 100.0,
+                            rating.yzfBase), style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant)
+                    }
+                }
                 Box(
                     Modifier.size(48.dp)
                         .semantics {

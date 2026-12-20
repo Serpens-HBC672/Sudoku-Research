@@ -31,6 +31,7 @@ class ContrastTest {
             contrast(primary, primaryContainer, 3.0)
             contrast(onSecondary, secondary)
             contrast(onError, error)
+            for (tone in ProofTone.entries) contrast(proofAccent(tone), proofChip(tone))
             for (bg in listOf(background, surface, surfaceContainerLowest)) {
                 for (ink in listOf(onSurface, onSurfaceVariant, primary, error)) contrast(ink, bg)
                 contrast(outline, bg, 3.0)

@@ -3,6 +3,7 @@ package io.github.serpenshbc672.sudoku
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import io.github.serpenshbc672.engine.NativeEngine
+import io.github.serpenshbc672.engine.LinkKind
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
@@ -30,8 +31,15 @@ class ReasoningTest {
         for ((i, step) in steps.withIndex()) {
             val finding = step.finding
             assertTrue(cues[i] in r.explain(finding), r.explain(finding))
-            val layers = Highlights(finding)
-            for (cell in finding.pattern) assertTrue(layers.pattern[cell])
+            val layers = Highlights(finding, board)
+            for (cell in finding.pattern) assertTrue(layers.keep[cell] and (1 shl (finding.digits.single() - 1)) != 0)
+            assertTrue("\n\n" in r.explain(finding))
+            if (i >= 2) {
+                val path = finding.proof!!.paths.single()
+                assertEquals(listOf(LinkKind.Strong, LinkKind.Weak, LinkKind.Strong), path.links)
+                assertEquals(listOf(2, 0, 1, 3).map { finding.pattern[it] }, path.nodes.map { it.cells.single() })
+                assertTrue("第" in r.linkDescription(path.nodes[0], path.links[0], path.nodes[1]))
+            }
             for ((cell, digit) in finding.eliminations) {
                 assertTrue(r.coordinate(cell) in r.action(finding))
                 assertTrue(layers.remove[cell] and (1 shl (digit - 1)) != 0)

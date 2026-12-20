@@ -134,7 +134,8 @@ fun MessagePanel(game: GameViewModel) {
                     Text(techniqueName(hint.technique), style = MaterialTheme.typography.titleSmall)
                 Text(current.text, fontSize = 14.sp, lineHeight = 20.sp)
                 if (game.choices.isNotEmpty()) HintChoices(game)
-                if (hint != null) HintDetail(hint, game.auto)
+                if (hint != null)
+                    HintDetail(hint, game.auto, game.proofLayer, game::cycleProofLayer)
                 if (!game.working) Report(game.feedback)
             }
         }
@@ -164,7 +165,7 @@ private fun HintChoices(game: GameViewModel) {
 }
 
 @Composable
-private fun HintDetail(hint: Finding, automatic: Boolean) {
+private fun HintDetail(hint: Finding, automatic: Boolean, layer: Int?, cycleLayer: () -> Unit) {
     val r = LocalContext.current.resources
     if (hint.technique == "advanced") return
     if (automatic) {
@@ -190,9 +191,21 @@ private fun HintDetail(hint: Finding, automatic: Boolean) {
             style = MaterialTheme.typography.bodyMedium,
         )
     }
-    if (hint.fill != null && !automatic) return
-    if (hint.eliminations.size <= 3 || automatic) {
+    if (hint.fill != null && automatic) {
         Text(r.action(hint), fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp)
+    } else if (hint.eliminations.isNotEmpty()) {
+        EliminationDetail(hint)
+    }
+    hint.proof?.let { ProofDetails(hint, it, layer, cycleLayer) }
+}
+
+@Composable
+private fun EliminationDetail(hint: Finding) {
+    val r = LocalContext.current.resources
+    val lines = remember(hint, r) { r.factLines(hint.eliminations) }
+    if (lines.size <= 3) {
+        Text(stringResource(R.string.proof_eliminations), fontWeight = FontWeight.Medium)
+        Text(lines.joinToString("\n"), fontSize = 14.sp, lineHeight = 20.sp)
         return
     }
     var expanded by remember(hint) { mutableStateOf(false) }
@@ -203,7 +216,9 @@ private fun HintDetail(hint: Finding, automatic: Boolean) {
         AlertDialog(
             onDismissRequest = { expanded = false },
             title = { Text(techniqueName(hint.technique)) },
-            text = { Text(r.action(hint), Modifier.verticalScroll(rememberScrollState())) },
+            text = {
+                Text(lines.joinToString("\n"), Modifier.verticalScroll(rememberScrollState()))
+            },
             confirmButton = {
                 TextButton({ expanded = false }) { Text(stringResource(R.string.close)) }
             },
@@ -226,22 +241,11 @@ private fun Report(feedback: Feedback) {
     }
     feedback.report?.let { report ->
         val hardest = report.hardest
-        Text(
-            when {
-                !report.solved -> stringResource(R.string.guide_partial, report.steps)
-                hardest == null -> stringResource(R.string.full_grid)
-                else ->
-                    stringResource(
-                        R.string.guide_rating,
-                        report.steps,
-                        report.peak / 10.0,
-                        report.sum / 10.0,
-                        techniqueName(hardest),
-                    )
-            },
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
-        )
+        when {
+            !report.solved -> Text(stringResource(R.string.guide_partial, report.steps))
+            hardest == null -> Text(stringResource(R.string.full_grid))
+            else -> RatingReport(report, hardest)
+        }
     }
     feedback.durationMs?.let {
         Text(
@@ -249,4 +253,40 @@ private fun Report(feedback: Feedback) {
             style = MaterialTheme.typography.labelMedium,
         )
     }
+}
+
+@Composable
+private fun RatingReport(report: Assessment, hardest: String) {
+    val tier =
+        when {
+            report.peak < 160 -> R.string.rating_tier_intro
+            report.peak < 250 -> R.string.rating_tier_easy
+            report.peak < 350 -> R.string.rating_tier_medium
+            report.peak < 450 -> R.string.rating_tier_hard
+            report.peak < 550 -> R.string.rating_tier_very_hard
+            else -> R.string.rating_tier_extreme
+        }
+    Text(
+        stringResource(R.string.rating_se, report.peak / 100.0, report.sum / 100.0),
+        fontWeight = FontWeight.Medium,
+    )
+    Text(
+        stringResource(
+            R.string.rating_highest,
+            report.steps,
+            techniqueName(hardest),
+            report.hardestCount,
+            stringResource(tier),
+        )
+    )
+    Text(
+        stringResource(
+            R.string.rating_early,
+            report.peak / 100.0,
+            report.ep / 100.0,
+            report.ed / 100.0,
+        )
+    )
+    Text(stringResource(R.string.rating_yzf, report.yzfSum))
+    Text(stringResource(R.string.rating_explain), style = MaterialTheme.typography.bodySmall)
 }
