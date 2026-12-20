@@ -1,0 +1,571 @@
+{
+  "exports": [
+    [
+      "C",
+      2,
+      0
+    ],
+    [
+      "D",
+      0,
+      2160
+    ],
+    [
+      "E",
+      0,
+      2159
+    ],
+    [
+      "F",
+      1,
+      0
+    ],
+    [
+      "G",
+      0,
+      128
+    ],
+    [
+      "H",
+      0,
+      28
+    ]
+  ],
+  "imports": [
+    [
+      "a",
+      5
+    ],
+    [
+      "b",
+      20
+    ],
+    [
+      "c",
+      5
+    ],
+    [
+      "d",
+      7
+    ],
+    [
+      "e",
+      3
+    ],
+    [
+      "f",
+      5
+    ],
+    [
+      "g",
+      5
+    ],
+    [
+      "h",
+      31
+    ],
+    [
+      "i",
+      4
+    ],
+    [
+      "j",
+      8
+    ],
+    [
+      "k",
+      1
+    ],
+    [
+      "l",
+      2
+    ],
+    [
+      "m",
+      6
+    ],
+    [
+      "n",
+      2
+    ],
+    [
+      "o",
+      0
+    ],
+    [
+      "p",
+      6
+    ],
+    [
+      "q",
+      4
+    ],
+    [
+      "r",
+      12
+    ],
+    [
+      "s",
+      45
+    ],
+    [
+      "t",
+      0
+    ],
+    [
+      "u",
+      0
+    ],
+    [
+      "v",
+      8
+    ],
+    [
+      "w",
+      1
+    ],
+    [
+      "x",
+      8
+    ],
+    [
+      "y",
+      32
+    ],
+    [
+      "z",
+      3
+    ],
+    [
+      "A",
+      9
+    ],
+    [
+      "B",
+      33
+    ]
+  ],
+  "constructor": [
+    4,
+    5
+  ],
+  "methods": {
+    "load": {
+      "invoke": 7,
+      "context": 23772312,
+      "types": [
+        681696,
+        189876,
+        189976
+      ],
+      "contextWords": [
+        6,
+        0
+      ]
+    },
+    "import_puzzle_json": {
+      "invoke": 9,
+      "context": 23772328,
+      "types": [
+        189976,
+        189876,
+        189976
+      ],
+      "contextWords": [
+        8,
+        0
+      ]
+    },
+    "state_json": {
+      "invoke": 11,
+      "context": 23772344,
+      "types": [
+        189976,
+        189912
+      ],
+      "contextWords": [
+        10,
+        0
+      ]
+    },
+    "get_candidates_json": {
+      "invoke": 11,
+      "context": 23772360,
+      "types": [
+        189976,
+        189912
+      ],
+      "contextWords": [
+        12,
+        0
+      ]
+    },
+    "next_step_json": {
+      "invoke": 14,
+      "context": 23772376,
+      "types": [
+        189976,
+        189876
+      ],
+      "contextWords": [
+        13,
+        0
+      ]
+    },
+    "manual_advanced_step_json": {
+      "invoke": 16,
+      "context": 23772392,
+      "types": [
+        189976,
+        189876,
+        189976,
+        189976
+      ],
+      "contextWords": [
+        15,
+        0
+      ]
+    },
+    "tlgSolverFindEliminationsV440": {
+      "invoke": 18,
+      "context": 23772408,
+      "types": [
+        189976,
+        189912,
+        189976
+      ],
+      "contextWords": [
+        17,
+        0
+      ]
+    },
+    "apply_hint_json": {
+      "invoke": 14,
+      "context": 23772424,
+      "types": [
+        189976,
+        189876
+      ],
+      "contextWords": [
+        19,
+        0
+      ]
+    },
+    "all_steps_json": {
+      "invoke": 11,
+      "context": 23772440,
+      "types": [
+        189976,
+        189912
+      ],
+      "contextWords": [
+        20,
+        0
+      ]
+    },
+    "deadly_patterns_json": {
+      "invoke": 22,
+      "context": 23772456,
+      "types": [
+        189976,
+        189912,
+        681768,
+        681768,
+        681768
+      ],
+      "contextWords": [
+        21,
+        0
+      ]
+    },
+    "qiu_deadly_patterns_json": {
+      "invoke": 24,
+      "context": 23772472,
+      "types": [
+        189976,
+        189912,
+        681768,
+        681768
+      ],
+      "contextWords": [
+        23,
+        0
+      ]
+    },
+    "all_steps_for_import_json": {
+      "invoke": 26,
+      "context": 23772488,
+      "types": [
+        189976,
+        189912,
+        189976,
+        681768
+      ],
+      "contextWords": [
+        25,
+        0
+      ]
+    },
+    "solve_path_json": {
+      "invoke": 28,
+      "context": 23772504,
+      "types": [
+        189976,
+        189876,
+        681768
+      ],
+      "contextWords": [
+        27,
+        0
+      ]
+    },
+    "solve_path_for_import_json": {
+      "invoke": 26,
+      "context": 23772520,
+      "types": [
+        189976,
+        189912,
+        189976,
+        681768
+      ],
+      "contextWords": [
+        29,
+        0
+      ]
+    },
+    "solve_summary_json": {
+      "invoke": 28,
+      "context": 23772536,
+      "types": [
+        189976,
+        189876,
+        681768
+      ],
+      "contextWords": [
+        30,
+        0
+      ]
+    },
+    "set_value_json": {
+      "invoke": 32,
+      "context": 23772552,
+      "types": [
+        189976,
+        189876,
+        681768,
+        681768
+      ],
+      "contextWords": [
+        31,
+        0
+      ]
+    },
+    "toggle_candidate_json": {
+      "invoke": 32,
+      "context": 23772568,
+      "types": [
+        189976,
+        189876,
+        681768,
+        681768
+      ],
+      "contextWords": [
+        33,
+        0
+      ]
+    },
+    "undo_json": {
+      "invoke": 14,
+      "context": 23772584,
+      "types": [
+        189976,
+        189876
+      ],
+      "contextWords": [
+        34,
+        0
+      ]
+    },
+    "redo_json": {
+      "invoke": 14,
+      "context": 23772600,
+      "types": [
+        189976,
+        189876
+      ],
+      "contextWords": [
+        35,
+        0
+      ]
+    },
+    "generate_puzzle_json": {
+      "invoke": 28,
+      "context": 23772616,
+      "types": [
+        189976,
+        189876,
+        681768
+      ],
+      "contextWords": [
+        36,
+        0
+      ]
+    },
+    "generate_puzzle_difficulty_json": {
+      "invoke": 32,
+      "context": 23772632,
+      "types": [
+        189976,
+        189876,
+        681768,
+        681768
+      ],
+      "contextWords": [
+        37,
+        0
+      ]
+    },
+    "generate_training_puzzle_json": {
+      "invoke": 39,
+      "context": 23772648,
+      "types": [
+        189976,
+        189876,
+        189976,
+        681768,
+        681768
+      ],
+      "contextWords": [
+        38,
+        0
+      ]
+    },
+    "generate_training_puzzle_summary_json": {
+      "invoke": 39,
+      "context": 23772664,
+      "types": [
+        189976,
+        189876,
+        189976,
+        681768,
+        681768
+      ],
+      "contextWords": [
+        40,
+        0
+      ]
+    },
+    "generate_training_puzzle_filtered_json": {
+      "invoke": 42,
+      "context": 23772680,
+      "types": [
+        189976,
+        189876,
+        189976,
+        681768,
+        681768,
+        189976
+      ],
+      "contextWords": [
+        41,
+        0
+      ]
+    },
+    "generate_training_puzzle_summary_filtered_json": {
+      "invoke": 42,
+      "context": 23772696,
+      "types": [
+        189976,
+        189876,
+        189976,
+        681768,
+        681768,
+        189976
+      ],
+      "contextWords": [
+        43,
+        0
+      ]
+    },
+    "find_builtin_superhard_sample_json": {
+      "invoke": 45,
+      "context": 23772712,
+      "types": [
+        189976,
+        189876,
+        189976,
+        189976,
+        681768,
+        681768,
+        681768
+      ],
+      "contextWords": [
+        44,
+        0
+      ]
+    },
+    "rate_puzzle_json": {
+      "invoke": 9,
+      "context": 23772728,
+      "types": [
+        189976,
+        189876,
+        189976
+      ],
+      "contextWords": [
+        46,
+        0
+      ]
+    },
+    "rate_import_text_json": {
+      "invoke": 9,
+      "context": 23772744,
+      "types": [
+        189976,
+        189876,
+        189976
+      ],
+      "contextWords": [
+        47,
+        0
+      ]
+    },
+    "rate_current_json": {
+      "invoke": 11,
+      "context": 23772760,
+      "types": [
+        189976,
+        189912
+      ],
+      "contextWords": [
+        48,
+        0
+      ]
+    },
+    "techniques_json": {
+      "invoke": 11,
+      "context": 23772776,
+      "types": [
+        189976,
+        189912
+      ],
+      "contextWords": [
+        49,
+        0
+      ]
+    },
+    "set_techniques_json": {
+      "invoke": 9,
+      "context": 23772792,
+      "types": [
+        189976,
+        189876,
+        189976
+      ],
+      "contextWords": [
+        50,
+        0
+      ]
+    }
+  }
+}
