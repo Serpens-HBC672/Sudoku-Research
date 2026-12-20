@@ -1,0 +1,68 @@
+[
+  {
+    "mask": 0,
+    "ok": true,
+    "steps": 0,
+    "types": []
+  },
+  {
+    "mask": 1,
+    "ok": true,
+    "steps": 1,
+    "types": [
+      "BDP Type 1"
+    ]
+  },
+  {
+    "mask": 2,
+    "ok": true,
+    "steps": 0,
+    "types": []
+  },
+  {
+    "mask": 4,
+    "ok": true,
+    "steps": 0,
+    "types": []
+  },
+  {
+    "mask": 8,
+    "ok": true,
+    "steps": 2,
+    "types": [
+      "BDP Type 4",
+      "BDP Type 4"
+    ]
+  },
+  {
+    "mask": 16,
+    "ok": true,
+    "steps": 0,
+    "types": []
+  },
+  {
+    "mask": 32,
+    "ok": false,
+    "error": "INVALID_SEARCH_OPTIONS"
+  },
+  {
+    "mask": 64,
+    "ok": false,
+    "error": "INVALID_SEARCH_OPTIONS"
+  },
+  {
+    "mask": 128,
+    "ok": false,
+    "error": "INVALID_SEARCH_OPTIONS"
+  },
+  {
+    "mask": 31,
+    "ok": true,
+    "steps": 3,
+    "types": [
+      "BDP Type 1",
+      "BDP Type 4",
+      "BDP Type 4"
+    ]
+  }
+]

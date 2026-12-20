@@ -66,8 +66,31 @@ if(mode==='abi'){
     m.contextWords=[0,4].map(x=>mem().readUInt32LE(m.context+x));
   }
   emit({exports:ex,imports:im,constructor:ctor,methods});
+}else if(mode==='read-cstrings'){
+  const m=mem(); const out={};
+  for(const raw of params){const n=+raw,end=m.indexOf(0,n);
+    if(n>=1024&&end-n>=3&&end-n<=120&&m.subarray(n,end).every(x=>x>=32&&x<=126))out[raw]=m.toString('ascii',n,end);
+  }
+  emit(out);
+}else if(mode==='anchors'){
+  const wanted=params; const m=mem(); const all={};
+  for(const key of wanted){const q=Buffer.from(key+'\0');let offset=-1;
+    while((offset=m.indexOf(q,offset+1))!==-1){
+      if(offset===0||m[offset-1]===0){(all[key]??=[]).push(offset);}
+    }
+  }
+  emit(all);
 }else if(mode==='catalog'){
   emit(work('techniques_json'));
+}else if(mode==='mask-scan'){
+  const fixture=JSON.parse(fs.readFileSync(params[0],'utf8'));
+  load(fixture.givens,fixture.grid,fixture.masks);
+  const fn=params[1]==='Q'?'qiu_deadly_patterns_json':'deadly_patterns_json';
+  const n=Number(params[1]);
+  const runs=[0,1,2,4,8,16,32,64,128,n?31:255].map(x=>{
+    const r=json(fn,...(n?[n,x,20]:[x,20]));return {mask:x,ok:r.ok,steps:r.steps,error:r.errorCode,types:r.path?.map(p=>p.step.description.split(':')[0])};
+  });
+  emit(runs);
 }else if(mode==='fixture'){
   const fixture=JSON.parse(fs.readFileSync(params[0],'utf8'));
   const init=load(fixture.givens,fixture.grid,fixture.masks);

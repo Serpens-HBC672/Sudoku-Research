@@ -1,0 +1,38 @@
+offset	caller	callee	note
+0x379e9f	2113	309	BDP scan preparation
+0x37a0ce	2113	288	BDP pre-search stage
+0x37a13d	2113	811	BDP enumerator first call site
+0x37a187	2113	811	BDP enumerator second call site
+0x12bf6f	811	1134	BDP forwarding layer
+0x23b6bb	1134	1133	BDP split A
+0x23b7e0	1134	1132	BDP split B1
+0x23b81d	1134	1132	BDP split B2
+0x23bac7	1134	1131	BDP split C1
+0x23bcdb	1134	1131	BDP split C2
+0x37a20f	2113	285	BDP per-result shared check
+0x37a6d3	2113	245	BDP result formatting path 1
+0x37a782	2113	245	BDP result formatting path 2
+0x379338	2110	1127	QDP pre-enumeration helper
+0x379442	2110	288	QDP shared pre-search stage
+0x37947f	2110	808	QDP enumerator
+0x122c56	808	1127	QDP enumerator helper
+0x122ff9	808	398	QDP subordinate candidate tests
+0x12384a	808	1124	QDP subordinate candidate tests
+0x1294bf	808	449	QDP subordinate candidate tests
+0x379500	2110	285	QDP per-result shared check
+0x379966	2110	245	QDP result formatting path 1
+0x379a15	2110	245	QDP result formatting path 2
+0x268cab	1215	1212	next-step engine
+0x2674b6	1212	997	next-step candidate collection
+0x37902d	2109	999	all-step engine
+0x17f7ff	999	997	all-step candidate collection
+0x267679	1212	1135	next-step BDP path A
+0x2676a8	1212	1119	next-step QDP path A
+0x23bdde	1135	1134	next-step BDP bridge
+0x22cd59	1119	808	next-step QDP bridge
+0x2d8226	1407	1057	SK Loop subroutine call
+0x2d8559	1407	1047	JE subroutine call
+0x2d8667	1407	1039	second Exocet-family subroutine
+0x17d1eb	990	1057	all-step SK Loop subroutine call
+0x17d244	990	1047	all-step JE subroutine call
+0x17d269	990	1039	all-step second Exocet-family subroutine

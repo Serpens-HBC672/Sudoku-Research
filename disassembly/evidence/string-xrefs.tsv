@@ -1,0 +1,52 @@
+function	instruction_file_offset	linear_address	literal
+221	0x01d667	66910	QiuDeadlyPattern
+356	0x0476e6	66168	g-Whip
+356	0x0497bc	77803	ProofShape:SingleSpine
+622	0x0b45ac	66910	QiuDeadlyPattern
+789	0x114214	65772	Burring Loop
+794	0x11e481	116266	Branch:Type 4
+808	0x124704	66910	QiuDeadlyPattern
+808	0x127059	66910	QiuDeadlyPattern
+808	0x1272e8	58413	Branch:Type 3/Hidden Set
+808	0x128ea0	66910	QiuDeadlyPattern
+808	0x129eff	66910	QiuDeadlyPattern
+808	0x12a0a9	116266	Branch:Type 4
+990	0x17c7aa	116348	BorescoperDeadlyPattern3
+990	0x17c7f8	116348	BorescoperDeadlyPattern3
+990	0x17c81e	66910	QiuDeadlyPattern
+1039	0x1a42e2	72193	Mirror Check
+1039	0x1a4468	78244	Check X-Rule
+1042	0x1a5ebf	58330	Branch:Junior Exocet
+1047	0x1ac6d6	72143	Target Cells Check
+1047	0x1aca2c	78244	Check X-Rule
+1047	0x1ace01	72143	Target Cells Check
+1047	0x1ad175	72193	Mirror Check
+1047	0x1ae305	72143	Target Cells Check
+1047	0x1ae63c	78244	Check X-Rule
+1047	0x1ae762	72143	Target Cells Check
+1047	0x1aeae5	72193	Mirror Check
+1057	0x1c9b9f	66098	Branch:Domino/SK Loop
+1086	0x2101b1	116266	Branch:Type 4
+1123	0x22f43a	66910	QiuDeadlyPattern
+1131	0x2330a9	116348	BorescoperDeadlyPattern3
+1131	0x2330ad	116011	BorescoperDeadlyPattern4
+1132	0x235dc3	116348	BorescoperDeadlyPattern3
+1132	0x235dc7	116011	BorescoperDeadlyPattern4
+1132	0x23765a	116348	BorescoperDeadlyPattern3
+1132	0x23765e	116011	BorescoperDeadlyPattern4
+1132	0x2381bd	116266	Branch:Type 4
+1133	0x2392dc	116348	BorescoperDeadlyPattern3
+1133	0x2392e0	116011	BorescoperDeadlyPattern4
+1146	0x241e92	116266	Branch:Type 4
+1212	0x26768c	66910	QiuDeadlyPattern
+1270	0x27b414	116348	BorescoperDeadlyPattern3
+1270	0x27b41e	116011	BorescoperDeadlyPattern4
+1270	0x27b428	66910	QiuDeadlyPattern
+1407	0x2d74e4	116348	BorescoperDeadlyPattern3
+1407	0x2d7534	116348	BorescoperDeadlyPattern3
+1407	0x2d7553	66910	QiuDeadlyPattern
+1522	0x2efa0f	116348	BorescoperDeadlyPattern3
+1522	0x2efa57	66910	QiuDeadlyPattern
+1984	0x36a741	85606	withAMSLS
+1984	0x36a7a2	86628	withJEPOM
+1984	0x36a803	65190	withIrregular

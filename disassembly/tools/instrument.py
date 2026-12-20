@@ -37,9 +37,11 @@ def signed(value):
         if done:
             return bytes(out)
 
-def patch(src):
+def patch(src, sites=()):
     if hashlib.sha256(src).hexdigest() != SHA:
         raise ValueError("input does not match pinned WASM")
+    pending = sorted((int(offset), index) for index, offset in enumerate(sites))
+    site_cursor = 0
     pos = 8
     output = bytearray(src[:8])
     while pos < len(src):
@@ -61,18 +63,33 @@ def patch(src):
                         raise ValueError("unexpected locals encoding")
                     instructions += 1
                 hook = b"\x41" + signed(-1-index) + b"\x10" + u(MARKER_IMPORT)
-                payload.extend(u(length + len(hook)))
-                payload.extend(src[first:instructions] + hook + src[instructions:body])
+                patched = bytearray(src[first:instructions] + hook)
+                cursor = instructions
+                while site_cursor < len(pending) and pending[site_cursor][0] < body:
+                    point, marker = pending[site_cursor]
+                    if point < cursor or src[point] != 0x10:
+                        raise ValueError(f"0x{point:x} is not a selected direct-call opcode")
+                    patched.extend(src[cursor:point])
+                    patched.extend(b"\x41" + signed(-1000001-marker) + b"\x10" + u(MARKER_IMPORT))
+                    cursor = point
+                    site_cursor += 1
+                patched.extend(src[cursor:body])
+                payload.extend(u(len(patched)))
+                payload.extend(patched)
             assert body == end
             output.extend(bytes([10]) + u(len(payload)) + payload)
         pos = end
+    if site_cursor != len(pending):
+        raise ValueError("site was outside function bodies")
     return bytes(output)
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("input", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument("--sites", type=Path, help="TSV with hex offset as first column, after a header")
     a = p.parse_args()
     if a.input.resolve() == a.output.resolve():
         p.error("never overwrite the pinned binary")
-    a.output.write_bytes(patch(a.input.read_bytes()))
+    sites = [int(line.split("\t")[0], 16) for line in a.sites.read_text().splitlines()[1:]] if a.sites else ()
+    a.output.write_bytes(patch(a.input.read_bytes(),sites))

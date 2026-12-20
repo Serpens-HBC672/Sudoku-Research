@@ -1,0 +1,66 @@
+[
+  {
+    "mask": 0,
+    "ok": true,
+    "steps": 0,
+    "types": []
+  },
+  {
+    "mask": 1,
+    "ok": true,
+    "steps": 0,
+    "types": []
+  },
+  {
+    "mask": 2,
+    "ok": true,
+    "steps": 0,
+    "types": []
+  },
+  {
+    "mask": 4,
+    "ok": true,
+    "steps": 0,
+    "types": []
+  },
+  {
+    "mask": 8,
+    "ok": true,
+    "steps": 0,
+    "types": []
+  },
+  {
+    "mask": 16,
+    "ok": true,
+    "steps": 0,
+    "types": []
+  },
+  {
+    "mask": 32,
+    "ok": true,
+    "steps": 0,
+    "types": []
+  },
+  {
+    "mask": 64,
+    "ok": true,
+    "steps": 0,
+    "types": []
+  },
+  {
+    "mask": 128,
+    "ok": true,
+    "steps": 1,
+    "types": [
+      "Dual QDP (Distinguishing UR)"
+    ]
+  },
+  {
+    "mask": 255,
+    "ok": true,
+    "steps": 1,
+    "types": [
+      "Dual QDP (Distinguishing UR)"
+    ]
+  }
+]

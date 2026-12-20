@@ -1,0 +1,50 @@
+{
+  "Check X-Rule": [
+    78244
+  ],
+  "Mirror Check": [
+    72193
+  ],
+  "Target Cells Check": [
+    72143
+  ],
+  "Branch:Junior Exocet": [
+    58330
+  ],
+  "Branch:Domino/SK Loop": [
+    66098
+  ],
+  "g-Whip": [
+    66168
+  ],
+  "ProofShape:SingleSpine": [
+    77803
+  ],
+  "Burring Loop": [
+    65772
+  ],
+  "QiuDeadlyPattern": [
+    66910
+  ],
+  "BorescoperDeadlyPattern3": [
+    116348
+  ],
+  "BorescoperDeadlyPattern4": [
+    116011
+  ],
+  "withAMSLS": [
+    85606
+  ],
+  "withIrregular": [
+    65190
+  ],
+  "withJEPOM": [
+    86628
+  ],
+  "Branch:Type 3/Hidden Set": [
+    58413
+  ],
+  "Branch:Type 4": [
+    116266
+  ]
+}
