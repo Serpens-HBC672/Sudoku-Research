@@ -1,0 +1,89 @@
+{
+  "id": 47,
+  "givens": "000001002003000040050060700000800070007003800900050001006080200040600007200009060",
+  "answer": "879431652623597148154268793432816579517943826968752431796384215341625987285179364",
+  "first": {
+    "digits": [],
+    "eliminations": [
+      {
+        "cell": 0,
+        "digit": 6
+      },
+      {
+        "cell": 0,
+        "digit": 7
+      },
+      {
+        "cell": 10,
+        "digit": 1
+      },
+      {
+        "cell": 10,
+        "digit": 6
+      },
+      {
+        "cell": 10,
+        "digit": 7
+      },
+      {
+        "cell": 10,
+        "digit": 9
+      },
+      {
+        "cell": 20,
+        "digit": 1
+      },
+      {
+        "cell": 20,
+        "digit": 9
+      },
+      {
+        "cell": 40,
+        "digit": 1
+      },
+      {
+        "cell": 40,
+        "digit": 9
+      },
+      {
+        "cell": 50,
+        "digit": 6
+      },
+      {
+        "cell": 50,
+        "digit": 7
+      },
+      {
+        "cell": 70,
+        "digit": 1
+      },
+      {
+        "cell": 70,
+        "digit": 3
+      },
+      {
+        "cell": 70,
+        "digit": 5
+      },
+      {
+        "cell": 70,
+        "digit": 9
+      },
+      {
+        "cell": 80,
+        "digit": 3
+      },
+      {
+        "cell": 80,
+        "digit": 5
+      }
+    ],
+    "fill": null,
+    "kind": "axis",
+    "pattern": [],
+    "symmetry": "diagonal",
+    "target": null,
+    "technique": "gsp",
+    "unit": null
+  }
+}
