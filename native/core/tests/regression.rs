@@ -62,10 +62,11 @@ fn five_finders_match_baseline_including_misses() {
 
 #[test]
 fn replay_until_stalled_preserves_givens_and_answer() {
+    let (mut total_moves, mut solved) = (0_usize, 0_usize);
     for (grid, answer) in corpus() {
         let mut board = Board::new(grid);
         let mut moves = 0;
-        while let Some((_, next)) = techniques::suggest(&board, &order())
+        while let Some((_, next)) = techniques::search(&board, &order(), false)
             .unwrap()
             .into_iter()
             .next()
@@ -83,7 +84,12 @@ fn replay_until_stalled_preserves_givens_and_answer() {
             assert!(moves <= 729);
             board = next;
         }
+        total_moves += moves;
+        solved += usize::from(*board.grid() == answer);
     }
+    eprintln!(
+        "public traces: 57 puzzles, {total_moves} verified transitions, {solved} logically solved"
+    );
 }
 
 #[test]
@@ -185,8 +191,17 @@ fn custom_counts_and_advanced_order() {
     }
     assert_eq!(sudoku_core::custom(16, 1), Err(Error::InvalidMove));
     assert_eq!(techniques::android_catalog().1.first(), Some(&"hiddenQuad"));
-    assert_eq!(techniques::advanced_order().first(), Some(&"fireworks"));
-    assert_eq!(techniques::advanced_order().last(), Some(&"hiddenSingle"));
+    let full = techniques::advanced_order();
+    let previous = order()[..34].to_vec();
+    let legacy: Vec<_> = full
+        .iter()
+        .copied()
+        .filter(|k| previous.iter().any(|old| old == k))
+        .collect();
+    assert_eq!(legacy.first(), Some(&"fireworks"));
+    assert_eq!(legacy.last(), Some(&"hiddenSingle"));
+    assert_eq!(full.first(), Some(&"dynamicChain"));
+    assert_eq!(full[full.len() - 2..], ["hiddenSingle", "bruteForce"]);
     let (_, differences) = sudoku_core::inspect(&Grid::EMPTY).unwrap();
     assert!(!differences.is_empty());
     for (puzzle, _) in corpus() {
@@ -301,15 +316,22 @@ fn interactive_corrections_only_touch_the_next_deduction() {
 #[test]
 fn advanced_finders_preserve_all_reference_answers() {
     let keys = order();
-    assert_eq!(keys.len(), 34);
+    assert_eq!(keys.len(), 64);
     assert_eq!(techniques::android_catalog().0, keys[..14]);
     let mut hits = 0;
+    let mut modern = [0_u16; 29];
+    let (mut fills, mut eliminations) = (0_usize, 0_usize);
     for (grid, answer) in corpus() {
         let b = Board::new(grid);
         let steps = techniques::suggest(&b, &keys[14..]).unwrap();
         for (finding, next) in &steps {
             hits += 1;
             let s = &finding.step;
+            if let Some(idx) = keys[34..63].iter().position(|k| k == finding.technique) {
+                modern[idx] += 1;
+                fills += usize::from(s.fill.is_some());
+                eliminations += s.eliminations.len();
+            }
             assert!(!s.pattern.is_empty());
             if let Some(f) = s.fill {
                 assert_eq!(answer.values()[f.cell], f.digit);
@@ -333,4 +355,174 @@ fn advanced_finders_preserve_all_reference_answers() {
         }
     }
     assert!(hits > 0);
+    eprintln!("YZF 41..69 public initial hits (57 puzzles): {modern:?}; {fills} fills, {eliminations} eliminations");
+}
+
+#[test]
+fn yzf_catalog_and_reveal_are_separate_from_logic() {
+    let keys = order();
+    assert_eq!(
+        &keys[34..],
+        [
+            "aic",
+            "groupedAic",
+            "alsXZ",
+            "alsXYWing",
+            "alsWWing",
+            "ahsXZ",
+            "ahsXYWing",
+            "ahsWWing",
+            "alsChain",
+            "ahsChain",
+            "deathBlossom",
+            "complexSwordfish",
+            "complexJellyfish",
+            "complexSquirmbagFish",
+            "blossomLoop",
+            "complexAic",
+            "cellRegionFC",
+            "whip",
+            "gWhip",
+            "dynamicChain",
+            "braid",
+            "gBraid",
+            "skLoop",
+            "msls",
+            "multifish",
+            "juniorExocet",
+            "seniorExocet",
+            "weakExocet",
+            "tripletOddagon",
+            "bruteForce",
+        ]
+    );
+    assert_eq!(
+        keys.iter().collect::<std::collections::BTreeSet<_>>().len(),
+        64
+    );
+    let only = ["bruteForce".to_owned()];
+    let (grid, answer) = corpus()[0];
+    let original = Board::new(grid);
+    let expected = (0..81)
+        .filter(|&c| grid.values()[c] == 0)
+        .min_by_key(|&c| original.masks()[c].count_ones())
+        .unwrap();
+    let result = techniques::suggest(&original, &only).unwrap();
+    assert_eq!(result.len(), 1);
+    let fact = result[0].0.step.fill.unwrap();
+    assert_eq!(
+        (fact.cell, fact.digit),
+        (expected, answer.values()[expected])
+    );
+    assert_eq!(result[0].0.step.kind, Some("searchReveal"));
+    assert_eq!(result[0].1.grid().values()[expected], fact.digit);
+    let mixed = [only[0].clone(), "nakedSingle".to_owned()];
+    assert!(techniques::suggest(&original, &mixed)
+        .unwrap()
+        .iter()
+        .all(|(f, _)| f.technique != "bruteForce"));
+    assert!(techniques::suggest(&Board::new(answer), &only)
+        .unwrap()
+        .is_empty());
+    assert_eq!(
+        techniques::suggest(&Board::new(Grid::EMPTY), &only).unwrap_err(),
+        Error::Multiple
+    );
+    let removed = original.candidate(expected, fact.digit, true).unwrap();
+    assert_eq!(
+        techniques::suggest(&removed, &only).unwrap_err(),
+        Error::WrongExclusion
+    );
+}
+
+#[test]
+fn advanced_only_traces_preserve_each_live_solution_candidate() {
+    let keys = order();
+    let mut steps = 0;
+    for (grid, answer) in corpus().into_iter().step_by(8) {
+        let mut b = Board::new(grid);
+        for _ in 0..6 {
+            let Some((finding, next)) = techniques::search(&b, &keys[34..63], false)
+                .unwrap()
+                .into_iter()
+                .next()
+            else {
+                break;
+            };
+            assert!(!finding.step.pattern.is_empty());
+            assert_eq!(next.givens(), &grid);
+            assert!(next.grid() != b.grid() || next.masks() != b.masks());
+            for i in 0..81 {
+                let prev = b.grid().values()[i];
+                let v = next.grid().values()[i];
+                let correct = answer.values()[i];
+                if prev != 0 {
+                    assert_eq!(prev, v);
+                }
+                if v == 0 {
+                    assert_ne!(next.masks()[i], 0);
+                    assert_ne!(next.masks()[i] & (1 << (correct - 1)), 0);
+                } else {
+                    assert_eq!(v, correct);
+                }
+            }
+            steps += 1;
+            b = next;
+        }
+    }
+    assert!(
+        steps > 1,
+        "expected at least two new logical steps across public cases"
+    );
+    eprintln!("advanced-only public replay: {steps} verified transitions");
+}
+
+#[test]
+fn explicit_fallback_always_uses_live_mrv_on_the_public_corpus() {
+    let only = ["bruteForce".to_owned()];
+    for (grid, answer) in corpus() {
+        let b = Board::new(grid);
+        let c = (0..81)
+            .filter(|&i| grid.values()[i] == 0)
+            .min_by_key(|&i| b.masks()[i].count_ones())
+            .unwrap();
+        let steps = techniques::search(&b, &only, false).unwrap();
+        let step = &steps[0].0.step;
+        assert_eq!(step.kind, Some("searchReveal"));
+        let fact = step.fill.unwrap();
+        assert_eq!((fact.cell, fact.digit), (c, answer.values()[c]));
+        assert!(step.eliminations.is_empty());
+    }
+}
+
+#[test]
+fn historical_all_finder_replay_still_checks_alternatives_at_each_step() {
+    // Retain the earlier all-mode intermediate-state coverage as well as the
+    // new 64-key first-hit trace. A later invalid suggestion must not be
+    // hidden merely because a higher-ranked technique was successful.
+    let keys: Vec<_> = order().into_iter().take(34).collect();
+    for (grid, answer) in corpus() {
+        let mut board = Board::new(grid);
+        let mut moves = 0;
+        loop {
+            let steps = techniques::suggest(&board, &keys).unwrap();
+            for (_, candidate) in &steps {
+                assert_eq!(candidate.givens(), &grid);
+                assert!(candidate.grid() != board.grid() || candidate.masks() != board.masks());
+                for (i, &v) in candidate.grid().values().iter().enumerate() {
+                    if v == 0 {
+                        assert_ne!(candidate.masks()[i] & (1 << (answer.values()[i] - 1)), 0);
+                    } else {
+                        assert_eq!(v, answer.values()[i]);
+                    }
+                }
+            }
+            let Some((_, next)) = steps.into_iter().next() else {
+                break;
+            };
+            moves += 1;
+            assert!(moves <= 729);
+            board = next;
+        }
+    }
 }

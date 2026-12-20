@@ -2,8 +2,13 @@
 //! These finders never inspect the answer. The dispatcher verifies uniqueness.
 use super::*;
 mod chains;
+pub(super) mod fish_blossom;
+pub(super) mod forcing;
 mod geometry;
 mod intersections;
+pub(super) mod large_patterns;
+pub(super) mod links_als;
+mod msls_nonrect;
 #[cfg(test)]
 mod tests;
 mod uniqueness;
