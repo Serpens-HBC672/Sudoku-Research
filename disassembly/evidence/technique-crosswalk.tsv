@@ -1,0 +1,74 @@
+wasm_rank	wasm_key	wasm_title	category	wasm_score	wasm_default_enabled	wasm_flags	rust_key	rust_weight	rust_finder	rust_registry_line	evidence_level
+1	FullHouse	Full House	Basic	4	True	{}	fullHouse	10	singles::full_house	26	directory only
+2	HiddenSingle	Hidden Single	Basic	8	True	{}	hiddenSingle	15	singles::hidden	36	directory only
+3	NakedSingle	Naked Single	Basic	14	True	{}	nakedSingle	23	singles::naked	31	directory only
+4	LockedCandidates	Locked Candidates	Basic	50	True	{}	lockedCandidate	26	locked::find	41	directory only
+5	GSP	GSP	Subsets	55	True	{}	gsp	28	gsp::find	46	first-step comparison
+6	NakedPair	Naked Pair	Subsets	60	True	{}	nakedPair	30	subsets::naked::<2>	51	directory only
+7	NakedTriple	Naked Triple	Subsets	80	True	{}	nakedTriple	36	subsets::naked::<3>	61	directory only
+8	HiddenPair	Hidden Pair	Subsets	70	True	{}	hiddenPair	34	subsets::hidden::<2>	56	directory only
+9	HiddenTriple	Hidden Triple	Subsets	100	True	{}	hiddenTriple	40	subsets::hidden::<3>	66	directory only
+10	NakedQuad	Naked Quad	Subsets	120	True	{}	nakedQuad	50	subsets::naked::<4>	71	directory only
+11	HiddenQuad	Hidden Quad	Subsets	150	True	{}	hiddenQuad	54	subsets::hidden::<4>	76	directory only
+12	XWing	X-Wing	Fish	140	True	{}	xWing	32	fish::find::<2>	81	directory only
+13	Swordfish	Swordfish	Fish	150	True	{}	swordfish	38	fish::find::<3>	86	directory only
+14	Jellyfish	Jellyfish	Fish	160	True	{}	jellyfish	41	fish::find::<4>	91	directory only
+15	AlmostPair	Almost Pair	ALS	140	True	{}	almostPair	35	advanced::almost::<2>	96	directory only
+16	AlmostTriple	Almost Triple	ALS	160	True	{}	almostTriple	42	advanced::almost::<3>	101	directory only
+17	BUGOne	BUG+1	Single Digit	100	True	{}	bugOne	49	advanced::bug_one	106	directory only
+18	AvoidableRectangle	Avoidable Rectangle	Uniqueness	100	True	{}	avoidableRectangle	46	advanced::avoidable	111	directory only
+19	Skyscraper	Skyscraper	Single Digit	130	True	{}	skyscraper	40	links::skyscraper	116	directory only
+20	TwoStringKite	2-String Kite	Single Digit	150	True	{}	twoStringKite	40	links::kite	121	directory only
+21	EmptyRectangle	Empty Rectangle	Single Digit	120	True	{}	emptyRectangle	40	advanced::empty	126	directory only
+22	ERIPair	ERI Pair	Single Digit	130	True	{}	eriPair	43	advanced::eri	131	directory only
+23	WWing	W-Wing	Wings	150	True	{}	wWing	44	advanced::w_wing	136	directory only
+24	XYWing	XY-Wing	Wings	160	True	{}	xyWing	42	advanced::xy	141	directory only
+25	XYZWing	XYZ-Wing	Wings	180	True	{}	xyzWing	43	advanced::xyz	146	directory only
+26	XYZRing	XYZ-Ring	Wings	190	True	{}	xyzRing	47	advanced::xyz_ring	151	directory only
+27	BUGPlusN	BUG + n	Single Digit	190	True	{}	bugPlusN	50	advanced::bug	156	directory only
+28	BivalueOddagon	Bivalue Oddagon	Oddagon	190	True	{}	bivalueOddagon	51	advanced::oddagon	161	directory only
+29	WXYZWing	WXYZ-Wing	Wings	200	True	{}	wxyzWing	46	advanced::wxyz	166	directory only
+30	UniqueRectangle	Unique Rectangle	Uniqueness	150	True	{}	uniqueRectangle	45	advanced::rectangle	171	directory only
+31	UniqueLoop	UL	Uniqueness	200	True	{}	uniqueLoop	50	advanced::unique_loop	176	directory only
+32	ExtendedRectangle	Extended Rectangle	Uniqueness	200	True	{}	extendedRectangle	52	advanced::extended	181	directory only
+33	FinnedXWing	Finned X-Wing	Fish	140	True	{}	finnedXWing	43	advanced::finned::<2>	186	directory only
+34	FinnedSwordfish	Finned Swordfish	Fish	220	True	{}	finnedSwordfish	45	advanced::finned::<3>	191	directory only
+35	FinnedJellyfish	Finned Jellyfish	Fish	250	True	{}	finnedJellyfish	47	advanced::finned::<4>	196	directory only
+36	SueDeCoq	Sue de Coq	ALS	250	True	{}	sueDeCoq	55	advanced::sue	201	directory only
+37	Fireworks	Fireworks	Single Digit	250	True	{}	fireworks	57	advanced::fireworks	206	directory only
+38	BrokenWing	Broken Wing	Wings	250	True	{}	brokenWing	53	advanced::broken	211	directory only
+39	XChain	X-Chain	Chains	260	True	{}	xChain	50	advanced::x_chain	216	directory only
+40	XYChain	XY-Chain	Chains	260	True	{}	xyChain	52	advanced::xy_chain	221	directory only
+41	AIC	AIC	Chains	280	True	{}	aic	70	advanced::links_als::find::<41>	226	directory only
+42	GroupedAIC	Grouped AIC	Chains	290	True	{}	groupedAic	73	advanced::links_als::find::<42>	231	directory only
+43	ALSXZ	ALS-XZ	ALS	300	True	{}	alsXZ	60	advanced::links_als::find::<43>	236	directory only
+44	ALSXYWing	ALS-XY-Wing	ALS	320	True	{}	alsXYWing	64	advanced::links_als::find::<44>	241	directory only
+45	ALSWWing	ALS-W-Wing	ALS	340	True	{}	alsWWing	64	advanced::links_als::find::<45>	246	directory only
+46	AHSXZ	AHS-XZ	AHS	300	True	{}	ahsXZ	62	advanced::links_als::find::<46>	251	directory only
+47	AHSXYWing	AHS-XY-Wing	AHS	320	True	{}	ahsXYWing	66	advanced::links_als::find::<47>	256	directory only
+48	AHSWWing	AHS-W-Wing	AHS	340	True	{}	ahsWWing	66	advanced::links_als::find::<48>	261	directory only
+49	ALSChain	ALS Chain	ALS	350	True	{}	alsChain	65	advanced::links_als::find::<49>	266	directory only
+50	AHSChain	AHS Chain	AHS	350	True	{}	ahsChain	68	advanced::links_als::find::<50>	271	directory only
+51	DeathBlossom	Death Blossom	ALS	360	True	{}	deathBlossom	75	advanced::fish_blossom::find::<51>	276	directory only
+52	ComplexSwordfish	Complex Swordfish	Fish	350	True	{}	complexSwordfish	62	advanced::fish_blossom::find::<52>	281	directory only
+53	ComplexJellyfish	Complex Jellyfish	Fish	350	True	{}	complexJellyfish	67	advanced::fish_blossom::find::<53>	286	directory only
+54	ComplexSquirmbagFish	Complex Squirmbag Fish	Fish	370	True	{}	complexSquirmbagFish	72	advanced::fish_blossom::find::<54>	291	directory only
+55	BlossomLoop	Blossom Loop	ALS	400	True	{}	blossomLoop	78	advanced::fish_blossom::find::<55>	296	directory only
+56	ComplexAIC	Complex AIC	Chains	400	True	"{""withAMSLS"":false}"	complexAic	80	advanced::fish_blossom::find::<56>	301	directory only
+57	CellRegionFC	Cell/Region Force Chain	Chains	400	True	{}	cellRegionFC	93	advanced::forcing::find::<57>	306	directory only
+58	Whip	Whip	Chains	450	True	{}	whip	85	advanced::forcing::find::<58>	311	directory only
+59	GWhip	g-Whip	Chains	475	True	{}	gWhip	89	advanced::forcing::find::<59>	316	first-step + executed function and literal xrefs
+60	DynamicChain	Dynamic Chain	Chains	500	True	{}	dynamicChain	106	advanced::forcing::find::<60>	321	directory only
+61	Braid	Braid	Chains	500	True	{}	braid	92	advanced::forcing::find::<61>	326	directory only
+62	GBraid	g-Braid	Chains	500	True	{}	gBraid	96	advanced::forcing::find::<62>	331	directory only
+63	SKLoop	SK Loop	Rank Logic	500	True	{}	skLoop	100	advanced::large_patterns::find::<63>	336	first-step + traced exact call site
+64	MSLS	MSLS	Rank Logic	500	True	"{""withIrregular"":true}"	msls	103	advanced::large_patterns::find::<64>	341	directory only
+65	Multifish	Multi-Fish	Rank Logic	500	True	{}	multifish	98	advanced::large_patterns::find::<65>	346	directory only
+66	JE	Junior Exocet	Exocet	500	True	"{""withJEPOM"":false}"	juniorExocet	104	advanced::large_patterns::find::<66>	351	first-step + traced exact call site
+67	SeniorExocet	Senior Exocet	Exocet	600	True	{}	seniorExocet	105	advanced::large_patterns::find::<67>	356	directory only
+68	WeakExocet	Weak Exocet	Exocet	500	True	{}	weakExocet	105	advanced::large_patterns::find::<68>	361	directory only
+69	TripletOddagon	Triplet Oddagon	Oddagon	500	True	{}	tripletOddagon	82	advanced::large_patterns::find::<69>	366	directory only
+70	BruteForce	BruteForce	Fallback	10000	True	{}	bruteForce	-	explicit reveal only	374	explicit result checked on stalls, not logic
+71	BorescoperDeadlyPattern3	Borescoper Deadly Pattern (3 digits)	Uniqueness	200	True	{}					dedicated positive + traced exact call sites
+72	BorescoperDeadlyPattern4	Borescoper Deadly Pattern (4 digits)	Uniqueness	260	True	{}					dedicated positive + traced exact call sites
+73	QiuDeadlyPattern	Qiu's Deadly Pattern	Uniqueness	260	True	{}					dedicated positive + traced exact call sites

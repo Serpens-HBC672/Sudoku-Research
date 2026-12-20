@@ -1,0 +1,784 @@
+{
+  "method": "techniques_json",
+  "result": {
+    "ok": true,
+    "whipMemoryMode": "auto",
+    "whipCompareGWhip": false,
+    "techniques": [
+      {
+        "kind": "FullHouse",
+        "title": "Full House",
+        "category": "Basic",
+        "difficulty": 1,
+        "score": 4,
+        "enabled": true
+      },
+      {
+        "kind": "HiddenSingle",
+        "title": "Hidden Single",
+        "category": "Basic",
+        "difficulty": 1,
+        "score": 8,
+        "enabled": true
+      },
+      {
+        "kind": "NakedSingle",
+        "title": "Naked Single",
+        "category": "Basic",
+        "difficulty": 1,
+        "score": 14,
+        "enabled": true
+      },
+      {
+        "kind": "LockedCandidates",
+        "title": "Locked Candidates",
+        "category": "Basic",
+        "difficulty": 2,
+        "score": 50,
+        "enabled": true
+      },
+      {
+        "kind": "GSP",
+        "title": "GSP",
+        "category": "Subsets",
+        "difficulty": 2,
+        "score": 55,
+        "enabled": true
+      },
+      {
+        "kind": "NakedPair",
+        "title": "Naked Pair",
+        "category": "Subsets",
+        "difficulty": 3,
+        "score": 60,
+        "enabled": true
+      },
+      {
+        "kind": "NakedTriple",
+        "title": "Naked Triple",
+        "category": "Subsets",
+        "difficulty": 3,
+        "score": 80,
+        "enabled": true
+      },
+      {
+        "kind": "HiddenPair",
+        "title": "Hidden Pair",
+        "category": "Subsets",
+        "difficulty": 3,
+        "score": 70,
+        "enabled": true
+      },
+      {
+        "kind": "HiddenTriple",
+        "title": "Hidden Triple",
+        "category": "Subsets",
+        "difficulty": 3,
+        "score": 100,
+        "enabled": true
+      },
+      {
+        "kind": "NakedQuad",
+        "title": "Naked Quad",
+        "category": "Subsets",
+        "difficulty": 3,
+        "score": 120,
+        "enabled": true
+      },
+      {
+        "kind": "HiddenQuad",
+        "title": "Hidden Quad",
+        "category": "Subsets",
+        "difficulty": 3,
+        "score": 150,
+        "enabled": true
+      },
+      {
+        "kind": "XWing",
+        "title": "X-Wing",
+        "category": "Fish",
+        "difficulty": 4,
+        "score": 140,
+        "enabled": true
+      },
+      {
+        "kind": "Swordfish",
+        "title": "Swordfish",
+        "category": "Fish",
+        "difficulty": 4,
+        "score": 150,
+        "enabled": true
+      },
+      {
+        "kind": "Jellyfish",
+        "title": "Jellyfish",
+        "category": "Fish",
+        "difficulty": 4,
+        "score": 160,
+        "enabled": true
+      },
+      {
+        "kind": "AlmostPair",
+        "title": "Almost Pair",
+        "category": "ALS",
+        "difficulty": 4,
+        "score": 140,
+        "enabled": true
+      },
+      {
+        "kind": "AlmostTriple",
+        "title": "Almost Triple",
+        "category": "ALS",
+        "difficulty": 4,
+        "score": 160,
+        "enabled": true
+      },
+      {
+        "kind": "BUGOne",
+        "title": "BUG+1",
+        "category": "Single Digit",
+        "difficulty": 5,
+        "score": 100,
+        "enabled": true
+      },
+      {
+        "kind": "AvoidableRectangle",
+        "title": "Avoidable Rectangle",
+        "category": "Uniqueness",
+        "difficulty": 5,
+        "score": 100,
+        "enabled": true
+      },
+      {
+        "kind": "Skyscraper",
+        "title": "Skyscraper",
+        "category": "Single Digit",
+        "difficulty": 5,
+        "score": 130,
+        "enabled": true
+      },
+      {
+        "kind": "TwoStringKite",
+        "title": "2-String Kite",
+        "category": "Single Digit",
+        "difficulty": 5,
+        "score": 150,
+        "enabled": true
+      },
+      {
+        "kind": "EmptyRectangle",
+        "title": "Empty Rectangle",
+        "category": "Single Digit",
+        "difficulty": 6,
+        "score": 120,
+        "enabled": true
+      },
+      {
+        "kind": "ERIPair",
+        "title": "ERI Pair",
+        "category": "Single Digit",
+        "difficulty": 5,
+        "score": 130,
+        "enabled": true
+      },
+      {
+        "kind": "WWing",
+        "title": "W-Wing",
+        "category": "Wings",
+        "difficulty": 5,
+        "score": 150,
+        "enabled": true
+      },
+      {
+        "kind": "XYWing",
+        "title": "XY-Wing",
+        "category": "Wings",
+        "difficulty": 5,
+        "score": 160,
+        "enabled": true
+      },
+      {
+        "kind": "XYZWing",
+        "title": "XYZ-Wing",
+        "category": "Wings",
+        "difficulty": 5,
+        "score": 180,
+        "enabled": true
+      },
+      {
+        "kind": "XYZRing",
+        "title": "XYZ-Ring",
+        "category": "Wings",
+        "difficulty": 5,
+        "score": 190,
+        "enabled": true
+      },
+      {
+        "kind": "BUGPlusN",
+        "title": "BUG + n",
+        "category": "Single Digit",
+        "difficulty": 5,
+        "score": 190,
+        "enabled": true
+      },
+      {
+        "kind": "BivalueOddagon",
+        "title": "Bivalue Oddagon",
+        "category": "Oddagon",
+        "difficulty": 5,
+        "score": 190,
+        "enabled": true
+      },
+      {
+        "kind": "WXYZWing",
+        "title": "WXYZ-Wing",
+        "category": "Wings",
+        "difficulty": 6,
+        "score": 200,
+        "enabled": true
+      },
+      {
+        "kind": "UniqueRectangle",
+        "title": "Unique Rectangle",
+        "category": "Uniqueness",
+        "difficulty": 5,
+        "score": 150,
+        "enabled": true
+      },
+      {
+        "kind": "UniqueLoop",
+        "title": "UL",
+        "category": "Uniqueness",
+        "difficulty": 5,
+        "score": 200,
+        "enabled": true
+      },
+      {
+        "kind": "ExtendedRectangle",
+        "title": "Extended Rectangle",
+        "category": "Uniqueness",
+        "difficulty": 5,
+        "score": 200,
+        "enabled": true
+      },
+      {
+        "kind": "FinnedXWing",
+        "title": "Finned X-Wing",
+        "category": "Fish",
+        "difficulty": 4,
+        "score": 140,
+        "enabled": true
+      },
+      {
+        "kind": "FinnedSwordfish",
+        "title": "Finned Swordfish",
+        "category": "Fish",
+        "difficulty": 5,
+        "score": 220,
+        "enabled": true
+      },
+      {
+        "kind": "FinnedJellyfish",
+        "title": "Finned Jellyfish",
+        "category": "Fish",
+        "difficulty": 5,
+        "score": 250,
+        "enabled": true
+      },
+      {
+        "kind": "SueDeCoq",
+        "title": "Sue de Coq",
+        "category": "ALS",
+        "difficulty": 5,
+        "score": 250,
+        "enabled": true
+      },
+      {
+        "kind": "Fireworks",
+        "title": "Fireworks",
+        "category": "Single Digit",
+        "difficulty": 5,
+        "score": 250,
+        "enabled": true
+      },
+      {
+        "kind": "BrokenWing",
+        "title": "Broken Wing",
+        "category": "Wings",
+        "difficulty": 5,
+        "score": 250,
+        "enabled": true
+      },
+      {
+        "kind": "XChain",
+        "title": "X-Chain",
+        "category": "Chains",
+        "difficulty": 4,
+        "score": 260,
+        "enabled": true
+      },
+      {
+        "kind": "XYChain",
+        "title": "XY-Chain",
+        "category": "Chains",
+        "difficulty": 4,
+        "score": 260,
+        "enabled": true
+      },
+      {
+        "kind": "AIC",
+        "title": "AIC",
+        "category": "Chains",
+        "difficulty": 4,
+        "score": 280,
+        "enabled": true
+      },
+      {
+        "kind": "GroupedAIC",
+        "title": "Grouped AIC",
+        "category": "Chains",
+        "difficulty": 4,
+        "score": 290,
+        "enabled": true
+      },
+      {
+        "kind": "ALSXZ",
+        "title": "ALS-XZ",
+        "category": "ALS",
+        "difficulty": 6,
+        "score": 300,
+        "enabled": true
+      },
+      {
+        "kind": "ALSXYWing",
+        "title": "ALS-XY-Wing",
+        "category": "ALS",
+        "difficulty": 6,
+        "score": 320,
+        "enabled": true
+      },
+      {
+        "kind": "ALSWWing",
+        "title": "ALS-W-Wing",
+        "category": "ALS",
+        "difficulty": 6,
+        "score": 340,
+        "enabled": true
+      },
+      {
+        "kind": "AHSXZ",
+        "title": "AHS-XZ",
+        "category": "AHS",
+        "difficulty": 6,
+        "score": 300,
+        "enabled": true
+      },
+      {
+        "kind": "AHSXYWing",
+        "title": "AHS-XY-Wing",
+        "category": "AHS",
+        "difficulty": 6,
+        "score": 320,
+        "enabled": true
+      },
+      {
+        "kind": "AHSWWing",
+        "title": "AHS-W-Wing",
+        "category": "AHS",
+        "difficulty": 6,
+        "score": 340,
+        "enabled": true
+      },
+      {
+        "kind": "ALSChain",
+        "title": "ALS Chain",
+        "category": "ALS",
+        "difficulty": 5,
+        "score": 350,
+        "enabled": true
+      },
+      {
+        "kind": "AHSChain",
+        "title": "AHS Chain",
+        "category": "AHS",
+        "difficulty": 5,
+        "score": 350,
+        "enabled": true
+      },
+      {
+        "kind": "DeathBlossom",
+        "title": "Death Blossom",
+        "category": "ALS",
+        "difficulty": 6,
+        "score": 360,
+        "enabled": true
+      },
+      {
+        "kind": "ComplexSwordfish",
+        "title": "Complex Swordfish",
+        "category": "Fish",
+        "difficulty": 7,
+        "score": 350,
+        "enabled": true
+      },
+      {
+        "kind": "ComplexJellyfish",
+        "title": "Complex Jellyfish",
+        "category": "Fish",
+        "difficulty": 7,
+        "score": 350,
+        "enabled": true
+      },
+      {
+        "kind": "ComplexSquirmbagFish",
+        "title": "Complex Squirmbag Fish",
+        "category": "Fish",
+        "difficulty": 7,
+        "score": 370,
+        "enabled": true
+      },
+      {
+        "kind": "BlossomLoop",
+        "title": "Blossom Loop",
+        "category": "ALS",
+        "difficulty": 7,
+        "score": 400,
+        "enabled": true
+      },
+      {
+        "kind": "ComplexAIC",
+        "title": "Complex AIC",
+        "category": "Chains",
+        "difficulty": 6,
+        "score": 400,
+        "enabled": true,
+        "withAMSLS": false
+      },
+      {
+        "kind": "CellRegionFC",
+        "title": "Cell/Region Force Chain",
+        "category": "Chains",
+        "difficulty": 7,
+        "score": 400,
+        "enabled": true
+      },
+      {
+        "kind": "Whip",
+        "title": "Whip",
+        "category": "Chains",
+        "difficulty": 7,
+        "score": 450,
+        "enabled": true
+      },
+      {
+        "kind": "GWhip",
+        "title": "g-Whip",
+        "category": "Chains",
+        "difficulty": 7,
+        "score": 475,
+        "enabled": true
+      },
+      {
+        "kind": "DynamicChain",
+        "title": "Dynamic Chain",
+        "category": "Chains",
+        "difficulty": 7,
+        "score": 500,
+        "enabled": true
+      },
+      {
+        "kind": "Braid",
+        "title": "Braid",
+        "category": "Chains",
+        "difficulty": 7,
+        "score": 500,
+        "enabled": true
+      },
+      {
+        "kind": "GBraid",
+        "title": "g-Braid",
+        "category": "Chains",
+        "difficulty": 7,
+        "score": 500,
+        "enabled": true
+      },
+      {
+        "kind": "SKLoop",
+        "title": "SK Loop",
+        "category": "Rank Logic",
+        "difficulty": 7,
+        "score": 500,
+        "enabled": true
+      },
+      {
+        "kind": "MSLS",
+        "title": "MSLS",
+        "category": "Rank Logic",
+        "difficulty": 7,
+        "score": 500,
+        "enabled": true,
+        "withIrregular": true
+      },
+      {
+        "kind": "Multifish",
+        "title": "Multi-Fish",
+        "category": "Rank Logic",
+        "difficulty": 7,
+        "score": 500,
+        "enabled": true
+      },
+      {
+        "kind": "JE",
+        "title": "Junior Exocet",
+        "category": "Exocet",
+        "difficulty": 8,
+        "score": 500,
+        "enabled": true,
+        "withJEPOM": false
+      },
+      {
+        "kind": "SeniorExocet",
+        "title": "Senior Exocet",
+        "category": "Exocet",
+        "difficulty": 8,
+        "score": 600,
+        "enabled": true
+      },
+      {
+        "kind": "WeakExocet",
+        "title": "Weak Exocet",
+        "category": "Exocet",
+        "difficulty": 8,
+        "score": 500,
+        "enabled": true
+      },
+      {
+        "kind": "TripletOddagon",
+        "title": "Triplet Oddagon",
+        "category": "Oddagon",
+        "difficulty": 8,
+        "score": 500,
+        "enabled": true
+      },
+      {
+        "kind": "BruteForce",
+        "title": "BruteForce",
+        "category": "Fallback",
+        "difficulty": 10,
+        "score": 10000,
+        "enabled": true
+      },
+      {
+        "kind": "BorescoperDeadlyPattern3",
+        "title": "Borescoper Deadly Pattern (3 digits)",
+        "category": "Uniqueness",
+        "difficulty": 3,
+        "score": 200,
+        "enabled": true
+      },
+      {
+        "kind": "BorescoperDeadlyPattern4",
+        "title": "Borescoper Deadly Pattern (4 digits)",
+        "category": "Uniqueness",
+        "difficulty": 4,
+        "score": 260,
+        "enabled": true
+      },
+      {
+        "kind": "QiuDeadlyPattern",
+        "title": "Qiu's Deadly Pattern",
+        "category": "Uniqueness",
+        "difficulty": 4,
+        "score": 260,
+        "enabled": true
+      }
+    ]
+  },
+  "entries": [
+    [
+      1714,
+      1
+    ],
+    [
+      1420,
+      1
+    ],
+    [
+      65,
+      1
+    ],
+    [
+      56,
+      2
+    ],
+    [
+      52,
+      11
+    ],
+    [
+      29,
+      1330
+    ],
+    [
+      61,
+      1476
+    ],
+    [
+      41,
+      439
+    ],
+    [
+      151,
+      439
+    ],
+    [
+      1377,
+      1
+    ],
+    [
+      36,
+      149
+    ],
+    [
+      125,
+      1330
+    ],
+    [
+      2038,
+      1476
+    ],
+    [
+      59,
+      1476
+    ],
+    [
+      2028,
+      10
+    ],
+    [
+      48,
+      14
+    ],
+    [
+      686,
+      10
+    ],
+    [
+      30,
+      40
+    ],
+    [
+      262,
+      40
+    ],
+    [
+      128,
+      41
+    ],
+    [
+      1444,
+      10
+    ],
+    [
+      28,
+      44
+    ],
+    [
+      73,
+      1
+    ],
+    [
+      182,
+      1
+    ],
+    [
+      55,
+      3212
+    ],
+    [
+      33,
+      146
+    ],
+    [
+      570,
+      146
+    ],
+    [
+      1966,
+      146
+    ],
+    [
+      696,
+      146
+    ],
+    [
+      894,
+      146
+    ],
+    [
+      893,
+      146
+    ],
+    [
+      276,
+      146
+    ],
+    [
+      695,
+      146
+    ],
+    [
+      1893,
+      146
+    ],
+    [
+      687,
+      146
+    ],
+    [
+      1910,
+      146
+    ],
+    [
+      80,
+      146
+    ],
+    [
+      377,
+      146
+    ],
+    [
+      260,
+      73
+    ],
+    [
+      46,
+      248
+    ],
+    [
+      490,
+      3
+    ],
+    [
+      892,
+      1
+    ],
+    [
+      58,
+      1
+    ],
+    [
+      423,
+      1
+    ],
+    [
+      62,
+      1
+    ],
+    [
+      345,
+      1
+    ]
+  ],
+  "hostCalls": []
+}
