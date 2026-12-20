@@ -1,6 +1,7 @@
 //! The proofs here use only candidates. A house supplies one occurrence of
 //! each missing digit; an n-cell ALS in a house can omit just one of n+1 digits.
 use super::*;
+mod guardians;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 pub(in crate::techniques) fn find<const INDEX: u8>(b: &Board) -> Option<Deduction> {
@@ -8,7 +9,10 @@ pub(in crate::techniques) fn find<const INDEX: u8>(b: &Board) -> Option<Deductio
         51 => blossom(b),
         52..=54 => complex_fish(b, usize::from(INDEX - 49)),
         55 => Inference::new(b).flower_loop(b),
-        56 => Inference::new(b).complex_aic(b),
+        56 => {
+            let g = Inference::with_als(b, 5);
+            g.complex_aic(b).or_else(|| guardians::find(&g, b))
+        }
         _ => None,
     }
 }
@@ -288,6 +292,9 @@ impl Inference {
     }
 
     fn new(b: &Board) -> Self {
+        Self::with_als(b, 3)
+    }
+    fn with_als(b: &Board, max: u32) -> Self {
         let mut g = Self {
             nodes: Vec::new(),
             ids: BTreeMap::new(),
@@ -344,7 +351,7 @@ impl Inference {
                 }
             }
         }
-        for p in petals(b, 3).iter().filter(|p| p.cells.count_ones() >= 2) {
+        for p in petals(b, max).iter().filter(|p| p.cells.count_ones() >= 2) {
             for mask in pairs(p.ds) {
                 let mut ds = digits(mask);
                 let x = ds.next().unwrap();
@@ -360,9 +367,8 @@ impl Inference {
                 g.link(a, z, p.cells, true);
             }
         }
-        if !g.complex {
-            return g;
-        }
+        // Even a graph with only elementary links can join two
+        // different escapes from a rectangle or a triplet oddagon.
         let mut by_digit: [Vec<usize>; 9] = std::array::from_fn(|_| Vec::new());
         for (i, a) in g.nodes.iter().enumerate() {
             by_digit[usize::from(a.d - 1)].push(i);

@@ -3,6 +3,8 @@ use sudoku_core::{
     check, count_solutions, generate, techniques, Board, Check, Difficulty, Error, Grid,
 };
 
+#[path = "support/advanced.rs"]
+mod advanced;
 mod support;
 use support::corpus;
 
@@ -63,10 +65,16 @@ fn five_finders_match_baseline_including_misses() {
 fn replay_until_stalled_preserves_givens_and_answer() {
     let (mut total_moves, mut solved) = (0_usize, 0_usize);
     let keys: Vec<_> = order().into_iter().filter(|k| k != "bruteForce").collect();
-    for (grid, answer) in corpus() {
+    for (index, (grid, answer)) in corpus().into_iter().enumerate() {
         let (board, trace) = support::replay(grid, answer, &keys);
         total_moves += trace.len();
-        solved += usize::from(*board.grid() == answer);
+        let complete = *board.grid() == answer;
+        assert!(
+            complete || matches!(index + 1, 21 | 22 | 24 | 39 | 40),
+            "logic regressed on case {}",
+            index + 1
+        );
+        solved += usize::from(complete);
     }
     eprintln!(
         "public traces: 57 puzzles, {total_moves} verified transitions, {solved} logically solved"

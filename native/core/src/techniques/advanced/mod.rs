@@ -7,8 +7,10 @@ pub(super) mod fish_blossom;
 pub(super) mod forcing;
 mod geometry;
 mod intersections;
+mod junior;
 pub(super) mod large_patterns;
 pub(super) mod links_als;
+mod msls;
 mod msls_nonrect;
 #[cfg(test)]
 mod tests;

@@ -115,6 +115,15 @@ cargo test --workspace --locked
 - `evaluate` 使用全部 69 项逻辑。`android_catalog` 与 `evaluate_android` 共同使用 `ANDROID_KEYS` 指定的原 14 项，避免插入 Rust 技巧改变 Android 的目录、提示顺序或评分。Android 的名称、图形讲解和新增键接入另行安排。
 - 在 `native/` 下执行 `cargo test --workspace --locked`，再执行 `cargo run --locked -p sudoku-core --example logic_benchmark > /tmp/sudoku-logic.jsonl`。详见[逻辑基准](逻辑基准.md)。六项分别在 57 道初盘上单查，连续回放逐步验证唯一解和候选。稀疏局部图、转置、反例和完整唯一解见 [advanced/tests.rs](native/core/src/techniques/advanced/tests.rs) 与 [regression.rs](native/core/tests/regression.rs)。
 
+### 高阶技巧与验证范围
+
+子类型由 `Deduction.kind` 区分，复用原有排序键。对同一快照单查技巧可以看到默认首选顺序遮住的动作，例如分组动态链与 g-Braid 都能给出相同删除。
+
+- [强制链](native/core/src/techniques/advanced/forcing.rs) 对 324 个约束做单调传播。每个候选只记录首次删除依据，每次只重查发生变化的约束。按实际依赖是否分叉区分 Whip 和 Braid。分组时，只有与组内所有成员冲突的候选才能删除。`dynamicChain` 优先普通证明，再查 `groupedDynamicChain`。当前并未枚举同一候选的所有等价证明顺序。
+- [矩形 MSLS](native/core/src/techniques/advanced/msls.rs) 在支持的十种尺寸内按行列投影过滤，再用互不可见位置计算所需覆盖数下界。只有精确覆盖达到格数才可删除。[不规则 MSLS](native/core/src/techniques/advanced/msls_nonrect.rs) 仍按每单元 12 个切片、每轮每起始单元最多 96 次证明搜索。
+- [强制链分支](native/core/src/techniques/advanced/fish_blossom/guardians.rs) 复用复杂 AIC 的候选图。唯一矩形依赖原题唯一解，三值奇环需证明无法三着色。逐一检查所有额外候选，仅取每条分支都能推出的删除，并要求至少一条间接链。沿用图的九条边深度限制。
+- [初级飞鱼](native/core/src/techniques/advanced/junior.rs) 先验证三条交叉线和目标格，再枚举基格两数的合法位置模板。双重型合并同交叉线的两个独立结构。交换两个数字后仍满足所有单元的连通分量必须含原始已知数。该证明依赖唯一性，后填数不能替代原始已知数。
+
 ### 如何添加技巧
 
 1. 在 `native/core/src/techniques/` 里新增只读查找函数，签名为 `fn(&Board) -> Option<Deduction>`。参照 `singles.rs` 返回填数，或参照 `locked.rs` 返回完整的模式格与删候选列表。按原版遍历次序返回首个有效结果。

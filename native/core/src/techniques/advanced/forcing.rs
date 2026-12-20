@@ -6,9 +6,11 @@ use super::*;
 
 const N: usize = 729;
 const VARS: usize = 324;
-const NONE: u8 = u8::MAX;
-// A hint may miss a longer proof. Hitting the budget is never a contradiction.
-const LIMIT: usize = 32;
+// A slot can be deleted once. Each of the 324 constraints can therefore
+// produce at most nine successive right links (plus one assumption).
+type Link = u16;
+const NONE: Link = Link::MAX;
+const _: () = assert!(9 * VARS + 1 < NONE as usize);
 
 fn id(c: usize, d: u8) -> usize {
     c * 9 + usize::from(d - 1)
@@ -113,41 +115,75 @@ impl Model {
     }
 }
 
-/// Proof of one right link. 'all' includes the link itself; 'height' counts
-/// its longest dependency path. Comparing them at a contradiction distinguishes
-/// a continuous whip from a braid whose proof actually used two branches.
+/// Reasons form a DAG in discovery order. A linear proof needs only a
+/// back-pointer to its deepest cause. A fork stays a fork in any descendant.
+/// This representation depends on proof structure, not the queue capacity.
 #[derive(Default, Clone, Copy, Debug)]
 struct Evidence {
-    all: u32,
-    height: u8,
+    parent: Link,
+    height: Link,
+    forked: bool,
     grouped: bool,
     dynamic: bool,
     pattern: u128,
 }
 impl Evidence {
     fn include(&mut self, other: Self) {
-        self.all |= other.all;
         self.height = self.height.max(other.height);
+        self.forked |= other.forked;
         self.grouped |= other.grouped;
         self.dynamic |= other.dynamic;
         self.pattern |= other.pattern;
     }
     fn matches(self, n: u8) -> bool {
-        let len = self.all.count_ones();
-        let linear = len == u32::from(self.height);
         match n {
-            58 | 59 => len >= 2 && linear && self.grouped == (n == 59),
-            61 | 62 => len >= 3 && !linear && self.grouped == (n == 62),
-            60 => len >= 2 && self.dynamic,
+            58 | 59 => self.height >= 2 && !self.forked && self.grouped == (n == 59),
+            61 | 62 => self.forked && self.grouped == (n == 62),
+            60 => self.height >= 2 && self.dynamic,
             _ => false,
         }
     }
 }
 struct Run {
-    no: [u8; N],
-    yes: [u8; N],
+    no: [Link; N],
+    yes: [Link; N],
     why: Vec<Evidence>,
     ends: Vec<Evidence>,
+}
+
+impl Run {
+    // Merge the actual dependencies of one cell/house constraint. Several
+    // references along the same path do not make a braid. Nodes elsewhere
+    // in the queue are never counted as evidence for a contradiction.
+    fn evidence(&self, m: &Model, v: usize, removed: u16) -> Evidence {
+        let mut e = Evidence::default();
+        let mut causes = [NONE; 9];
+        let mut len = 0;
+        for x in m.values(v, removed) {
+            let link = self.no[x];
+            let reason = self.why[usize::from(link)];
+            e.pattern |= at(x / 9);
+            if reason.height > e.height {
+                e.parent = link;
+            }
+            e.include(reason);
+            if !causes[..len].contains(&link) {
+                causes[len] = link;
+                len += 1;
+            }
+        }
+        e.dynamic |= m.initial[v].count_ones() >= 3 && len >= 2;
+        if !e.forked && len >= 2 {
+            e.forked = causes[..len].iter().any(|&link| {
+                let mut ancestor = e.parent;
+                while self.why[usize::from(ancestor)].height > self.why[usize::from(link)].height {
+                    ancestor = self.why[usize::from(ancestor)].parent;
+                }
+                ancestor != link
+            });
+        }
+        e
+    }
 }
 #[derive(Clone, Copy)]
 struct Options {
@@ -165,7 +201,7 @@ fn trace(m: &Model, start: usize, positive: bool, opt: Options) -> Run {
         no: [NONE; N],
         yes: [NONE; N],
         why: vec![Evidence {
-            all: 1,
+            parent: NONE,
             height: 1,
             pattern: root.cells,
             ..Evidence::default()
@@ -177,20 +213,21 @@ fn trace(m: &Model, start: usize, positive: bool, opt: Options) -> Run {
     }
     let mut queue = vec![root];
     let mut live = m.initial;
+    let mut groups: [Vec<u128>; 9] = std::array::from_fn(|_| Vec::new());
     let mut next = 0;
     while next < queue.len() {
         let node = queue[next];
-        let mut touched = Vec::new();
+        let mut touched = [0u64; VARS.div_ceil(64)];
         let mut prune = |x: usize| {
             if out.no[x] != NONE {
                 return;
             }
-            out.no[x] = next as u8;
+            out.no[x] = next as Link;
             for &(v, slot) in &m.refs[x] {
                 let v = usize::from(v);
                 live[v] &= !slot;
                 if m.initial[v].count_ones() >= 2 {
-                    touched.push(v as u16)
+                    touched[v / 64] |= 1 << (v % 64);
                 }
             }
         };
@@ -207,10 +244,12 @@ fn trace(m: &Model, start: usize, positive: bool, opt: Options) -> Run {
                 prune(w as usize);
             }
         }
-        touched.sort_unstable();
-        touched.dedup();
-        for v in touched {
-            let v = v as usize;
+        // Visit each changed constraint once, in stable unit order.
+        for v in touched
+            .into_iter()
+            .enumerate()
+            .flat_map(|(k, word)| members(u128::from(word)).map(move |bit| 64 * k + bit))
+        {
             let sz = m.initial[v].count_ones();
             let rem = live[v];
             if opt.static_links && sz != 2 {
@@ -221,36 +260,27 @@ fn trace(m: &Model, start: usize, positive: bool, opt: Options) -> Run {
                 continue;
             }
             if let Some(r) = right {
-                if queue.len() == LIMIT {
+                // A true singleton or a narrower known disjunction already
+                // proves this group. Most links need only one indexed lookup.
+                if members(r.cells).any(|c| out.yes[id(c, r.d)] != NONE) {
                     continue;
                 }
-                // A narrower known true disjunction already implies this one.
-                if queue
-                    .iter()
-                    .enumerate()
-                    .any(|(i, q)| (i != 0 || positive) && q.d == r.d && q.cells & !r.cells == 0)
-                {
-                    continue;
+                if r.is_group() {
+                    let known = &mut groups[usize::from(r.d - 1)];
+                    if known.iter().any(|cells| cells & !r.cells == 0) {
+                        continue;
+                    }
+                    known.push(r.cells);
                 }
             }
-            let mut e = Evidence::default();
-            let mut direct = 0u32;
-            for x in m.values(v, m.initial[v] & !rem) {
-                let i = out.no[x];
-                debug_assert_ne!(i, NONE);
-                direct |= 1u32 << i;
-                e.include(out.why[usize::from(i)]);
-                e.pattern |= at(x / 9);
-            }
-            e.dynamic |= sz >= 3 && direct.count_ones() >= 2;
+            let mut e = out.evidence(m, v, m.initial[v] & !rem);
             if let Some(r) = right {
                 let i = queue.len();
-                e.all |= 1 << i;
                 e.height += 1;
                 e.grouped |= r.is_group();
                 e.pattern |= r.cells;
                 if !r.is_group() {
-                    out.yes[id(r.cells.trailing_zeros() as usize, r.d)] = i as u8
+                    out.yes[id(r.cells.trailing_zeros() as usize, r.d)] = i as Link;
                 }
                 queue.push(r);
                 out.why.push(e);
@@ -360,21 +390,38 @@ pub(in crate::techniques) fn find<const INDEX: u8>(b: &Board) -> Option<Deductio
         62 => "gBraid",
         _ => return None,
     };
+    let groups = matches!(INDEX, 59 | 62);
+    search::<INDEX>(b, &m, name, groups).or_else(|| {
+        if INDEX == 60 {
+            search::<60>(b, &m, "groupedDynamicChain", true)
+        } else {
+            None
+        }
+    })
+}
+
+fn search<const INDEX: u8>(
+    b: &Board,
+    m: &Model,
+    name: &'static str,
+    groups: bool,
+) -> Option<Deduction> {
     let opt = Options {
         static_links: false,
-        groups: matches!(INDEX, 59 | 62),
+        groups,
     };
+    let matches = |e: &Evidence| e.matches(INDEX) && (!groups || e.grouped);
     for &x in &m.active {
         if b.masks[x / 9].count_ones() < 2 {
             continue;
         }
-        let t = trace(&m, x, true, opt);
-        if let Some(&e) = t.ends.iter().find(|e| e.matches(INDEX)) {
+        let t = trace(m, x, true, opt);
+        if let Some(&e) = t.ends.iter().find(|e| matches(e)) {
             return result(name, e, x, false);
         }
         if INDEX == 60 {
-            let f = trace(&m, x, false, opt);
-            if let Some(&e) = f.ends.iter().find(|e| e.matches(60)) {
+            let f = trace(m, x, false, opt);
+            if let Some(&e) = f.ends.iter().find(|e| matches(e)) {
                 return result(name, e, x, true);
             }
             if !t.ends.is_empty()
@@ -389,7 +436,7 @@ pub(in crate::techniques) fn find<const INDEX: u8>(b: &Board) -> Option<Deductio
                         continue;
                     }
                     if let Some(e) = intersection([&t, &f].into_iter(), y, yes) {
-                        if e.dynamic {
+                        if matches(&e) {
                             return result(name, e, y, yes);
                         }
                     }
@@ -515,7 +562,7 @@ mod tests {
     fn braid_requires_two_indispensable_branches() {
         let mut b = board(&[(3, &[1, 2]), (27, &[1, 3]), (30, &[2, 3])]);
         let e = proof(&b, 61, id(0, 1)).unwrap();
-        assert!(e.all.count_ones() > u32::from(e.height));
+        assert!(e.forked);
         assert!(!e.matches(58));
         assert!(excludes(&find::<61>(&b).unwrap(), 0, 1));
         b.masks[27] |= bit(4);

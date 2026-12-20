@@ -5,9 +5,10 @@ use super::*;
 pub(in crate::techniques) fn find<const INDEX: u8>(b: &Board) -> Option<Deduction> {
     match INDEX {
         63 => sk(b),
-        64 => msls(b),
+        64 => super::msls::find(b),
         65 => multifish(b),
-        66..=68 => exocet::<INDEX>(b),
+        66 => exocet::<66>(b).or_else(|| super::junior::find(b)),
+        67 | 68 => exocet::<INDEX>(b),
         69 => tridagon(b),
         _ => None,
     }
@@ -59,7 +60,7 @@ fn min_cover(set: u128, allowed: u32, limit: u32) -> Option<u32> {
     best
 }
 
-fn house_union(mut mask: u32) -> u128 {
+pub(super) fn house_union(mut mask: u32) -> u128 {
     let mut cells = 0;
     while mask != 0 {
         cells |= HOUSE[mask.trailing_zeros() as usize];
@@ -68,7 +69,7 @@ fn house_union(mut mask: u32) -> u128 {
     cells
 }
 
-fn has_safe_actions(b: &Board, out: &[Fact]) -> bool {
+pub(super) fn has_safe_actions(b: &Board, out: &[Fact]) -> bool {
     let mut masks = b.masks;
     for f in out {
         masks[f.cell] &= !bit(f.digit);
@@ -142,59 +143,6 @@ fn sk(b: &Board) -> Option<Deduction> {
         }
     }
     None
-}
-
-fn lines(k: u32) -> Vec<u32> {
-    (1u32..512).filter(|s| s.count_ones() == k).collect()
-}
-
-fn msls(b: &Board) -> Option<Deduction> {
-    let pos = positions(b);
-    let empty = pos.iter().fold(0, |a, x| a | x);
-    let mut tried = 0;
-    for (nr, nc) in [
-        (3, 3),
-        (3, 4),
-        (4, 3),
-        (2, 4),
-        (4, 2),
-        (4, 4),
-        (3, 5),
-        (5, 3),
-        (4, 5),
-        (5, 4),
-    ] {
-        let rs = lines(nr);
-        let cs = lines(nc);
-        for &rows in &rs {
-            for &cols in &cs {
-                let set = house_union(rows) & house_union(cols << 9) & empty;
-                // Reject one-sector subsets and small/degenerate fragments.
-                if set.count_ones() < 6
-                    || (0..9).any(|i| {
-                        rows & (1 << i) != 0 && (set & HOUSE[i]).count_ones() < 2
-                            || cols & (1 << i) != 0 && (set & HOUSE[9 + i]).count_ones() < 2
-                    })
-                {
-                    continue;
-                }
-                // Restrict work per shape rather than rendering later shapes unreachable.
-                tried += 1;
-                if let Some(s) = locked_cells(b, &pos, set, rows | cols << 9 | 0x1ff << 18, "msls")
-                {
-                    return Some(s);
-                }
-                if tried % 400 == 0 {
-                    break;
-                }
-            }
-            if tried != 0 && tried % 400 == 0 {
-                break;
-            }
-        }
-        tried = 0;
-    }
-    super::msls_nonrect::find(b)
 }
 
 fn multifish(b: &Board) -> Option<Deduction> {
@@ -271,7 +219,7 @@ fn multifish(b: &Board) -> Option<Deduction> {
     None
 }
 
-fn orient(swap: bool, r: usize, c: usize) -> usize {
+pub(super) fn orient(swap: bool, r: usize, c: usize) -> usize {
     if swap {
         9 * c + r
     } else {
@@ -279,7 +227,7 @@ fn orient(swap: bool, r: usize, c: usize) -> usize {
     }
 }
 
-fn all_sites(b: &Board) -> [u128; 9] {
+pub(super) fn all_sites(b: &Board) -> [u128; 9] {
     let mut all = positions(b);
     for (i, &d) in b.grid.values().iter().enumerate() {
         if d != 0 {
@@ -724,6 +672,28 @@ fn tricolor(groups: &[[usize; 3]; 4], depth: usize, colors: [u128; 3]) -> bool {
 }
 
 fn tridagon(b: &Board) -> Option<Deduction> {
+    visit_tridagons(b, |pattern, ds, extras| {
+        // At least one extra is true. Eliminate literals conflicting
+        // with every possible guardian (same-cell or same-digit peer).
+        let guardians = extras.iter().fold(0, |s, &i| s | at(i));
+        let extra_digits = union(b, guardians) & !ds;
+        let mut out = Vec::new();
+        if extras.len() == 1 {
+            out = remove(b, guardians, ds);
+        }
+        if extra_digits.is_power_of_two() {
+            out.extend(remove(b, common(guardians), extra_digits));
+        }
+        if has_safe_actions(b, &out) {
+            return step("tripletOddagon", pattern, ds, out);
+        }
+        None
+    })
+}
+pub(super) fn visit_tridagons(
+    b: &Board,
+    mut accept: impl FnMut(u128, u16, &[usize]) -> Option<Deduction>,
+) -> Option<Deduction> {
     let mut counts = [0u8; 512];
     for &m in &b.masks {
         if m.count_ones() == 3 {
@@ -737,7 +707,9 @@ fn tridagon(b: &Board) -> Option<Deduction> {
             PERMS
                 .iter()
                 .map(|p| [first + p[0], first + 9 + p[1], first + 18 + p[2]])
-                .filter(|g| g.iter().all(|&i| b.masks[i] & ds == ds))
+                // Previous deductions can remove a base color. The
+                // impossibility proof below even allows all three.
+                .filter(|g| g.iter().all(|&i| b.masks[i] & ds != 0))
                 .collect()
         });
         let _ = count;
@@ -761,19 +733,8 @@ fn tridagon(b: &Board) -> Option<Deduction> {
                                         {
                                             continue;
                                         }
-                                        // At least one extra is true. Eliminate literals conflicting
-                                        // with every possible guardian (same-cell or same-digit peer).
-                                        let guardians = extras.iter().fold(0, |s, &i| s | at(i));
-                                        let extra_digits = union(b, guardians) & !ds;
-                                        let mut out = Vec::new();
-                                        if extras.len() == 1 {
-                                            out = remove(b, guardians, ds);
-                                        }
-                                        if extra_digits.is_power_of_two() {
-                                            out.extend(remove(b, common(guardians), extra_digits));
-                                        }
-                                        if has_safe_actions(b, &out) {
-                                            return step("tripletOddagon", pattern, ds, out);
+                                        if let Some(s) = accept(pattern, ds, &extras) {
+                                            return Some(s);
                                         }
                                     }
                                 }

@@ -435,8 +435,21 @@ fn als_w(b: &Board, p: &Spots, sets: &[Set]) -> Option<Deduction> {
             bridges[usize::from(a.d - 1)].push((a, c));
         }
     }
+    // A port can see the same bridge endpoints in every pairing.
+    // Reuse one bitset per set and digit, preserving the original order.
+    let visible: Vec<Spots> = sets
+        .iter()
+        .map(|&s| {
+            let mut masks = [0; 9];
+            for d in digits(s.ds) {
+                let k = usize::from(d - 1);
+                masks[k] = p[k] & common(port(p, s, d).cells);
+            }
+            masks
+        })
+        .collect();
     for (i, &a) in sets.iter().enumerate() {
-        for &c in &sets[..i] {
+        for (j, &c) in sets[..i].iter().enumerate() {
             if a.cells & c.cells != 0 {
                 continue;
             }
@@ -445,21 +458,25 @@ fn als_w(b: &Board, p: &Spots, sets: &[Set]) -> Option<Deduction> {
                 continue;
             }
             for x in digits(shared) {
-                let left = port(p, a, x);
-                let right = port(p, c, x);
-                for &(u, v) in &bridges[usize::from(x - 1)] {
+                let k = usize::from(x - 1);
+                let left = visible[i][k];
+                let right = visible[j][k];
+                if left == 0 || right == 0 {
+                    continue;
+                }
+                for &(u, v) in &bridges[k] {
                     if (u.cells | v.cells) & (a.cells | c.cells) != 0 {
                         continue;
                     }
-                    if !(left.excludes(u) && right.excludes(v)
-                        || left.excludes(v) && right.excludes(u))
+                    if !(u.cells & !left == 0 && v.cells & !right == 0
+                        || v.cells & !left == 0 && u.cells & !right == 0)
                     {
                         continue;
                     }
                     for z in digits(shared & !bit(x)) {
-                        let victims = p[usize::from(z - 1)]
-                            & common(port(p, a, z).cells | port(p, c, z).cells)
-                            & !(a.cells | c.cells);
+                        let z_index = usize::from(z - 1);
+                        let victims =
+                            visible[i][z_index] & visible[j][z_index] & !(a.cells | c.cells);
                         if let Some(s) = conclusion(
                             b,
                             "alsWWing",
