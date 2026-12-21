@@ -1,5 +1,6 @@
 use super::{Board, Check, Error, Grid, Technique, REGISTRY};
 use serde::Serialize;
+use std::collections::BTreeMap;
 
 #[derive(Serialize, Debug, Default)]
 #[serde(rename_all = "camelCase")]
@@ -13,7 +14,61 @@ pub struct Assessment {
     ep: u16,
     ed: u16,
     yzf_sum: u32,
+    hodoku_sum: u32,
+    hodoku_steps: usize,
+    family_peaks: BTreeMap<&'static str, &'static str>,
+    #[serde(skip)]
+    family_weights: BTreeMap<&'static str, u16>,
     solved: bool,
+}
+
+/// Default StepConfig scores for directly corresponding HoDoKu techniques.
+/// https://github.com/PseudoFish/Hodoku/blob/master/src/sudoku/Options.java
+pub(super) fn hodoku_base(key: &str) -> Option<u16> {
+    Some(match key {
+        "fullHouse" | "nakedSingle" => 4,
+        "hiddenSingle" => 14,
+        "lockedCandidate" => 50,
+        "nakedPair" => 60,
+        "hiddenPair" => 70,
+        "nakedTriple" => 80,
+        "hiddenTriple" | "bugOne" | "uniqueRectangle" | "avoidableRectangle" => 100,
+        "nakedQuad" | "emptyRectangle" => 120,
+        "skyscraper" => 130,
+        "xWing" => 140,
+        "swordfish" | "hiddenQuad" | "twoStringKite" | "wWing" => 150,
+        "jellyfish" | "xyWing" => 160,
+        "xyzWing" => 180,
+        "sueDeCoq" => 250,
+        "xChain" | "xyChain" => 260,
+        "alsXZ" => 300,
+        "alsXYWing" => 320,
+        "deathBlossom" => 360,
+        _ => return None,
+    })
+}
+
+fn family(key: &str) -> Option<&'static str> {
+    Some(match key {
+        "nakedPair" | "hiddenPair" | "nakedTriple" | "hiddenTriple" | "nakedQuad"
+        | "hiddenQuad" | "almostPair" | "almostTriple" | "sueDeCoq" | "alsXZ" | "alsXYWing"
+        | "alsWWing" | "ahsXZ" | "ahsXYWing" | "ahsWWing" | "alsChain" | "ahsChain"
+        | "deathBlossom" | "blossomLoop" => "sets",
+        "xChain" | "xyChain" | "aic" | "groupedAic" | "complexAic" | "cellRegionFC" | "whip"
+        | "gWhip" | "dynamicChain" | "braid" | "gBraid" => "chains",
+        "skLoop" | "msls" => "rank",
+        "xWing"
+        | "swordfish"
+        | "jellyfish"
+        | "finnedXWing"
+        | "finnedSwordfish"
+        | "finnedJellyfish"
+        | "complexSwordfish"
+        | "complexJellyfish"
+        | "complexSquirmbagFish"
+        | "multifish" => "fish",
+        _ => return None,
+    })
 }
 
 /// Preserve differing cells for the editor without solving the grid twice.
@@ -42,6 +97,17 @@ impl Assessment {
         self.steps += 1;
         self.sum += u32::from(score);
         self.yzf_sum += u32::from(technique.yzf_base);
+        if let Some(base) = hodoku_base(technique.key) {
+            self.hodoku_sum += u32::from(base);
+            self.hodoku_steps += 1;
+        }
+        if let Some(family) = family(technique.key) {
+            let peak = self.family_weights.entry(family).or_default();
+            if score > *peak {
+                *peak = score;
+                self.family_peaks.insert(family, technique.key);
+            }
+        }
         if score > self.peak {
             self.peak = score;
             self.hardest = Some(technique.key);
@@ -62,7 +128,7 @@ pub fn evaluate(grid: Grid) -> Result<Evaluation, Error> {
         Check::Multiple => return Ok(Evaluation::Multiple(differences)),
     };
     let mut registry = REGISTRY.to_vec();
-    registry.sort_by_key(|t| t.weight);
+    registry.sort_by_key(|t| (t.weight, t.yzf_base));
     let mut board = Board::new(grid);
     let mut report = Assessment::default();
     let mut before_first_fill = true;
@@ -101,8 +167,11 @@ mod tests {
         assert_eq!(report.ed, 260);
         assert_eq!(report.ep, 320);
         assert_eq!(report.peak, 700);
-        assert_eq!(report.sum, 2210);
+        assert_eq!(report.sum, 2130);
         assert_eq!(report.hardest_count, 2);
-        assert_eq!(report.yzf_sum, 764);
+        assert_eq!(report.yzf_sum, 758);
+        assert_eq!(report.hodoku_sum, 194);
+        assert_eq!(report.hodoku_steps, 3);
+        assert_eq!(report.family_peaks["chains"], "aic");
     }
 }

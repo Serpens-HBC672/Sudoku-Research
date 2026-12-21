@@ -3,6 +3,7 @@ package io.github.serpenshbc672.sudoku
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import io.github.serpenshbc672.engine.TechniqueRating
 import kotlin.test.*
 
 class ContrastTest {
@@ -31,7 +32,12 @@ class ContrastTest {
             contrast(primary, primaryContainer, 3.0)
             contrast(onSecondary, secondary)
             contrast(onError, error)
-            for (tone in ProofTone.entries) contrast(proofAccent(tone), proofChip(tone))
+            for (tone in ProofTone.entries) contrast(proofText, proofAccent(tone))
+            val ratings = listOf(100 to 4, 260 to 50, 360 to 80, 700 to 280, 1030 to 500)
+            for ((se, base) in ratings) for (active in listOf(false, true)) {
+                val ink = techniqueInk(TechniqueRating(se, base), active)
+                contrast(ink.foreground, ink.background)
+            }
             for (bg in listOf(background, surface, surfaceContainerLowest)) {
                 for (ink in listOf(onSurface, onSurfaceVariant, primary, error)) contrast(ink, bg)
                 contrast(outline, bg, 3.0)
@@ -43,7 +49,7 @@ class ContrastTest {
                     secondaryContainer,
                     errorContainer,
                     primary.copy(alpha = .15f).compositeOver(surfaceContainerLowest),
-                    secondary.copy(alpha = .065f).compositeOver(surfaceContainerLowest),
+                    boardPeer,
                 )
             for (bg in backgrounds) {
                 for (ink in

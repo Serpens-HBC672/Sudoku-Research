@@ -44,6 +44,13 @@ class GameScreenTest {
         ui.onNodeWithText(text).performScrollTo().performClick()
     }
 
+    private fun pickTechnique(id: Int) {
+        val label = ui.activity.getString(id)
+        waitFor(hasText(label) and isEnabled())
+        // The option is nested inside both the message scroll and the page scroll.
+        ui.onNodeWithText(label).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+    }
+
     private fun generateFromLobby() {
         press("中等")
         ui.onNodeWithText("应用").performClick()
@@ -152,12 +159,13 @@ class GameScreenTest {
         press("列出全部可用技巧")
         icon("技巧顺序说明")
         ui.onNodeWithText("拖动右侧", substring = true).assertExists()
-        ui.onNodeWithText("锁定候选").assertDoesNotExist()
+        val locked = ui.activity.getString(R.string.locked_candidate)
+        ui.onNodeWithText(locked).assertDoesNotExist()
         press("调整顺序")
-        ui.onNodeWithContentDescription("调整锁定候选").performTouchInput {
-            swipe(center, center.copy(y = center.y - height * 1.18f), 480)
-        }
-        ui.onNodeWithContentDescription("调整锁定候选").assert(hasStateDescription("第 2 位"))
+        ui.onNodeWithContentDescription("调整$locked").performClick()
+        ui.onNode(hasSetTextAction()).performTextInput("2")
+        ui.onNodeWithText("移动").performClick()
+        ui.onNodeWithContentDescription("调整$locked").assert(hasStateDescription("第 2 位"))
         ui.onNodeWithText("完成").performClick()
         press("做题")
         ui.onNodeWithContentDescription("第8行第2列 数字 6").assertExists()
@@ -209,7 +217,7 @@ class GameScreenTest {
         press("简单")
         ui.onNodeWithText("应用").performClick()
         waitFor(hasText("简单") and isSelected())
-        ui.onNodeWithText("已知 41 格").assertExists()
+        ui.onNodeWithText("当前为简单 · 已知 41 格").assertExists()
         ui.onNodeWithText("开始挑战").assertExists()
     }
 
@@ -267,7 +275,7 @@ class GameScreenTest {
         press("挑战这道自己出的题")
         ui.onNodeWithText("确定").performClick()
         press("提示")
-        press("双线风筝")
+        pickTechnique(R.string.kite)
         press("查看推理细节")
         ui.onAllNodes(hasText("（强链）", substring = true)).assertCountEquals(2)
         ui.onAllNodes(hasText("（弱链）", substring = true)).assertCountEquals(1)
@@ -276,7 +284,7 @@ class GameScreenTest {
         ui.onNodeWithText("查看推理细节").assertDoesNotExist()
         icon("撤销")
         press("提示")
-        press("双线风筝")
+        pickTechnique(R.string.kite)
         ui.onNodeWithText("查看推理细节").assertExists()
     }
 
@@ -311,7 +319,7 @@ class GameScreenTest {
         val position = ui.activity.getString(R.string.cell_coordinates, minimum / 9 + 1, minimum % 9 + 1)
         ui.onNodeWithContentDescription("$position 空格").assertIsSelected()
         press("提示")
-        waitFor(hasText("进阶提示"))
+        waitFor(hasText(ui.activity.getString(R.string.technique_brute_force)))
         ui.onNodeWithContentDescription("$position 空格").assertIsSelected()
         ui.runOnIdle { assertEquals(before, game.board) }
         press("揭晓数字")
@@ -332,7 +340,7 @@ class GameScreenTest {
                 it(17f)
             }
         ui.onNodeWithText("应用").performClick()
-        waitFor(hasText("已知 17 格"))
+        waitFor(hasText("当前为自定义已知数"))
         ui.onNodeWithText("17 格").assertIsSelected()
         // A fresh ViewModel reads the saved custom choice, but cold starts in
         // the lobby. An Activity recreation alone would reuse the old model.
@@ -362,10 +370,10 @@ class GameScreenTest {
         press("简单")
         ui.onNodeWithText("取消").performClick()
         ui.onNodeWithText("17 格").assertIsSelected()
-        ui.onNodeWithText("已知 17 格").assertExists()
+        ui.onNodeWithText("当前为自定义已知数").assertExists()
         press("简单")
         ui.onNodeWithText("应用").performClick()
-        waitFor(hasText("已知 41 格"))
+        waitFor(hasText("当前为简单 · 已知 41 格"))
         ui.onNodeWithText("简单").assertIsSelected()
         ui.onNodeWithText("自定义").assertIsNotSelected()
     }

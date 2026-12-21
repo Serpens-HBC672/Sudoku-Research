@@ -132,7 +132,7 @@ private fun Header(game: GameViewModel) {
                 color = colors.onSurfaceVariant,
                 fontWeight = FontWeight.SemiBold,
             )
-            if (game.creating || game.screen == Screen.Play && !game.lobby) {
+            if (game.creating) {
                 Text(
                     stringResource(R.string.givens, game.givenCount),
                     color = colors.secondary,
@@ -196,6 +196,21 @@ private fun Difficulty(game: GameViewModel) {
                 else game.generate(current.level, current.clues)
             }
         }
+    }
+    if (!game.lobby) {
+        val level = game.level
+        val status = when {
+            game.custom != null -> stringResource(R.string.current_custom)
+            level != null -> stringResource(R.string.current_generated, level.title, game.givenCount)
+            else -> stringResource(R.string.current_created, game.givenCount)
+        }
+        Text(
+            status,
+            Modifier.fillMaxWidth().padding(end = 4.dp),
+            color = colors.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+        )
     }
     if (customDialog) {
         val customLabel = stringResource(R.string.custom_clues)

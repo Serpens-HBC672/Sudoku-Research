@@ -48,6 +48,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     var advanced by mutableStateOf(false)
         private set
 
+    var bruteForce by mutableStateOf(initial?.bruteForce ?: true)
+        private set
+
     var interval by
         mutableIntStateOf((initial?.intervalMs ?: 3000).coerceIn(MIN_STEP_MS, MAX_STEP_MS))
         private set
@@ -68,6 +71,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private var advancedOrder = emptyList<String>()
     var techniqueRatings by mutableStateOf<Map<String, TechniqueRating>>(emptyMap())
         private set
+
     private var request: Job? = null
     private var play by mutableStateOf<Timeline?>(null)
     private var draft by mutableStateOf<Timeline?>(null)
@@ -225,12 +229,23 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun open() = launchRequest {
         val saved = initial
         val catalog = withContext(Dispatchers.Default) { engine.techniqueCatalog() }
-        defaults = catalog.keys
-        advancedOrder = catalog.advanced
         techniqueRatings = catalog.ratings
+        defaults =
+            catalog.keys.sortedWith(
+                compareBy(
+                    { techniqueRatings[it]?.seWeight ?: Int.MAX_VALUE },
+                    { techniqueRatings[it]?.yzfBase ?: Int.MAX_VALUE },
+                )
+            )
+        advancedOrder = catalog.advanced
         val known = saved?.order.orEmpty().filter { it in defaults }.distinct()
         order =
-            if (known == defaults.filter { it in known }) defaults
+            if (
+                saved?.customTechniqueOrder != true &&
+                    (known == catalog.keys.filter { it in known } ||
+                        known == defaults.filter { it in known })
+            )
+                defaults
             else (known + defaults).distinct()
         val restored =
             withContext(Dispatchers.Default) {
@@ -282,6 +297,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 bindings = if (rememberKeys) bindings else emptyMap(),
                 rememberKeys = rememberKeys,
                 intervalMs = interval,
+                bruteForce = bruteForce,
+                customTechniqueOrder = order != defaults,
             )
         store.edit { putString("session", Json.encodeToString(state)) }
     }
@@ -549,8 +566,25 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         tool = Tool.Entry
         val keys = hintOrder
         val all = listHints
+        val allowReveal = bruteForce
         launchRequest {
-            val steps = withContext(Dispatchers.Default) { engine.hints(history.now, keys, all) }
+            val steps =
+                withContext(Dispatchers.Default) {
+                    val found = engine.hints(history.now, keys, all)
+                    val available =
+                        if (all && allowReveal && found.isEmpty()) {
+                            // Match the existing interactive correction/reveal rules.
+                            engine.hints(history.now, keys, all = false)
+                        } else found
+                    available.mapNotNull { item ->
+                        when {
+                            item.finding.technique != "advanced" -> item
+                            allowReveal ->
+                                item.copy(finding = item.finding.copy(technique = "bruteForce"))
+                            else -> null
+                        }
+                    }
+                }
             when {
                 steps.isEmpty() -> feedback = Feedback(R.string.no_choices)
                 all -> choices = steps
@@ -686,6 +720,11 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleList() {
         if (!listHints) advanced = false
         listHints = !listHints
+        save()
+    }
+
+    fun allowBruteForce(value: Boolean) {
+        bruteForce = value
         save()
     }
 

@@ -44,7 +44,8 @@ fun BoardView(
             Highlights(hint?.takeIf { solution == null }, board, proofLayer)
         }
     val accents = remember(palette) { ProofTone.entries.map(palette::proofAccent) }
-    val proofChips = remember(palette) { ProofTone.entries.map(palette::proofChip) }
+    val peerBackground = palette.boardPeer
+    val proofInk = palette.proofText
     val activeDigit = selected?.let { grid[it].digitToInt() }
     val visibleMasks =
         remember(board, showMasks, marks) {
@@ -107,7 +108,7 @@ fun BoardView(
                         marks.branchTouch[i] -> accents[ProofTone.Violet.ordinal].copy(alpha = .07f)
                         selected == i -> palette.primaryContainer
                         same -> palette.primary.copy(alpha = 0.15f)
-                        peer -> palette.secondary.copy(alpha = 0.065f)
+                        peer -> peerBackground
                         else -> Color.Transparent
                     }
                 drawRect(bg, Offset(x, y), Size(w, w))
@@ -159,7 +160,7 @@ fun BoardView(
                             when {
                                 conflict -> palette.error
                                 removed -> palette.onError
-                                proofColor != null -> proofColor
+                                proofColor != null -> proofInk
                                 proof -> palette.onSecondary
                                 sameCandidate -> palette.onPrimary
                                 manual and flag != 0 -> palette.primary
@@ -181,7 +182,7 @@ fun BoardView(
                                 )
                             proofTone != null ->
                                 drawRoundRect(
-                                    proofChips[proofTone.ordinal],
+                                    accents[proofTone.ordinal],
                                     Offset(cx - w * .151f, cy - w * .145f),
                                     Size(w * .302f, w * .29f),
                                     cornerRadius = CornerRadius(w * .07f),
@@ -191,10 +192,13 @@ fun BoardView(
                         }
                         label('1' + k, ink, cx, cy, true)
                         if (accentStripe != null && !conflict) {
+                            val start = Offset(cx - w * .115f, cy + w * .12f)
+                            val end = Offset(cx + w * .115f, cy + w * .12f)
+                            drawLine(ink, start, end, 2.dp.toPx())
                             drawLine(
                                 accentStripe,
-                                Offset(cx - w * .115f, cy + w * .12f),
-                                Offset(cx + w * .115f, cy + w * .12f),
+                                start,
+                                end,
                                 1.dp.toPx(),
                             )
                         }

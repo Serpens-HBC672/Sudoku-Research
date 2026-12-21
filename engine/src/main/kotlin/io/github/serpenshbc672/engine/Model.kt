@@ -123,9 +123,13 @@ data class Assessment(
     val ep: Int,
     val ed: Int,
     val yzfSum: Int,
+    val hodokuSum: Int = 0,
+    val hodokuSteps: Int = 0,
+    val familyPeaks: Map<String, String> = emptyMap(),
 )
 
-@Serializable data class TechniqueRating(val seWeight: Int, val yzfBase: Int)
+@Serializable
+data class TechniqueRating(val seWeight: Int, val yzfBase: Int, val hodokuBase: Int? = null)
 
 data class TechniqueCatalog(
     val keys: List<String>,

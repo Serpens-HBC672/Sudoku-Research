@@ -84,6 +84,7 @@ fun techniqueName(key: String) =
         "seniorExocet" -> stringResource(R.string.technique_senior_exocet)
         "weakExocet" -> stringResource(R.string.technique_weak_exocet)
         "tripletOddagon" -> stringResource(R.string.technique_triplet_oddagon)
+        "bruteForce" -> stringResource(R.string.technique_brute_force)
         "fix" -> stringResource(R.string.fix)
         "advanced" -> stringResource(R.string.advanced_reveal)
         else -> key

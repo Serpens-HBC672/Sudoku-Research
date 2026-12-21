@@ -14,77 +14,93 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.zIndex
 import io.github.serpenshbc672.engine.TechniqueRating
-import kotlinx.coroutines.delay
+import kotlin.math.abs
 import kotlinx.coroutines.launch
 
 @Composable
 fun OrderDialog(game: GameViewModel, dismiss: () -> Unit) {
     var target by remember { mutableStateOf<String?>(null) }
     val state = rememberLazyListState()
-    Dialog(onDismissRequest = dismiss) {
-        Surface(shape = MaterialTheme.shapes.extraLarge, color = colors.surface) {
+    val screen = LocalConfiguration.current
+    val width = (screen.screenWidthDp * .92f).coerceAtMost(570f).dp
+    val height = (screen.screenHeightDp * .82f).coerceAtMost(700f).dp
+    val key = target
+    Dialog(
+        onDismissRequest = { if (target == null) dismiss() else target = null },
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            Modifier.width(width).then(if (key == null) Modifier.height(height) else Modifier),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = colors.surface,
+        ) {
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Text(
-                    stringResource(R.string.technique_order),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                Text(
-                    stringResource(R.string.drag_help),
-                    color = colors.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                ReorderList(game.order, state, Modifier.weight(1f, fill = false), game::move,
-                    ratings = game.techniqueRatings) {
-                    target = it
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(game::resetOrder) { Text(stringResource(R.string.reset_order)) }
-                    TextButton(dismiss) { Text(stringResource(R.string.done)) }
+                if (key == null) {
+                    Text(
+                        stringResource(R.string.technique_order),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    Text(
+                        stringResource(R.string.drag_help),
+                        color = colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    ReorderList(
+                        game.order,
+                        state,
+                        Modifier.weight(1f),
+                        game::move,
+                        ratings = game.techniqueRatings,
+                        bruteForce = game.bruteForce,
+                    ) {
+                        target = it
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        TextButton(game::resetOrder) { Text(stringResource(R.string.reset_order)) }
+                        TextButton(dismiss) { Text(stringResource(R.string.done)) }
+                    }
+                } else {
+                    var number by remember(key) { mutableStateOf("") }
+                    val destination = number.toIntOrNull()?.takeIf { it in 1..game.order.size }
+                    Text(techniqueName(key), style = MaterialTheme.typography.titleLarge)
+                    OutlinedTextField(
+                        number,
+                        { number = it.filter(Char::isDigit).take(5) },
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        label = { Text(stringResource(R.string.move_to, game.order.size)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton({ target = null }) { Text(stringResource(R.string.cancel)) }
+                        TextButton(
+                            {
+                                game.move(game.order.indexOf(key), requireNotNull(destination) - 1)
+                                target = null
+                            },
+                            enabled = destination != null,
+                            colors = textActionColors(),
+                        ) {
+                            Text(stringResource(R.string.move))
+                        }
+                    }
                 }
             }
         }
-    }
-    target?.let { key ->
-        var number by remember { mutableStateOf("") }
-        val destination = number.toIntOrNull()?.takeIf { it in 1..game.order.size }
-        AlertDialog(
-            onDismissRequest = { target = null },
-            title = { Text(techniqueName(key)) },
-            text = {
-                OutlinedTextField(
-                    number,
-                    { number = it.filter(Char::isDigit).take(5) },
-                    label = { Text(stringResource(R.string.move_to, game.order.size)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    {
-                        game.move(game.order.indexOf(key), requireNotNull(destination) - 1)
-                        target = null
-                    },
-                    enabled = destination != null,
-                    colors = textActionColors(),
-                ) {
-                    Text(stringResource(R.string.move))
-                }
-            },
-            dismissButton = {
-                TextButton({ target = null }) { Text(stringResource(R.string.cancel)) }
-            },
-        )
     }
 }
 
@@ -99,54 +115,153 @@ internal fun ReorderList(
     modifier: Modifier,
     move: (Int, Int) -> Unit,
     ratings: Map<String, TechniqueRating> = emptyMap(),
+    bruteForce: Boolean = true,
     specify: (String) -> Unit,
 ) {
     // Keep the preview local. Cancelled drags never mutate the stored order.
     var preview by remember(order) { mutableStateOf(order) }
     var dragged by remember { mutableStateOf<String?>(null) }
-    var center by remember { mutableFloatStateOf(0f) }
+    var pointerY by remember { mutableFloatStateOf(0f) }
+    var grabOffset by remember { mutableFloatStateOf(0f) }
     val scope = rememberCoroutineScope()
     var settling by remember { mutableStateOf<SettlingRow?>(null) }
-    val edge = with(LocalDensity.current) { 36.dp.toPx() }
+    val density = LocalDensity.current
+    val edge = with(density) { 36.dp.toPx() }
+    val scrollSpeed = with(density) { 690.dp.toPx() }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val handleWidth = with(density) { 48.dp.toPx() }
+    val commit by rememberUpdatedState(move)
 
-    fun reposition() {
-        val from = preview.indexOf(dragged ?: return)
-        val items = state.layoutInfo.visibleItemsInfo
-        val to =
-            items.firstOrNull { center >= it.offset && center < it.offset + it.size }?.index
-                ?: return
-        if (from != to && from >= 0) {
+    fun translation(item: LazyListItemInfo): Float {
+        val viewport = state.layoutInfo
+        val half = item.size / 2f
+        val top = viewport.viewportStartOffset + half
+        val bottom = (viewport.viewportEndOffset - half).coerceAtLeast(top)
+        return (pointerY + grabOffset).coerceIn(top, bottom) - item.offset - half
+    }
+
+    fun reposition(direction: Float) {
+        val active = dragged ?: return
+        val from = preview.indexOf(active)
+        val center = pointerY + grabOffset
+        val rows = state.layoutInfo.visibleItemsInfo
+        val target =
+            if (direction > 0f)
+                rows.lastOrNull {
+                    it.index in (from + 1) until preview.size && center >= it.offset + it.size / 2f
+                }
+            else rows.firstOrNull { it.index < from && center <= it.offset + it.size / 2f }
+        val to = preview.indexOf(target?.key as? String ?: return)
+        if (to >= 0 && from >= 0 && from != to) {
+            val first = state.firstVisibleItemIndex
+            if (minOf(from, to) <= first) {
+                // Anchor by index while reordering across the viewport boundary.
+                // The default key anchor otherwise follows the moved row.
+                state.requestScrollToItem(first, state.firstVisibleItemScrollOffset)
+            }
             preview = preview.toMutableList().apply { add(to, removeAt(from)) }
         }
     }
+
     LaunchedEffect(dragged) {
-        if (dragged == null) return@LaunchedEffect
-        while (true) {
+        val active = dragged ?: return@LaunchedEffect
+        var last = withFrameNanos { it }
+        while (dragged == active) {
+            val now = withFrameNanos { it }
+            val seconds = ((now - last) / 1_000_000_000f).coerceIn(0f, .032f)
+            last = now
+            if (dragged != active) break
             val viewport = state.layoutInfo
-            val step =
+            val top = viewport.viewportStartOffset + edge
+            val bottom = viewport.viewportEndOffset - edge
+            val pressure =
                 when {
-                    center < edge -> -(edge - center) / 5
-                    center > viewport.viewportEndOffset - edge ->
-                        (center - viewport.viewportEndOffset + edge) / 5
+                    pointerY < top -> (pointerY - top) / edge
+                    pointerY > bottom -> (pointerY - bottom) / edge
                     else -> 0f
-                }
-            if (step != 0f && state.scrollBy(step) != 0f) reposition()
-            delay(16)
+                }.coerceIn(-1f, 1f)
+            val step = pressure * scrollSpeed * seconds
+            if (step != 0f && state.scrollBy(step) != 0f && dragged == active) reposition(step)
         }
     }
 
-    LazyColumn(modifier, state = state) {
+    // Own the gesture on the viewport so a recycled lazy row cannot lose the finger-up event.
+    LazyColumn(
+        modifier =
+            modifier.pointerInput(order, rtl, handleWidth) {
+                awaitEachGesture {
+                    val down =
+                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    if (
+                        if (rtl) down.position.x >= handleWidth
+                        else down.position.x < size.width - handleWidth
+                    ) {
+                        return@awaitEachGesture
+                    }
+                    val row =
+                        state.layoutInfo.visibleItemsInfo.firstOrNull {
+                            down.position.y >= it.offset && down.position.y < it.offset + it.size
+                        } ?: return@awaitEachGesture
+                    val key = row.key as? String ?: return@awaitEachGesture
+                    if (key !in order) return@awaitEachGesture
+                    grabOffset = row.offset + row.size / 2f - down.position.y
+                    var released = false
+                    try {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val finger = event.changes.find { it.id == down.id } ?: break
+                            if (finger.isConsumed) break
+                            if (!finger.pressed) {
+                                if (dragged == key) finger.consume()
+                                released = true
+                                break
+                            }
+                            val distance = finger.position.y - down.position.y
+                            if (dragged == null && abs(distance) <= viewConfiguration.touchSlop)
+                                continue
+                            finger.consume()
+                            if (dragged == null) {
+                                settling = null
+                                dragged = key
+                            }
+                            pointerY = finger.position.y
+                            val delta = finger.position.y - finger.previousPosition.y
+                            if (delta != 0f) reposition(delta)
+                        }
+                    } finally {
+                        if (dragged == key) {
+                            val destination = preview.indexOf(key)
+                            if (released) {
+                                state.layoutInfo.visibleItemsInfo
+                                    .find { it.key == key }
+                                    ?.let { item ->
+                                        val rowAtRelease = SettlingRow(key, translation(item))
+                                        settling = rowAtRelease
+                                        scope.launch {
+                                            rowAtRelease.offset.animateTo(
+                                                0f,
+                                                tween(145, easing = FastOutSlowInEasing),
+                                            )
+                                            if (settling === rowAtRelease) settling = null
+                                        }
+                                    }
+                            }
+                            dragged = null
+                            if (released) commit(order.indexOf(key), destination)
+                            else preview = order
+                        }
+                    }
+                }
+            },
+        state = state,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
         itemsIndexed(preview, key = { _, key -> key }) { index, key ->
             val label = techniqueName(key)
             val active = key == dragged
             val rest = settling?.takeIf { it.key == key }?.offset
-            val tint by
-                animateColorAsState(
-                    if (active) lerp(colors.surface, colors.secondaryContainer, .65f)
-                    else colors.surface,
-                    tween(130),
-                    label = "dragTint",
-                )
+            val ink = colors.techniqueInk(ratings[key], active)
+            val tint by animateColorAsState(ink.background, tween(130), label = "dragTint")
             val adjust = stringResource(R.string.adjust_technique, label)
             val position = stringResource(R.string.position, index + 1)
             Row(
@@ -156,85 +271,55 @@ internal fun ReorderList(
                         fadeInSpec = null,
                         fadeOutSpec = null,
                         placementSpec =
-                            if (active) null else tween(175, easing = FastOutSlowInEasing),
+                            if (active || dragged == null && settling == null) null
+                            else tween(175, easing = FastOutSlowInEasing),
                     )
                     .graphicsLayer {
                         translationY =
                             if (active) {
                                 val item = state.layoutInfo.visibleItemsInfo.find { it.key == key }
-                                if (item == null) 0f else center - item.offset - item.size / 2f
+                                if (item == null) 0f else translation(item)
                             } else rest?.value ?: 0f
                     }
                     .background(tint, MaterialTheme.shapes.medium)
                     .padding(start = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("${index+1}", color = colors.primary, modifier = Modifier.width(36.dp))
-                Column(Modifier.weight(1f).padding(vertical = 5.dp)) {
-                    Text(label)
-                    ratings[key]?.let { rating ->
-                        Text(stringResource(R.string.rating_step_weights, rating.seWeight / 100.0,
-                            rating.yzfBase), style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant)
-                    }
-                }
+                Text("${index + 1}", color = ink.foreground, modifier = Modifier.width(36.dp))
+                TechniqueRowLabel(
+                    key,
+                    ratings[key],
+                    ink.foreground,
+                    Modifier.weight(1f).padding(vertical = 5.dp),
+                )
                 Box(
                     Modifier.size(48.dp)
                         .semantics {
                             contentDescription = adjust
                             stateDescription = position
                         }
-                        .pointerInput(key, order) {
-                            detectDragGestures(
-                                onDragStart = {
-                                    val row =
-                                        state.layoutInfo.visibleItemsInfo.first { it.key == key }
-                                    center = row.offset + row.size / 2f
-                                    settling = null
-                                    dragged = key
-                                },
-                                onDragCancel = {
-                                    preview = order
-                                    dragged = null
-                                },
-                                onDragEnd = {
-                                    // Carry the finger offset through release; never animate
-                                    // pointer tracking, only the return into its final slot.
-                                    val row =
-                                        state.layoutInfo.visibleItemsInfo.find { it.key == key }
-                                    if (row != null) {
-                                        val released =
-                                            SettlingRow(key, center - row.offset - row.size / 2f)
-                                        settling = released
-                                        scope.launch {
-                                            released.offset.animateTo(
-                                                0f,
-                                                tween(145, easing = FastOutSlowInEasing),
-                                            )
-                                            if (settling === released) settling = null
-                                        }
-                                    }
-                                    move(order.indexOf(key), preview.indexOf(key))
-                                    dragged = null
-                                },
-                            ) { change, delta ->
-                                change.consume()
-                                center =
-                                    (center + delta.y).coerceIn(
-                                        0f,
-                                        state.layoutInfo.viewportEndOffset - 1f,
-                                    )
-                                reposition()
-                            }
-                        }
                         .clickable(onClickLabel = stringResource(R.string.choose_position)) {
                             specify(key)
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Symbol(Glyph.Grip)
+                    CompositionLocalProvider(LocalContentColor provides ink.foreground) {
+                        Symbol(Glyph.Grip)
+                    }
                 }
             }
+        }
+        item(key = "bruteForce") {
+            val ink = colors.techniqueInk(null, fallback = true)
+            TechniqueRowLabel(
+                "bruteForce",
+                null,
+                ink.foreground,
+                Modifier.fillMaxWidth()
+                    .background(ink.background, MaterialTheme.shapes.medium)
+                    .padding(8.dp),
+                fallbackEnabled = bruteForce,
+            )
         }
     }
 }

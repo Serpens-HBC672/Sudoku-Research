@@ -58,6 +58,8 @@ data class SavedSession(
     val bindings: Map<String, String> = emptyMap(),
     val rememberKeys: Boolean = false,
     val intervalMs: Int = 3000,
+    val bruteForce: Boolean = true,
+    val customTechniqueOrder: Boolean = false,
 )
 
 internal fun launchMode(choice: ThemeChoice) =

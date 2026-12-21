@@ -5,9 +5,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
@@ -79,14 +81,7 @@ private fun notice(game: GameViewModel, board: Board): Notice {
             Notice(stringResource(R.string.guide_continue))
         game.custom == null && game.level == null ->
             Notice(stringResource(R.string.guide_challenge))
-        else ->
-            Notice(
-                stringResource(
-                    R.string.guide_play,
-                    game.level?.title ?: stringResource(R.string.custom),
-                    game.givenCount,
-                )
-            )
+        else -> Notice(stringResource(R.string.guide_play))
     }
 }
 
@@ -136,38 +131,46 @@ fun MessagePanel(game: GameViewModel) {
                 if (game.choices.isNotEmpty()) HintChoices(game)
                 if (hint != null)
                     HintDetail(hint, game.auto, game.proofLayer, game::cycleProofLayer)
-                if (!game.working) Report(game.feedback)
+                if (!game.working) Report(game.feedback, game.techniqueRatings)
             }
         }
     }
 }
 
 /** Render the list from the current snapshot. Changing the board invalidates all its choices. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HintChoices(game: GameViewModel) {
-    FlowRow(
-        Modifier.fillMaxWidth().heightIn(max = 168.dp).verticalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    val maxHeight = (LocalConfiguration.current.screenHeightDp * .55f).coerceIn(190f, 420f).dp
+    Column(
+        Modifier.fillMaxWidth().heightIn(max = maxHeight).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         for (item in game.choices) {
-            TextButton(
-                { game.pickHint(item) },
+            val key = item.finding.technique
+            val rating = game.techniqueRatings[key]
+            val ink = colors.techniqueInk(rating, fallback = key == "bruteForce")
+            Surface(
+                onClick = { game.pickHint(item) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.textButtonColors(containerColor = colors.surface),
+                color = ink.background,
             ) {
-                Text(techniqueName(item.finding.technique))
+                Box(
+                    Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    TechniqueRowLabel(key, rating, ink.foreground)
+                }
             }
         }
-        TextButton(game::cancelChoices) { Text(stringResource(R.string.collapse_choices)) }
     }
+    TextButton(game::cancelChoices) { Text(stringResource(R.string.collapse_choices)) }
 }
 
 @Composable
 private fun HintDetail(hint: Finding, automatic: Boolean, layer: Int?, cycleLayer: () -> Unit) {
     val r = LocalContext.current.resources
-    if (hint.technique == "advanced") return
+    if (hint.technique == "advanced" || hint.technique == "bruteForce") return
     if (automatic) {
         Text(
             stringResource(
@@ -226,7 +229,7 @@ private fun EliminationDetail(hint: Finding) {
 }
 
 @Composable
-private fun Report(feedback: Feedback) {
+private fun Report(feedback: Feedback, ratings: Map<String, TechniqueRating>) {
     val r = LocalContext.current.resources
     if (feedback.differences.isNotEmpty()) {
         val coords =
@@ -241,11 +244,9 @@ private fun Report(feedback: Feedback) {
     }
     feedback.report?.let { report ->
         val hardest = report.hardest
-        when {
-            !report.solved -> Text(stringResource(R.string.guide_partial, report.steps))
-            hardest == null -> Text(stringResource(R.string.full_grid))
-            else -> RatingReport(report, hardest)
-        }
+        if (!report.solved) Text(stringResource(R.string.guide_partial, report.steps))
+        if (hardest != null) RatingReport(report, hardest, ratings)
+        else if (report.solved) Text(stringResource(R.string.full_grid))
     }
     feedback.durationMs?.let {
         Text(
@@ -256,7 +257,11 @@ private fun Report(feedback: Feedback) {
 }
 
 @Composable
-private fun RatingReport(report: Assessment, hardest: String) {
+private fun RatingReport(
+    report: Assessment,
+    hardest: String,
+    ratings: Map<String, TechniqueRating>,
+) {
     val tier =
         when {
             report.peak < 160 -> R.string.rating_tier_intro
@@ -266,10 +271,8 @@ private fun RatingReport(report: Assessment, hardest: String) {
             report.peak < 550 -> R.string.rating_tier_very_hard
             else -> R.string.rating_tier_extreme
         }
-    Text(
-        stringResource(R.string.rating_se, report.peak / 100.0, report.sum / 100.0),
-        fontWeight = FontWeight.Medium,
-    )
+    Text(stringResource(R.string.rating_se, report.peak / 100.0), fontWeight = FontWeight.Medium)
+    Text(stringResource(R.string.rating_se_sum, report.sum / 100.0))
     Text(
         stringResource(
             R.string.rating_highest,
@@ -287,6 +290,40 @@ private fun RatingReport(report: Assessment, hardest: String) {
             report.ed / 100.0,
         )
     )
-    Text(stringResource(R.string.rating_yzf, report.yzfSum))
+    Text(stringResource(R.string.rating_base_sum, report.yzfSum))
+    when {
+        report.hodokuSteps == report.steps ->
+            Text(stringResource(R.string.rating_hodoku_sum, report.hodokuSum))
+        report.hodokuSteps > 0 ->
+            Text(
+                stringResource(
+                    R.string.rating_hodoku_partial,
+                    report.hodokuSum,
+                    report.hodokuSteps,
+                    report.steps,
+                )
+            )
+        else -> Text(stringResource(R.string.rating_hodoku_unavailable))
+    }
+    for ((family, title) in ratingFamilies) {
+        val key = report.familyPeaks[family] ?: continue
+        val rating = ratings[key] ?: continue
+        Text(
+            stringResource(
+                R.string.rating_family_peak,
+                stringResource(title),
+                techniqueName(key),
+                rating.seWeight / 100.0,
+            )
+        )
+    }
     Text(stringResource(R.string.rating_explain), style = MaterialTheme.typography.bodySmall)
 }
+
+private val ratingFamilies =
+    listOf(
+        "sets" to R.string.rating_family_sets,
+        "chains" to R.string.rating_family_chains,
+        "rank" to R.string.rating_family_rank,
+        "fish" to R.string.rating_family_fish,
+    )

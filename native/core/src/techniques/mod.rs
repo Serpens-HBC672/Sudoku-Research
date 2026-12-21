@@ -39,14 +39,14 @@ const REGISTRY: &[Technique] = &[
     },
     Technique {
         key: "nakedSingle",
-        weight: 230,
-        yzf_base: 14,
+        weight: 150,
+        yzf_base: 8,
         find: singles::naked,
     },
     Technique {
         key: "hiddenSingle",
-        weight: 150,
-        yzf_base: 8,
+        weight: 230,
+        yzf_base: 14,
         find: singles::hidden,
     },
     Technique {
@@ -776,6 +776,8 @@ pub fn android_catalog() -> (Vec<&'static str>, Vec<&'static str>) {
 pub struct TechniqueRating {
     se_weight: u16,
     yzf_base: u16,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    hodoku_base: Option<u16>,
 }
 
 pub fn android_ratings() -> std::collections::BTreeMap<&'static str, TechniqueRating> {
@@ -787,6 +789,7 @@ pub fn android_ratings() -> std::collections::BTreeMap<&'static str, TechniqueRa
                 TechniqueRating {
                     se_weight: t.weight,
                     yzf_base: t.yzf_base,
+                    hodoku_base: rating::hodoku_base(t.key),
                 },
             )
         })

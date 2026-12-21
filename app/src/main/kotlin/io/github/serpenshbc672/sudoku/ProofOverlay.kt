@@ -11,7 +11,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import io.github.serpenshbc672.engine.LinkKind
@@ -66,9 +65,6 @@ internal fun proofTone(groups: List<ProofGroup>, index: Int): ProofTone {
 
 internal fun ColorScheme.proofAccent(tone: ProofTone): Color =
     Color(if (surface.luminance() > .5f) tone.light else tone.dark)
-
-internal fun ColorScheme.proofChip(tone: ProofTone): Color =
-    proofAccent(tone).copy(alpha = .19f).compositeOver(surfaceContainerLowest)
 
 internal fun proofTone(mask: Int): ProofTone? =
     if (mask == 0) null else ProofTone.entries[mask.countTrailingZeroBits()]
@@ -126,12 +122,14 @@ private fun arrow(from: Offset, to: Offset, width: Float, index: Int, strong: Bo
     val start = from + startDirection * inset
     val end = to - endDirection * inset
     val back = end - endDirection * minOf(width * .16f, distance * .26f)
+    // Terminate inside the head. Neither the shaft nor its halo reaches the tip.
+    val shaftEnd = back + (end - back) * .30f
     val wing = Offset(-endDirection.y, endDirection.x) * (width * .073f)
     val path =
         Path().apply {
             moveTo(start.x, start.y)
-            if (bow == 0f) lineTo(end.x, end.y)
-            else cubicTo(controlA.x, controlA.y, controlB.x, controlB.y, end.x, end.y)
+            if (bow == 0f) lineTo(shaftEnd.x, shaftEnd.y)
+            else cubicTo(controlA.x, controlA.y, controlB.x, controlB.y, shaftEnd.x, shaftEnd.y)
         }
     val tip =
         Path().apply {

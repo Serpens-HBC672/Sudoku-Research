@@ -54,12 +54,12 @@
     <string name="guide_exocet_linked">%1$s给出基准候选 %3$s，分组标出的%2$s是可承接这些数字的目标位置。先利用三条交叉线限制基准数字在目标组中的摆法。\n\n再把相关数字能同时成立的摆法放在一起对照。标出的删数在所有允许的摆法中都无法保留。</string>
     <string name="guide_exocet_weak">从%1$s的基准候选 %3$s 出发，检查目标组%2$s。若某个待检目标不承接基准数字，就要把相应数字全移到目标之外。\n\n结合行列宫和基准格检查这些摆法，没有一种能同时成立。因此这个目标中标出的非基准候选可以划掉。</string>
     <string name="guide_triplet_oddagon">图中的结构跨四个宫。如果所有基础格都只使用 %1$s，行、列和宫的限制无法同时满足。\n\n至少一个标出的守卫候选必须成立。守卫若都在同一格，那格就不能取基础数字；若一个同名候选看得见所有守卫位置，它也不能为真。</string>
-    <string name="rating_se">SE 风格　峰值 %1$.2f　累加 %2$.2f</string>
-    <string name="rating_early">ER %1$.2f　EP %2$.2f　ED %3$.2f</string>
-    <string name="rating_highest">共 %1$d 步，最高技巧为%2$s，使用 %3$d 次。难度 %4$s。</string>
-    <string name="rating_yzf">同轨迹 YZF 基础分合计 %1$d</string>
-    <string name="rating_step_weights">SE %1$.2f　YZF 基础分 %2$d</string>
-    <string name="rating_explain">峰值取最难一步，累加统计每一步。EP 取首次填数之前及该步的最高分，ED 取第一步的分值。YZF 基础分按同一条轨迹加总。</string>
+    <string name="rating_se">SE 分值：%1$.2f</string>
+    <string name="rating_early">ER：%1$.2f · EP：%2$.2f · ED：%3$.2f</string>
+    <string name="rating_highest">难度：%4$s · 共 %1$d 步\n最高技巧：%2$s（%3$d 次）</string>
+    <string name="rating_base_sum">基础分累加：%1$d</string>
+    <string name="rating_step_weights">SE：%1$.2f · 基础分：%2$d</string>
+    <string name="rating_explain">SE 分值取最难一步，SE 累加和基础分累加统计整条逻辑轨迹。EP 取首次填数及之前的最高分，ED 取第一步的分值。HoDoKu 累加使用同一轨迹中可对应的 HoDoKu 默认分值。</string>
     <string name="rating_tier_intro">入门</string>
     <string name="rating_tier_easy">简单</string>
     <string name="rating_tier_medium">中等</string>
@@ -127,4 +127,14 @@
     <string name="guide_multifish">%2$s各需要安放数字 %1$s，两条基础区域一共有四个必需的位置。%3$s可以接住其中一部分，但每格只能接住一个数字。
 
 把这些共享格和另外标出的区域一起计算，覆盖容量恰好也是四。于是共享格不能再用其他数字，区域里与必占落点争用位置的同名候选也可以划掉。</string>
+    <string name="rating_se_sum">SE 累加：%1$.2f</string>
+    <string name="rating_hodoku_step">HoDoKu：%1$d</string>
+    <string name="rating_hodoku_sum">HoDoKu 累加：%1$d</string>
+    <string name="rating_hodoku_partial">HoDoKu 部分累加：%1$d（%2$d/%3$d 步有对应分值）</string>
+    <string name="rating_hodoku_unavailable">HoDoKu 累加：当前步骤暂无对应分值</string>
+    <string name="rating_family_peak">%1$s：%2$s · SE %3$.2f</string>
+    <string name="rating_family_sets">最难集合类</string>
+    <string name="rating_family_chains">最难链式类</string>
+    <string name="rating_family_rank">最难 Rank（秩）类</string>
+    <string name="rating_family_fish">最难鱼形类</string>
 </resources>

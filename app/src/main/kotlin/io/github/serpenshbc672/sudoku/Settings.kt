@@ -29,6 +29,9 @@ fun Settings(game: GameViewModel) {
         Setting(stringResource(R.string.list_hints), stringResource(R.string.list_help)) {
             Toggle(stringResource(R.string.list_hints), game.listHints) { game.toggleList() }
         }
+        Setting(techniqueName("bruteForce"), stringResource(R.string.brute_force_help)) {
+            Toggle(techniqueName("bruteForce"), game.bruteForce, game::allowBruteForce)
+        }
         HorizontalDivider()
         Setting(stringResource(R.string.technique_order), stringResource(R.string.order_help)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -38,8 +38,14 @@ class OrderDialogTest {
         }
         ui.onNode(hasScrollToIndexAction()).performScrollToIndex(63)
         ui.onNodeWithContentDescription("调整技巧63").performTouchInput {
-            swipe(center, center.copy(y = center.y - height * 2.1f), 420)
+            swipe(center, center.copy(y = center.y - height * 2.25f), 420)
         }
         ui.runOnIdle { assertEquals("技巧63", order[61]) }
+        ui.onNode(hasScrollToIndexAction()).performScrollToIndex(0)
+        ui.onNodeWithContentDescription("调整技巧0").performTouchInput {
+            swipe(center, center.copy(y = center.y + height * 2.25f), 80)
+        }
+        ui.onNodeWithContentDescription("调整技巧0").assertIsDisplayed()
+        ui.runOnIdle { assertEquals("技巧0", order[2]) }
     }
 }

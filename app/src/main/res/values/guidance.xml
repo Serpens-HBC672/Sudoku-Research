@@ -9,7 +9,7 @@
     <string name="generate_question">应用「%1$s」并生成新题？</string>
     <string name="guide_lobby">选好难度后，生成一局数独开始解题吧。</string>
     <string name="guide_draft">在格子里填入你想作为「已知数」的数字，留下其余空格，完成后点「校验」。</string>
-    <string name="guide_play">已生成一局「%1$s」数独，留了 %2$d 个已知数，开始吧。</string>
+    <string name="guide_play">已生成新题，开始吧。</string>
     <string name="guide_valid">合格，有且只有一个解。已知数 %1$d 个，标准数独要有唯一解，至少需要 17 个已知数。现在可以挑战这道题了。</string>
     <string name="guide_win">全部填对了，这局数独完成了。用时 %1$s，提示填入了 %2$d 格。</string>
     <string name="guide_multiple">找到的两个解有 %2$d 处不同，其中包括 %1$s。可以从这些格子补充线索。</string>
@@ -36,7 +36,7 @@
     <string name="sym_central">中心对称</string>
     <string name="sym_diagonal">主对角线对称</string>
     <string name="sym_anti">副对角线对称</string>
-    <string name="order_count">技巧顺序 · %1$d 项</string>
+    <string name="order_count">逻辑技巧 · %1$d 项</string>
     <string name="auto_time">自动推理每步 %1$.1f 秒</string>
     <string name="key_up">向上移动</string>
     <string name="key_down">向下移动</string>
@@ -61,7 +61,7 @@
     <string name="guide_roofs">数字 %1$d 在%2$s和%3$s里各只有两个位置。\n\n%4$s和%5$s在同一条线上，不能同时填 %1$d。两个楼顶（%6$s和%7$s）里至少有一个是 %1$d，所以同时看得见这两个楼顶的格子都不能填 %1$d。</string>
     <string name="guide_kite">数字 %1$d 在%2$s和%3$s里各剩两个位置。\n\n两个近端（%4$s和%5$s）挤在同一宫，不能同时填 %1$d。于是远端的%6$s和%7$s里至少有一个是 %1$d，同时看得见这两个远端的格子都可以删去 %1$d。</string>
     <string name="guide_advanced">目前的技巧还推不出下一步。%1$s是剩余候选最少的空格之一，可以从这里入手。点「揭晓数字」会直接查看这一格的答案。</string>
-    <string name="no_choices">当前候选下还没找到可用的逻辑提示。可以先关闭「列出全部可用技巧」，再用手动提示查看一格答案。</string>
+    <string name="no_choices">当前候选下没有可用的提示。</string>
     <string name="guide_erased">已经把标出格子里的候选数 %1$s 划掉了，剩下的可能性更少了，接着推理吧。</string>
     <string name="guide_confirm_fill">想好了就点「揭晓数字」，看看和你想的一不一样。</string>
     <string name="guide_confirm_erase">带斜线的方块是要划掉的候选，点「应用排除」才会真正删掉。</string>
@@ -74,4 +74,9 @@
     <string name="auto_fill">接下来会自动填入这个数字。</string>
     <string name="auto_erase">接下来会自动把这些候选数划掉。</string>
     <string name="performance_help">打开后，自建页校验和做题页测难度的结果下方会显示本次计算耗时，单位为毫秒。它和「开始挑战」的解题计时互不影响。</string>
+    <string name="current_generated">当前为%1$s · 已知 %2$d 格</string>
+    <string name="current_created">自建题面 · 已知 %1$d 格</string>
+    <string name="current_custom">当前为自定义已知数</string>
+    <string name="brute_force_fallback">手动提示兜底</string>
+    <string name="brute_force_off">手动揭晓已关闭</string>
 </resources>
