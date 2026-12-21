@@ -41,6 +41,10 @@ fun SudokuScreen(game: GameViewModel) {
             if (settingsPage == SolverSettingsPage.Tdoku) SolverSettingsPage.Methods else null
     }
     BackHandler(enabled = settingsPage != null, onBack = backFromSettingsPage)
+    BackHandler(
+        enabled = game.screen == Screen.Play && (game.auto || game.solution != null),
+        onBack = game::leavePlayMode,
+    )
     var fieldBounds by remember(game.screen) { mutableStateOf<Rect?>(null) }
     BoxWithConstraints(
         Modifier.fillMaxSize()

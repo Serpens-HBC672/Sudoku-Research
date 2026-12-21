@@ -8,14 +8,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.Velocity
 import io.github.serpenshbc672.engine.*
 
 private data class Notice(val text: String, val tone: Tone = Tone.Info)
@@ -42,7 +46,10 @@ private fun notice(game: GameViewModel, board: Board): Notice {
         board.conflicts.isNotEmpty() -> Notice(stringResource(R.string.err_conflict), Tone.Error)
         id == R.string.stalled ->
             Notice(
-                stringResource(R.string.stalled, game.selected?.let { r.coordinate(it) }.orEmpty())
+                stringResource(
+                    if (game.bruteForce) R.string.stalled else R.string.stalled_logic_only,
+                    game.selected?.let { r.coordinate(it) }.orEmpty(),
+                )
             )
         id != null -> Notice(stringResource(id), note.tone)
         game.creating && game.validated ->
@@ -91,12 +98,27 @@ fun MessagePanel(game: GameViewModel) {
     val hint = game.pending?.finding
     val current = notice(game, board)
     val ink = colors.noticeInk(current.tone)
-    // Keep pause and take-over in place across both phases. Only the detail
-    // scrolls; the marker and status edge remain fixed.
-    val frame = if (game.auto) Modifier.height(152.dp) else Modifier.heightIn(min = 52.dp)
-    val detail =
-        if (game.auto) key(hint, game.lastStep) { Modifier.verticalScroll(rememberScrollState()) }
-        else Modifier
+    val frame =
+        if (game.screen == Screen.Play && !game.lobby) Modifier.height(152.dp)
+        else Modifier.heightIn(min = 52.dp, max = 240.dp)
+    val scroll = key(hint, game.lastStep, game.feedback, game.solution) { rememberScrollState() }
+    // Direct drags can continue onto the page at an edge. A message fling
+    // ends there, so its remaining distance and velocity stay inside the panel.
+    val scrollBoundary = remember(scroll) {
+        object : NestedScrollConnection {
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset =
+                if (source == NestedScrollSource.SideEffect && scroll.maxValue > 0)
+                    Offset(0f, available.y)
+                else Offset.Zero
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
+                if (scroll.maxValue > 0) Velocity(0f, available.y) else Velocity.Zero
+        }
+    }
     Surface(
         color = ink.background,
         contentColor = ink.foreground,
@@ -117,7 +139,7 @@ fun MessagePanel(game: GameViewModel) {
             )
             Spacer(Modifier.width(6.dp))
             Column(
-                Modifier.weight(1f).then(detail),
+                Modifier.weight(1f).nestedScroll(scrollBoundary).verticalScroll(scroll),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (game.paused)
@@ -140,11 +162,7 @@ fun MessagePanel(game: GameViewModel) {
 /** Render the list from the current snapshot. Changing the board invalidates all its choices. */
 @Composable
 private fun HintChoices(game: GameViewModel) {
-    val maxHeight = (LocalConfiguration.current.screenHeightDp * .55f).coerceIn(190f, 420f).dp
-    Column(
-        Modifier.fillMaxWidth().heightIn(max = maxHeight).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         for (item in game.choices) {
             val key = item.finding.technique
             val rating = game.techniqueRatings[key]
@@ -282,6 +300,12 @@ private fun RatingReport(
             stringResource(tier),
         )
     )
+    if (report.bruteForceSteps > 0) {
+        Text(stringResource(R.string.rating_brute_steps, report.bruteForceSteps))
+        report.hardestLogical?.let { key ->
+            Text(stringResource(R.string.rating_highest_logical, techniqueName(key)))
+        }
+    }
     Text(
         stringResource(
             R.string.rating_early,
@@ -307,13 +331,13 @@ private fun RatingReport(
     }
     for ((family, title) in ratingFamilies) {
         val key = report.familyPeaks[family] ?: continue
-        val rating = ratings[key] ?: continue
+        val se = ratings[key]?.seWeight ?: continue
         Text(
             stringResource(
                 R.string.rating_family_peak,
                 stringResource(title),
                 techniqueName(key),
-                rating.seWeight / 100.0,
+                se / 100.0,
             )
         )
     }

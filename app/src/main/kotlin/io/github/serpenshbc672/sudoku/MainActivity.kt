@@ -85,9 +85,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        game.setForeground(true)
+    }
+
+    override fun onPause() {
+        game.setForeground(false)
+        super.onPause()
+    }
+
     override fun onStop() {
-        if (game.auto) game.stopAuto()
-        if (!isChangingConfigurations) game.pauseTimer()
+        if (!isChangingConfigurations) game.stopAuto()
         game.save()
         super.onStop()
     }

@@ -1,4 +1,7 @@
-use super::{Board, BruteForceSolver, Check, Error, Grid, Technique, REGISTRY};
+use super::{
+    reveal_step, Board, BruteForceSolver, Check, Error, Grid, TechniqueRating, REGISTRY,
+    REVEAL_KEY, REVEAL_RATING,
+};
 use serde::Serialize;
 use std::collections::BTreeMap;
 
@@ -11,6 +14,10 @@ pub struct Assessment {
     sum: u32,
     hardest: Option<&'static str>,
     hardest_count: usize,
+    brute_force_steps: usize,
+    hardest_logical: Option<&'static str>,
+    #[serde(skip)]
+    logical_peak: u16,
     ep: u16,
     ed: u16,
     yzf_sum: u32,
@@ -20,32 +27,6 @@ pub struct Assessment {
     #[serde(skip)]
     family_weights: BTreeMap<&'static str, u16>,
     solved: bool,
-}
-
-/// Default StepConfig scores for directly corresponding HoDoKu techniques.
-/// https://github.com/PseudoFish/Hodoku/blob/master/src/sudoku/Options.java
-pub(super) fn hodoku_base(key: &str) -> Option<u16> {
-    Some(match key {
-        "fullHouse" | "nakedSingle" => 4,
-        "hiddenSingle" => 14,
-        "lockedCandidate" => 50,
-        "nakedPair" => 60,
-        "hiddenPair" => 70,
-        "nakedTriple" => 80,
-        "hiddenTriple" | "bugOne" | "uniqueRectangle" | "avoidableRectangle" => 100,
-        "nakedQuad" | "emptyRectangle" => 120,
-        "skyscraper" => 130,
-        "xWing" => 140,
-        "swordfish" | "hiddenQuad" | "twoStringKite" | "wWing" => 150,
-        "jellyfish" | "xyWing" => 160,
-        "xyzWing" => 180,
-        "sueDeCoq" => 250,
-        "xChain" | "xyChain" => 260,
-        "alsXZ" => 300,
-        "alsXYWing" => 320,
-        "deathBlossom" => 360,
-        _ => return None,
-    })
 }
 
 fn family(key: &str) -> Option<&'static str> {
@@ -85,8 +66,20 @@ pub fn assess(grid: Grid) -> Result<Assessment, Error> {
 }
 
 impl Assessment {
-    fn record(&mut self, technique: Technique, placed: bool, before_first_fill: &mut bool) {
-        let score = technique.weight;
+    fn record(
+        &mut self,
+        key: &'static str,
+        rating: TechniqueRating,
+        placed: bool,
+        before_first_fill: &mut bool,
+    ) {
+        let score = rating.se_weight;
+        if key == REVEAL_KEY {
+            self.brute_force_steps += 1;
+        } else if score > self.logical_peak {
+            self.logical_peak = score;
+            self.hardest_logical = Some(key);
+        }
         if self.steps == 0 {
             self.ed = score;
         }
@@ -96,29 +89,27 @@ impl Assessment {
         }
         self.steps += 1;
         self.sum += u32::from(score);
-        self.yzf_sum += u32::from(technique.yzf_base);
-        if let Some(base) = hodoku_base(technique.key) {
-            self.hodoku_sum += u32::from(base);
-            self.hodoku_steps += 1;
-        }
-        if let Some(family) = family(technique.key) {
+        self.yzf_sum += u32::from(rating.yzf_base);
+        self.hodoku_sum += u32::from(rating.hodoku_base);
+        self.hodoku_steps += 1;
+        if let Some(family) = family(key) {
             let peak = self.family_weights.entry(family).or_default();
             if score > *peak {
                 *peak = score;
-                self.family_peaks.insert(family, technique.key);
+                self.family_peaks.insert(family, key);
             }
         }
         if score > self.peak {
             self.peak = score;
-            self.hardest = Some(technique.key);
+            self.hardest = Some(key);
             self.hardest_count = 1;
-        } else if self.hardest == Some(technique.key) {
+        } else if self.hardest == Some(key) {
             self.hardest_count += 1;
         }
     }
 }
 
-/// Replay from original clues in stable ascending rating order. Both scores
+/// Replay from original clues in stable ascending rating order. All scores
 /// describe this same verified trace, independently of hint preferences.
 pub fn evaluate(grid: Grid) -> Result<Evaluation, Error> {
     evaluate_with_solver(grid, BruteForceSolver::default())
@@ -126,6 +117,15 @@ pub fn evaluate(grid: Grid) -> Result<Evaluation, Error> {
 
 /// Use the selected solver to check uniqueness before replaying logical steps.
 pub fn evaluate_with_solver(grid: Grid, solver: BruteForceSolver) -> Result<Evaluation, Error> {
+    evaluate_with_fallback(grid, solver, false)
+}
+
+/// After a stall, an opted-in replay reveals one cell and tries logic again.
+pub fn evaluate_with_fallback(
+    grid: Grid,
+    solver: BruteForceSolver,
+    allow_brute_force: bool,
+) -> Result<Evaluation, Error> {
     let (result, differences) = solver.inspect(&grid)?;
     let answer = match result {
         Check::Unique(solution) => solution,
@@ -138,14 +138,20 @@ pub fn evaluate_with_solver(grid: Grid, solver: BruteForceSolver) -> Result<Eval
     let mut report = Assessment::default();
     let mut before_first_fill = true;
     while board.grid != answer {
-        let Some((tech, step)) = registry
+        let logical = registry
             .iter()
-            .find_map(|t| (t.find)(&board).map(|s| (t, s)))
-        else {
-            return Ok(Evaluation::Rated(report));
+            .find_map(|t| (t.find)(&board).map(|step| (t.key, t.rating(), step)));
+        let (key, rating, step) = match logical {
+            Some(found) => found,
+            None if allow_brute_force => (
+                REVEAL_KEY,
+                REVEAL_RATING,
+                reveal_step(&board, &answer).ok_or(Error::BadFill)?,
+            ),
+            None => return Ok(Evaluation::Rated(report)),
         };
         board = step.apply(&board, &answer)?;
-        report.record(*tech, step.fill.is_some(), &mut before_first_fill);
+        report.record(key, rating, step.fill.is_some(), &mut before_first_fill);
     }
     report.solved = true;
     Ok(Evaluation::Rated(report))
@@ -167,7 +173,7 @@ mod tests {
             ("aic", false),
             ("aic", false),
         ] {
-            report.record(find(key), filled, &mut before_first_fill);
+            report.record(key, find(key).rating(), filled, &mut before_first_fill);
         }
         assert_eq!(report.ed, 260);
         assert_eq!(report.ep, 320);
@@ -175,8 +181,8 @@ mod tests {
         assert_eq!(report.sum, 2130);
         assert_eq!(report.hardest_count, 2);
         assert_eq!(report.yzf_sum, 758);
-        assert_eq!(report.hodoku_sum, 194);
-        assert_eq!(report.hodoku_steps, 3);
+        assert_eq!(report.hodoku_sum, 754);
+        assert_eq!(report.hodoku_steps, report.steps);
         assert_eq!(report.family_peaks["chains"], "aic");
     }
 }

@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -267,6 +268,7 @@ fun BoardView(
                                     this.selected = i == selected
                                     collectionItemInfo = CollectionItemInfo(row, 1, col, 1)
                                 }
+                                .onFocusChanged { if (it.isFocused) onSelect(i) }
                                 .clickable(enabled = enabled && solution == null) { onSelect(i) }
                         )
                     }

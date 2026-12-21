@@ -18,438 +18,516 @@ use crate::{Board, BruteForceSolver, Check, Error, Grid};
 pub use proof::{
     LinkKind, Proof, ProofBranch, ProofContradiction, ProofGroup, ProofNode, ProofPath, ProofRole,
 };
-pub use rating::{assess, evaluate, evaluate_with_solver, Assessment, Evaluation};
+pub use rating::{
+    assess, evaluate, evaluate_with_fallback, evaluate_with_solver, Assessment, Evaluation,
+};
 use serde::Serialize;
 
 #[derive(Clone, Copy)]
 struct Technique {
     weight: u16, // SE-style hundredths
     yzf_base: u16,
+    hodoku_base: u16,
     key: &'static str,
     find: fn(&Board) -> Option<Deduction>,
 }
 // YZF base points come from the catalog recorded in the solver performance benchmark.
 // They do not include any variant-specific adjustments in the reference solver.
+// HoDoKu defaults and project extensions are documented in NATIVE.md.
 const REGISTRY: &[Technique] = &[
     Technique {
         key: "fullHouse",
         weight: 100,
         yzf_base: 4,
+        hodoku_base: 4,
         find: singles::full_house,
     },
     Technique {
         key: "nakedSingle",
         weight: 150,
         yzf_base: 8,
+        hodoku_base: 4,
         find: singles::naked,
     },
     Technique {
         key: "hiddenSingle",
         weight: 230,
         yzf_base: 14,
+        hodoku_base: 14,
         find: singles::hidden,
     },
     Technique {
         key: "lockedCandidate",
         weight: 260,
         yzf_base: 50,
+        hodoku_base: 50,
         find: locked::find,
     },
     Technique {
         key: "gsp",
         weight: 280,
         yzf_base: 55,
+        hodoku_base: 60,
         find: gsp::find,
     },
     Technique {
         key: "nakedPair",
         weight: 300,
         yzf_base: 60,
+        hodoku_base: 60,
         find: subsets::naked::<2>,
     },
     Technique {
         key: "hiddenPair",
         weight: 340,
         yzf_base: 70,
+        hodoku_base: 70,
         find: subsets::hidden::<2>,
     },
     Technique {
         key: "nakedTriple",
         weight: 360,
         yzf_base: 80,
+        hodoku_base: 80,
         find: subsets::naked::<3>,
     },
     Technique {
         key: "hiddenTriple",
         weight: 400,
         yzf_base: 100,
+        hodoku_base: 100,
         find: subsets::hidden::<3>,
     },
     Technique {
         key: "nakedQuad",
         weight: 500,
         yzf_base: 120,
+        hodoku_base: 120,
         find: subsets::naked::<4>,
     },
     Technique {
         key: "hiddenQuad",
         weight: 540,
         yzf_base: 150,
+        hodoku_base: 150,
         find: subsets::hidden::<4>,
     },
     Technique {
         key: "xWing",
         weight: 320,
         yzf_base: 140,
+        hodoku_base: 140,
         find: fish::find::<2>,
     },
     Technique {
         key: "swordfish",
         weight: 380,
         yzf_base: 150,
+        hodoku_base: 150,
         find: fish::find::<3>,
     },
     Technique {
         key: "jellyfish",
         weight: 410,
         yzf_base: 160,
+        hodoku_base: 160,
         find: fish::find::<4>,
     },
     Technique {
         key: "almostPair",
         weight: 350,
         yzf_base: 140,
+        hodoku_base: 140,
         find: advanced::almost::<2>,
     },
     Technique {
         key: "almostTriple",
         weight: 420,
         yzf_base: 160,
+        hodoku_base: 160,
         find: advanced::almost::<3>,
     },
     Technique {
         key: "bugOne",
         weight: 490,
         yzf_base: 100,
+        hodoku_base: 100,
         find: advanced::bug_one,
     },
     Technique {
         key: "avoidableRectangle",
         weight: 460,
         yzf_base: 100,
+        hodoku_base: 100,
         find: advanced::avoidable,
     },
     Technique {
         key: "skyscraper",
         weight: 400,
         yzf_base: 130,
+        hodoku_base: 130,
         find: links::skyscraper,
     },
     Technique {
         key: "twoStringKite",
         weight: 400,
         yzf_base: 150,
+        hodoku_base: 150,
         find: links::kite,
     },
     Technique {
         key: "emptyRectangle",
         weight: 400,
         yzf_base: 120,
+        hodoku_base: 120,
         find: advanced::empty,
     },
     Technique {
         key: "eriPair",
         weight: 430,
         yzf_base: 130,
+        hodoku_base: 130,
         find: advanced::eri,
     },
     Technique {
         key: "wWing",
         weight: 440,
         yzf_base: 150,
+        hodoku_base: 150,
         find: advanced::w_wing,
     },
     Technique {
         key: "xyWing",
         weight: 420,
         yzf_base: 160,
+        hodoku_base: 160,
         find: advanced::xy,
     },
     Technique {
         key: "xyzWing",
         weight: 430,
         yzf_base: 180,
+        hodoku_base: 180,
         find: advanced::xyz,
     },
     Technique {
         key: "xyzRing",
         weight: 470,
         yzf_base: 190,
+        hodoku_base: 190,
         find: advanced::xyz_ring,
     },
     Technique {
         key: "bugPlusN",
         weight: 500,
         yzf_base: 190,
+        hodoku_base: 190,
         find: advanced::bug,
     },
     Technique {
         key: "bivalueOddagon",
         weight: 510,
         yzf_base: 190,
+        hodoku_base: 190,
         find: advanced::oddagon,
     },
     Technique {
         key: "wxyzWing",
         weight: 460,
         yzf_base: 200,
+        hodoku_base: 200,
         find: advanced::wxyz,
     },
     Technique {
         key: "uniqueRectangle",
         weight: 450,
         yzf_base: 150,
+        hodoku_base: 100,
         find: advanced::rectangle,
     },
     Technique {
         key: "uniqueLoop",
         weight: 500,
         yzf_base: 200,
+        hodoku_base: 200,
         find: advanced::unique_loop,
     },
     Technique {
         key: "extendedRectangle",
         weight: 520,
         yzf_base: 200,
+        hodoku_base: 200,
         find: advanced::extended,
     },
     Technique {
         key: "finnedXWing",
         weight: 430,
         yzf_base: 140,
+        hodoku_base: 130,
         find: advanced::finned::<2>,
     },
     Technique {
         key: "finnedSwordfish",
         weight: 450,
         yzf_base: 220,
+        hodoku_base: 200,
         find: advanced::finned::<3>,
     },
     Technique {
         key: "finnedJellyfish",
         weight: 470,
         yzf_base: 250,
+        hodoku_base: 250,
         find: advanced::finned::<4>,
     },
     Technique {
         key: "sueDeCoq",
         weight: 550,
         yzf_base: 250,
+        hodoku_base: 250,
         find: advanced::sue,
     },
     Technique {
         key: "fireworks",
         weight: 570,
         yzf_base: 250,
+        hodoku_base: 250,
         find: advanced::fireworks,
     },
     Technique {
         key: "brokenWing",
         weight: 530,
         yzf_base: 250,
+        hodoku_base: 250,
         find: advanced::broken,
     },
     Technique {
         key: "xChain",
         weight: 500,
         yzf_base: 260,
+        hodoku_base: 260,
         find: advanced::x_chain,
     },
     Technique {
         key: "xyChain",
         weight: 520,
         yzf_base: 260,
+        hodoku_base: 260,
         find: advanced::xy_chain,
     },
     Technique {
         key: "aic",
         weight: 700,
         yzf_base: 280,
+        hodoku_base: 280,
         find: advanced::links_als::find::<41>,
     },
     Technique {
         key: "groupedAic",
         weight: 730,
         yzf_base: 290,
+        hodoku_base: 300,
         find: advanced::links_als::find::<42>,
     },
     Technique {
         key: "alsXZ",
         weight: 600,
         yzf_base: 300,
+        hodoku_base: 300,
         find: advanced::links_als::find::<43>,
     },
     Technique {
         key: "alsXYWing",
         weight: 640,
         yzf_base: 320,
+        hodoku_base: 320,
         find: advanced::links_als::find::<44>,
     },
     Technique {
         key: "alsWWing",
         weight: 640,
         yzf_base: 340,
+        hodoku_base: 340,
         find: advanced::links_als::find::<45>,
     },
     Technique {
         key: "ahsXZ",
         weight: 620,
         yzf_base: 300,
+        hodoku_base: 300,
         find: advanced::links_als::find::<46>,
     },
     Technique {
         key: "ahsXYWing",
         weight: 660,
         yzf_base: 320,
+        hodoku_base: 320,
         find: advanced::links_als::find::<47>,
     },
     Technique {
         key: "ahsWWing",
         weight: 660,
         yzf_base: 340,
+        hodoku_base: 340,
         find: advanced::links_als::find::<48>,
     },
     Technique {
         key: "alsChain",
         weight: 650,
         yzf_base: 350,
+        hodoku_base: 340,
         find: advanced::links_als::find::<49>,
     },
     Technique {
         key: "ahsChain",
         weight: 680,
         yzf_base: 350,
+        hodoku_base: 340,
         find: advanced::links_als::find::<50>,
     },
     Technique {
         key: "deathBlossom",
         weight: 750,
         yzf_base: 360,
+        hodoku_base: 360,
         find: advanced::fish_blossom::find::<51>,
     },
     Technique {
         key: "complexSwordfish",
         weight: 620,
         yzf_base: 350,
+        hodoku_base: 350,
         find: advanced::fish_blossom::find::<52>,
     },
     Technique {
         key: "complexJellyfish",
         weight: 670,
         yzf_base: 350,
+        hodoku_base: 370,
         find: advanced::fish_blossom::find::<53>,
     },
     Technique {
         key: "complexSquirmbagFish",
         weight: 720,
         yzf_base: 370,
+        hodoku_base: 470,
         find: advanced::fish_blossom::find::<54>,
     },
     Technique {
         key: "blossomLoop",
         weight: 780,
         yzf_base: 400,
+        hodoku_base: 400,
         find: advanced::fish_blossom::find::<55>,
     },
     Technique {
         key: "complexAic",
         weight: 800,
         yzf_base: 400,
+        hodoku_base: 400,
         find: advanced::fish_blossom::find::<56>,
     },
     Technique {
         key: "cellRegionFC",
         weight: 930,
         yzf_base: 400,
+        hodoku_base: 500,
         find: advanced::forcing::find::<57>,
     },
     Technique {
         key: "whip",
         weight: 850,
         yzf_base: 450,
+        hodoku_base: 450,
         find: advanced::forcing::find::<58>,
     },
     Technique {
         key: "gWhip",
         weight: 890,
         yzf_base: 475,
+        hodoku_base: 470,
         find: advanced::forcing::find::<59>,
     },
     Technique {
         key: "dynamicChain",
         weight: 1060,
         yzf_base: 500,
+        hodoku_base: 500,
         find: advanced::forcing::find::<60>,
     },
     Technique {
         key: "braid",
         weight: 920,
         yzf_base: 500,
+        hodoku_base: 650,
         find: advanced::forcing::find::<61>,
     },
     Technique {
         key: "gBraid",
         weight: 960,
         yzf_base: 500,
+        hodoku_base: 700,
         find: advanced::forcing::find::<62>,
     },
     Technique {
         key: "skLoop",
         weight: 1000,
         yzf_base: 500,
+        hodoku_base: 500,
         find: advanced::large_patterns::find::<63>,
     },
     Technique {
         key: "msls",
         weight: 1030,
         yzf_base: 500,
+        hodoku_base: 500,
         find: advanced::large_patterns::find::<64>,
     },
     Technique {
         key: "multifish",
         weight: 980,
         yzf_base: 500,
+        hodoku_base: 500,
         find: advanced::large_patterns::find::<65>,
     },
     Technique {
         key: "juniorExocet",
         weight: 1040,
         yzf_base: 500,
+        hodoku_base: 500,
         find: advanced::large_patterns::find::<66>,
     },
     Technique {
         key: "seniorExocet",
         weight: 1050,
         yzf_base: 600,
+        hodoku_base: 600,
         find: advanced::large_patterns::find::<67>,
     },
     Technique {
         key: "weakExocet",
         weight: 1050,
         yzf_base: 500,
+        hodoku_base: 500,
         find: advanced::large_patterns::find::<68>,
     },
     Technique {
         key: "tripletOddagon",
         weight: 820,
         yzf_base: 500,
+        hodoku_base: 500,
         find: advanced::large_patterns::find::<69>,
     },
 ];
 
-// #70 is a catalogued, explicit answer reveal, not a human deduction. It has
-// no finder, rating or access path from any of the other 69 techniques.
+// Brute Force stays outside the logical registry. The project SE-style
+// weight and base points mark an opt-in search step above the logical weights.
 const REVEAL_KEY: &str = "bruteForce";
+const REVEAL_RATING: TechniqueRating = TechniqueRating {
+    se_weight: 1200,
+    yzf_base: 1000,
+    hodoku_base: 10_000,
+};
 
 pub fn keys() -> impl Iterator<Item = &'static str> {
     REGISTRY
@@ -701,16 +779,20 @@ fn scan(
 /// The caller validated uniqueness, current entries and erased candidates.
 /// As in the offline catalog, minimize live candidates; tied cells are
 /// visited in row-major order. No search result enters logical detection.
-fn search_reveal(board: &Board, answer: &Grid) -> Result<Vec<(Finding, Board)>, Error> {
-    let Some(cell) = (0..81)
+fn reveal_step(board: &Board, answer: &Grid) -> Option<Deduction> {
+    let cell = (0..81)
         .filter(|&i| board.grid.0[i] == 0 && board.masks[i] & bit(answer.0[i]) != 0)
-        .min_by_key(|&i| board.masks[i].count_ones())
-    else {
-        return Ok(vec![]);
-    };
+        .min_by_key(|&i| board.masks[i].count_ones())?;
     let mut step = Deduction::fill(cell, answer.0[cell], None);
     step.kind = Some("searchReveal");
     step.pattern.push(cell);
+    Some(step)
+}
+
+fn search_reveal(board: &Board, answer: &Grid) -> Result<Vec<(Finding, Board)>, Error> {
+    let Some(step) = reveal_step(board, answer) else {
+        return Ok(vec![]);
+    };
     let next = step.apply(board, answer)?;
     Ok(vec![(
         Finding {
@@ -797,23 +879,24 @@ pub fn android_catalog() -> (Vec<&'static str>, Vec<&'static str>) {
 pub struct TechniqueRating {
     se_weight: u16,
     yzf_base: u16,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    hodoku_base: Option<u16>,
+    hodoku_base: u16,
+}
+
+impl Technique {
+    fn rating(self) -> TechniqueRating {
+        TechniqueRating {
+            se_weight: self.weight,
+            yzf_base: self.yzf_base,
+            hodoku_base: self.hodoku_base,
+        }
+    }
 }
 
 pub fn android_ratings() -> std::collections::BTreeMap<&'static str, TechniqueRating> {
     REGISTRY
         .iter()
-        .map(|t| {
-            (
-                t.key,
-                TechniqueRating {
-                    se_weight: t.weight,
-                    yzf_base: t.yzf_base,
-                    hodoku_base: rating::hodoku_base(t.key),
-                },
-            )
-        })
+        .map(|t| (t.key, t.rating()))
+        .chain(std::iter::once((REVEAL_KEY, REVEAL_RATING)))
         .collect()
 }
 

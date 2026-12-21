@@ -29,7 +29,9 @@ pub(super) fn hidden(board: &Board) -> Option<Deduction> {
     for unit in 0..27 {
         for d in 1..=9 {
             if let [i] = spots(board, unit, d).as_slice() {
-                return Some(Deduction::fill(*i, d, Some(unit)));
+                if board.masks[*i].count_ones() > 1 {
+                    return Some(Deduction::fill(*i, d, Some(unit)));
+                }
             }
         }
     }
@@ -41,6 +43,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn hidden_single_skips_naked_single_and_keeps_searching() {
+        let mut board = Board::new(Grid::EMPTY);
+        board.masks[..9].fill(crate::board::ALL & !(bit(1) | bit(2)));
+        board.masks[0] = bit(1);
+        board.masks[1] = bit(2) | bit(3);
+
+        let step = hidden(&board).unwrap();
+        assert_eq!(step.unit, Some(0));
+        assert_eq!(step.fill, Some(Fact { cell: 1, digit: 2 }));
+
+        board.masks[2] |= bit(2);
+        assert!(hidden(&board).is_none());
+    }
+
+    #[test]
     fn full_house_distinguishes_a_single_from_a_last_empty_cell() {
         for unit in [0, 9, 18] {
             let mut grid = Grid::EMPTY;
@@ -48,7 +65,9 @@ mod tests {
             for (i, &cell) in group[..8].iter().enumerate() {
                 grid.0[cell] = i as u8 + 1;
             }
-            let s = full_house(&Board::new(grid)).unwrap();
+            let board = Board::new(grid);
+            let s = full_house(&board).unwrap();
+            assert!(hidden(&board).is_none());
             assert_eq!(s.unit, Some(unit));
             assert_eq!(
                 s.fill,

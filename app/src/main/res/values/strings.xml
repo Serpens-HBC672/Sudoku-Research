@@ -5,6 +5,7 @@
     <string name="cell_conflict">重复数字</string>
     <string name="start">开始挑战</string>
     <string name="resume_clock">继续计时</string>
+    <string name="pause_clock">暂停计时</string>
     <string name="candidates">自动候选数</string>
     <string name="verify">校验</string>
     <string name="clear_board">清空盘面</string>
@@ -33,7 +34,7 @@
     <string name="copied">已复制</string>
     <string name="collapse_keys">收起键盘快捷键</string>
     <string name="shortcuts">键盘快捷键</string>
-    <string name="key_help">默认 W 向上、A 向左、S 向下、D 向右，X 清除单格。方向键、数字键、退格和删除键始终可用。可以点字母改键，输入题面时不会拦截按键。</string>
+    <string name="key_help">方向键或手柄十字键在棋盘和控件间移动焦点。做题时可用数字键填数，按 0、退格或删除键清格。Ctrl+Z 撤销，Ctrl+Shift+Z 或 Ctrl+Y 重做，Esc 退出答案或接手推理。下方字母可改键，编辑题面时保留正常输入。</string>
     <string name="add_binding">添加按键</string>
     <string name="remove">移除</string>
     <string name="remember_keys">记住按键设置</string>
@@ -140,7 +141,7 @@
     <string name="skyscraper">Skyscraper（摩天楼）</string>
     <string name="kite">Two-String Kite（双线风筝）</string>
     <string name="advanced_reveal">进阶提示</string>
-    <string name="brute_force_help">找不到逻辑技巧时，手动提示可预览一格答案，再由你确认填入。自动推理和难度测评仍只走逻辑步骤。</string>
+    <string name="brute_force_help">逻辑卡住时，手动提示可预览一格答案。测难度会补一格再继续推理，并把暴力试数计入分值。自动推理只应用逻辑步骤。</string>
     <string name="brute_force_settings">暴力求解方法设置</string>
     <string name="solver_backtracking">Backtracking（回溯）</string>
     <string name="solver_dlx">DLX（默认）</string>

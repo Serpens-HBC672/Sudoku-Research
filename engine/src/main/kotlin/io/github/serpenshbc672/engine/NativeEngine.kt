@@ -26,6 +26,7 @@ private data class Request(
     val order: List<String>? = null,
     val all: Boolean? = null,
     val solver: String? = null,
+    val allowBruteForce: Boolean = false,
 )
 
 @Serializable
@@ -62,8 +63,12 @@ object NativeEngine : SudokuEngine {
     override fun custom(clues: Int, seed: Long) =
         requireNotNull(call(Request("custom", clues = clues, seed = seed and Long.MAX_VALUE)).board)
 
-    override fun assess(grid: String, solver: BruteForceSolver) =
-        requireNotNull(call(Request("assess", grid = grid, solver = solver.key)).assessment)
+    override fun assess(grid: String, solver: BruteForceSolver, allowBruteForce: Boolean) =
+        requireNotNull(
+            call(
+                Request("assess", grid = grid, solver = solver.key, allowBruteForce = allowBruteForce)
+            ).assessment
+        )
 
     override fun generate(level: Level, seed: Long) =
         requireNotNull(

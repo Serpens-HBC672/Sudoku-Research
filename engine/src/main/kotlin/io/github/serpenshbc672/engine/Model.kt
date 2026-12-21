@@ -126,10 +126,16 @@ data class Assessment(
     val hodokuSum: Int = 0,
     val hodokuSteps: Int = 0,
     val familyPeaks: Map<String, String> = emptyMap(),
+    val bruteForceSteps: Int = 0,
+    val hardestLogical: String? = null,
 )
 
 @Serializable
-data class TechniqueRating(val seWeight: Int, val yzfBase: Int, val hodokuBase: Int? = null)
+data class TechniqueRating(
+    val seWeight: Int? = null,
+    val yzfBase: Int? = null,
+    val hodokuBase: Int? = null,
+)
 
 data class TechniqueCatalog(
     val keys: List<String>,
@@ -153,7 +159,11 @@ interface SudokuEngine {
 
     fun custom(clues: Int, seed: Long): Board
 
-    fun assess(grid: String, solver: BruteForceSolver = BruteForceSolver.Dlx): Assessment
+    fun assess(
+        grid: String,
+        solver: BruteForceSolver = BruteForceSolver.Dlx,
+        allowBruteForce: Boolean = false,
+    ): Assessment
 
     fun generate(level: Level, seed: Long): Board
 

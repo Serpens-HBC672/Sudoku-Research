@@ -36,52 +36,66 @@ fun Controls(game: GameViewModel, onBounds: (Rect) -> Unit) {
         Action(stringResource(R.string.clear_cell), Modifier.fillMaxWidth(), false) {}
         return
     }
-    if (!game.creating && game.solution == null) TimerRow(game)
+    if (!game.creating) TimerRow(game, editing)
     Actions(game, editing)
-    if (!game.auto && game.solution == null) {
-        Toolbar(game, editing)
-        NumberPad(game, canType)
-        StringPanel(game, onBounds)
-    }
+    Toolbar(game, editing)
+    NumberPad(game, canType)
+    StringPanel(game, onBounds)
 }
 
 internal fun GameViewModel.timeLabel() = "%02d:%02d".format(seconds / 60, seconds % 60)
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TimerRow(game: GameViewModel) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        if (game.timing || game.seconds > 0) {
-            Text(
-                game.timeLabel(),
-                fontFamily = FontFamily.Monospace,
-                color = colors.onSurfaceVariant,
-            )
-        }
-        if (!game.timing && game.board?.complete == false) {
+private fun TimerRow(game: GameViewModel, editing: Boolean) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Row(
+            Modifier.align(Alignment.CenterVertically),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (game.clockStarted) {
+                Text(
+                    game.timeLabel(),
+                    fontFamily = FontFamily.Monospace,
+                    color = colors.onSurfaceVariant,
+                )
+            }
             TextButton(
-                game::startTimer,
-                enabled = !game.working && !game.auto,
+                game::toggleTimer,
+                enabled = editing && game.board?.complete == false,
                 colors = textActionColors(),
             ) {
                 Text(
-                    if (game.seconds == 0L) stringResource(R.string.start)
-                    else stringResource(R.string.resume_clock)
+                    stringResource(
+                        when {
+                            game.timing -> R.string.pause_clock
+                            game.clockStarted -> R.string.resume_clock
+                            else -> R.string.start
+                        }
+                    )
                 )
             }
         }
-        Spacer(Modifier.weight(1f))
-        ToolIcon(Glyph.Pencil, !game.working && !game.auto, game.tool == Tool.Pencil) {
-            game.toggleTool(Tool.Pencil)
+        Row(
+            Modifier.align(Alignment.CenterVertically),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ToolIcon(Glyph.Pencil, editing, game.tool == Tool.Pencil) {
+                game.toggleTool(Tool.Pencil)
+            }
+            ToolIcon(Glyph.Eraser, editing, game.tool == Tool.Eraser) {
+                game.toggleTool(Tool.Eraser)
+            }
+            Chip(
+                stringResource(R.string.candidates),
+                game.candidates || game.auto,
+                editing,
+                game::toggleCandidates,
+            )
         }
-        ToolIcon(Glyph.Eraser, !game.working && !game.auto, game.tool == Tool.Eraser) {
-            game.toggleTool(Tool.Eraser)
-        }
-        Chip(
-            stringResource(R.string.candidates),
-            game.candidates || game.auto,
-            !game.working && !game.auto,
-            game::toggleCandidates,
-        )
     }
 }
 
@@ -115,74 +129,48 @@ private fun Actions(game: GameViewModel, editing: Boolean) {
     var clear by remember { mutableStateOf(false) }
     var challenge by remember { mutableStateOf(false) }
     val board = game.board ?: return
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        when {
-            game.creating -> {
-                Action(
-                    stringResource(R.string.verify),
-                    Modifier.weight(1f),
-                    editing,
-                    primary = true,
-                    game::validate,
-                )
-                Action(
-                    stringResource(R.string.clear_board),
-                    Modifier.weight(1f),
-                    editing && board.grid.any { it != '0' },
-                ) {
-                    clear = true
+    Row(
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val slot = Modifier.weight(1f).fillMaxHeight()
+        if (game.creating) {
+            Action(stringResource(R.string.verify), slot, editing, primary = true, game::validate)
+            Action(
+                stringResource(R.string.clear_board),
+                slot,
+                editing && board.grid.any { it != '0' },
+            ) { clear = true }
+        } else {
+            val showingAnswer = game.solution != null
+            val hintLabel =
+                when {
+                    game.auto && game.paused -> R.string.resume
+                    game.auto -> R.string.pause
+                    game.pending == null -> R.string.hint
+                    game.pending?.finding?.technique == "fix" -> R.string.fix_apply
+                    game.pending?.finding?.fill != null -> R.string.reveal
+                    else -> R.string.apply_removals
                 }
-            }
-            game.auto -> {
-                Action(
-                    if (game.paused) stringResource(R.string.resume)
-                    else stringResource(R.string.pause),
-                    Modifier.weight(1f),
-                    onClick = game::togglePause,
-                )
-                Action(
-                    stringResource(R.string.takeover),
-                    Modifier.weight(1f),
-                    primary = true,
-                    onClick = game::stopAuto,
-                )
-            }
-            game.solution != null ->
-                Action(
-                    stringResource(R.string.back_play),
-                    Modifier.weight(1f),
-                    primary = true,
-                    onClick = game::toggleSolution,
-                )
-            else -> {
-                val label =
-                    when {
-                        game.pending == null -> stringResource(R.string.hint)
-                        game.pending?.finding?.technique == "fix" ->
-                            stringResource(R.string.fix_apply)
-                        game.pending?.finding?.fill != null -> stringResource(R.string.reveal)
-                        else -> stringResource(R.string.apply_removals)
-                    }
-                Action(
-                    label,
-                    Modifier.weight(1f),
-                    editing && !board.complete && game.choices.isEmpty(),
-                    primary = true,
-                    game::hint,
-                )
-                Action(
-                    stringResource(R.string.auto_play),
-                    Modifier.weight(1f),
-                    editing && !board.complete,
-                    onClick = game::startAuto,
-                )
-                Action(
-                    stringResource(R.string.view_answer),
-                    Modifier.weight(1f),
-                    editing,
-                    onClick = game::toggleSolution,
-                )
-            }
+            Action(
+                stringResource(hintLabel),
+                slot,
+                enabled = game.auto || (editing && !board.complete && game.choices.isEmpty()),
+                primary = true,
+                onClick = if (game.auto) game::togglePause else game::hint,
+            )
+            Action(
+                stringResource(if (game.auto) R.string.takeover else R.string.auto_play),
+                slot,
+                enabled = game.auto || (editing && !board.complete),
+                onClick = if (game.auto) game::stopAuto else game::startAuto,
+            )
+            Action(
+                stringResource(if (showingAnswer) R.string.back_play else R.string.view_answer),
+                slot,
+                enabled = showingAnswer || editing,
+                onClick = game::toggleSolution,
+            )
         }
     }
     if (clear)

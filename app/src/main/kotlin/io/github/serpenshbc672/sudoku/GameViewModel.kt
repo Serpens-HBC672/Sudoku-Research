@@ -146,8 +146,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     var choices by mutableStateOf<List<Suggestion>>(emptyList())
         private set
 
-    var solution by mutableStateOf<String?>(null)
-        private set
+    private var answer by mutableStateOf<String?>(null)
+    val solution
+        get() = if (screen == Screen.Play) answer else null
 
     var validated by mutableStateOf(false)
         private set
@@ -160,26 +161,66 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     private var elapsed by mutableLongStateOf(0L)
     private var runningSince by mutableStateOf<Long?>(null)
+    private var accumulated = 0L
+    private var clockRequested = false
+    private var foreground = false
+    private var clockHold: Any? = null
+    var clockStarted by mutableStateOf(false)
+        private set
+
     val seconds
         get() = elapsed / 1000
 
     val timing
         get() = runningSince != null
 
-    private var accumulated = 0L
+    private val clockAvailable
+        get() =
+            foreground && screen == Screen.Play && !lobby && !auto && answer == null &&
+                play?.now?.complete == false && clockHold == null
 
-    fun startTimer() {
-        if (
-            timing || lobby || screen != Screen.Play || solution != null || board?.complete != false
-        )
-            return
-        runningSince = SystemClock.elapsedRealtime()
+    fun toggleTimer() {
+        if (busy || !clockAvailable) return
+        clockRequested = !timing
+        if (clockRequested) clockStarted = true
+        syncClock()
     }
 
-    fun pauseTimer() {
-        tick()
-        accumulated = elapsed
+    fun setForeground(value: Boolean) {
+        foreground = value
+        syncClock()
+    }
+
+    private fun syncClock() {
+        if (clockRequested && clockAvailable) {
+            if (!timing) runningSince = SystemClock.elapsedRealtime()
+        } else if (timing) {
+            tick()
+            accumulated = elapsed
+            runningSince = null
+        }
+    }
+
+    private fun clearClock() {
+        clockRequested = false
+        clockStarted = false
         runningSince = null
+        elapsed = 0
+        accumulated = 0
+    }
+
+    private suspend fun withoutTiming(block: suspend () -> Unit) {
+        val hold = Any()
+        clockHold = hold
+        syncClock()
+        try {
+            block()
+        } finally {
+            if (clockHold === hold) {
+                clockHold = null
+                syncClock()
+            }
+        }
     }
 
     var candidates by mutableStateOf(false)
@@ -275,6 +316,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             draftEdited = restored.second.grid != emptyGrid
             elapsed = saved.seconds * 1000
             accumulated = elapsed
+            clockStarted = saved.seconds > 0
             candidates = saved.candidates
             hintMode =
                 when {
@@ -325,13 +367,16 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         pending = null
         proofLayer = null
         choices = emptyList()
-        solution = null
     }
 
     fun navigate(to: Screen) {
         if (to == screen || board == null) return
         if (screen == Screen.Settings) save()
         stopAuto()
+        request?.cancel()
+        clockHold = null
+        working = false
+        busy = false
         dismissPreview(clearFeedback = false)
         if (creating) draftSelection = selected
         if (screen == Screen.Play) playSelection = selected
@@ -339,6 +384,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         solverSettingsPage = null
         selected = if (creating) draftSelection else playSelection
         tool = Tool.Entry
+        syncClock()
     }
 
     private fun update(value: Timeline) {
@@ -349,10 +395,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             validated = false
         } else {
             play = value
-            if (value.now.complete) {
-                auto = false
-                pauseTimer()
-            }
+            if (value.now.complete) finishAuto()
+            else syncClock()
         }
         save()
     }
@@ -360,14 +404,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private fun begin(game: Board, difficulty: Level?, clues: Int? = null) {
         screen = Screen.Play
         lobby = false
-        runningSince = null
-        elapsed = 0
-        accumulated = 0
+        clearClock()
+        answer = null
         custom = clues
         level = difficulty
         tool = Tool.Entry
         selected = null
-        auto = false
+        finishAuto()
         update(Timeline(game))
         if (difficulty == null && clues == null) feedback = Feedback(R.string.guide_challenge)
     }
@@ -446,17 +489,21 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun undo() {
-        timeline?.takeIf { !busy && it.past.isNotEmpty() }?.let { restoreStep(it.undo()) }
+        if (busy || auto || solution != null) return
+        timeline?.takeIf { it.past.isNotEmpty() }?.let { restoreStep(it.undo()) }
     }
 
     fun redo() {
-        timeline?.takeIf { !busy && it.future.isNotEmpty() }?.let { restoreStep(it.redo()) }
+        if (busy || auto || solution != null) return
+        timeline?.takeIf { it.future.isNotEmpty() }?.let { restoreStep(it.redo()) }
     }
 
     fun reset() = launchRequest {
+        if (screen != Screen.Play || lobby || auto || solution != null) return@launchRequest
         val givens = play!!.now.givens
         val initial = withContext(Dispatchers.Default) { engine.load(givens) }
         selected = null
+        clearClock()
         update(play!!.push(initial))
         feedback = Feedback(R.string.guide_reset)
     }
@@ -490,14 +537,17 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun assess() = launchRequest {
+        if (screen != Screen.Play || lobby || auto || solution != null) return@launchRequest
         dismissPreview()
         val grid = play!!.now.givens
-        measure {
-            feedback =
-                Feedback(
-                    R.string.guide_assessment,
-                    report = withContext(Dispatchers.Default) { engine.assess(grid) },
-                )
+        val allowFallback = bruteForce
+        val solver = bruteForceSolver
+        withoutTiming {
+            measure {
+                val report =
+                    withContext(Dispatchers.Default) { engine.assess(grid, solver, allowFallback) }
+                feedback = Feedback(R.string.guide_assessment, report = report)
+            }
         }
     }
 
@@ -523,23 +573,27 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private var resumeAfterAnswer = false
-
     fun toggleSolution() {
-        if (solution != null) {
-            dismissPreview()
+        if (busy || screen != Screen.Play || lobby || auto) return
+        if (answer != null) {
+            answer = null
             feedback = Feedback(R.string.guide_return)
-            if (resumeAfterAnswer) startTimer()
+            syncClock()
             return
         }
         dismissPreview()
         val givens = play!!.now.givens
         val solver = bruteForceSolver
         launchRequest {
-            solution = withContext(Dispatchers.Default) { engine.solveUnique(givens, solver) }
-            resumeAfterAnswer = timing
-            pauseTimer()
+            withoutTiming {
+                answer = withContext(Dispatchers.Default) { engine.solveUnique(givens, solver) }
+            }
         }
+    }
+
+    fun leavePlayMode() {
+        if (auto) stopAuto()
+        else if (solution != null) toggleSolution()
     }
 
     fun pickHint(item: Suggestion) {
@@ -560,7 +614,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun applyStep(step: Suggestion) {
         val history = play ?: return
-        if (step.finding.eliminations.isNotEmpty()) candidates = true
+        if (!auto && step.finding.eliminations.isNotEmpty()) candidates = true
         val hints =
             step.finding.fill?.let { history.now.hintCells + it.cell } ?: history.now.hintCells
         update(history.push(step.after.copy(hintCells = hints)))
@@ -626,10 +680,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (busy || auto || lobby || creating || solution != null || board?.complete != false)
             return
         dismissPreview()
-        candidates = true
         paused = false
         tool = Tool.Entry
         auto = true
+        syncClock()
         runAuto()
     }
 
@@ -642,35 +696,36 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         order = hintOrder,
                         interval = interval,
                         initial = pending,
-                        current = { if (auto) play?.now else null },
+                        current = { if (auto && !paused) play?.now else null },
                         preview = ::choose,
                         apply = ::applyStep,
                         stalled = { cell ->
-                            auto = false
+                            finishAuto()
                             dismissPreview()
                             selected = cell
                             feedback = Feedback(R.string.stalled)
                         },
                     )
                 } catch (e: EngineError) {
-                    auto = false
+                    finishAuto()
                     dismissPreview()
                     feedback = Feedback.error(e)
                 }
             }
     }
 
-    fun stopAuto() {
-        autoJob?.cancel()
-        request?.cancel()
-        working = false
+    private fun finishAuto() {
+        auto = false
         paused = false
-        busy = false
-        if (auto) {
-            auto = false
-            dismissPreview()
-            feedback = Feedback(R.string.guide_takeover)
-        }
+        syncClock()
+    }
+
+    fun stopAuto() {
+        if (!auto) return
+        autoJob?.cancel()
+        finishAuto()
+        dismissPreview()
+        feedback = Feedback(R.string.guide_takeover)
     }
 
     fun toggleTool(value: Tool) {
@@ -682,6 +737,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun toggleCandidates() {
+        if (busy || auto || lobby || creating || solution != null) return
         candidates = !candidates
 
         save()

@@ -2,6 +2,7 @@
     <string name="library_error">无法加载计算库，请检查安装包与设备架构。</string>
     <string name="draft_empty">还没有填任何数字，先放几个已知数再校验吧。</string>
     <string name="draft_map_first">盘面是空的，但下面的字符串框里有内容。先点「字符串转为盘面」把它映射上去，再校验。</string>
+    <string name="stalled_logic_only">自动推理已经停下。现有技巧还推不动，已选中候选数最少的空格（%1$s），你可以接着推。</string>
     <string name="stalled">自动推理已经停下。现有技巧还推不动，已选中候选数最少的空格（%1$s）。你可以自己接着推，或点「提示」查看这一格的答案。</string>
     <string name="clue_count">%1$d 格</string>
     <string name="clue_explain">保留 %1$d 个已知数。可选 17 至 45 格，点「应用」直接生成新题。</string>
@@ -16,7 +17,7 @@
     <string name="guide_performance">计算耗时 %1$d 毫秒</string>
     <string name="guide_partial">现有技巧推进了 %1$d 步，仍有空格。无法评定完整难度。</string>
     <string name="guide_naked_single">看%1$s。把这一行、这一列和这一宫里已经有的数字都排除，再去掉之前划掉的候选，这一格只剩下一个数字能填了。\n\n试着把排除过的数字逐一对上，找出剩下的那个。</string>
-    <string name="guide_hidden_single">看%1$s。%2$s自己可能还不止一个候选数，但有个数字在这个区域的其他空格里都填不进去了，只能放在高亮的这一格。逐个数字核对一下，找出是哪一个。</string>
+    <string name="guide_hidden_single">看%1$s里还没填的数字。%2$s有多个候选数，但其中有一个数字在这个区域的其他空格里都不能填，所以只能填在%2$s。</string>
     <string name="guide_locked">看%1$s，数字 %2$s 能填的位置全都挤在%4$s上（%3$s）。\n\n既然 %2$s 必须落在这个交叉区域，%4$s上、%1$s以外的格子就都不能再填 %2$s 了。</string>
     <string name="guide_naked">看%1$s，高亮的 %2$s 这 %3$d 格，候选数合起来只有 %4$s。\n\n不管具体怎么分配，这些数字都得各用一次，所以%1$s里其余格子就都不能再用它们了。</string>
     <string name="guide_hidden">看%1$s，数字 %2$s 能填的位置全部集中在 %3$s。\n\n这 %4$d 格刚好够它们各占一格，所以框内其他候选都是多余的，可以划掉。</string>
@@ -77,6 +78,6 @@
     <string name="current_generated">当前为%1$s · 已知 %2$d 格</string>
     <string name="current_created">自建题面 · 已知 %1$d 格</string>
     <string name="current_custom">当前为自定义已知数</string>
-    <string name="brute_force_fallback">手动提示兜底</string>
-    <string name="brute_force_off">手动揭晓已关闭</string>
+    <string name="brute_force_fallback">提示与测难度兜底</string>
+    <string name="brute_force_off">提示与测难度兜底已关闭</string>
 </resources>

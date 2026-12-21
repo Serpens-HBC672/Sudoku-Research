@@ -38,6 +38,8 @@ enum Command {
     },
     Assess {
         grid: String,
+        #[serde(default, rename = "allowBruteForce")]
+        allow_brute_force: bool,
         #[serde(default)]
         solver: BruteForceSolver,
     },
@@ -86,8 +88,16 @@ fn execute(command: Command) -> Result<Value, Error> {
             );
         }
         Command::Custom { clues, seed } => Board::new(sudoku_core::custom(clues, seed)?),
-        Command::Assess { grid, solver } => {
-            return match techniques::evaluate_with_solver(Grid::parse(&grid)?, solver)? {
+        Command::Assess {
+            grid,
+            solver,
+            allow_brute_force,
+        } => {
+            return match techniques::evaluate_with_fallback(
+                Grid::parse(&grid)?,
+                solver,
+                allow_brute_force,
+            )? {
                 techniques::Evaluation::Rated(report) => Ok(json!({"assessment":report})),
                 techniques::Evaluation::Multiple(differences) => {
                     Ok(json!({"error":"multiple","differences":differences}))
@@ -169,6 +179,35 @@ pub extern "system" fn Java_io_github_serpenshbc672_engine_NativeBridge_exchange
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn assessment_resumes_logic_after_opt_in_reveal() {
+        // Benchmark 21 stalls with the full logical catalog.
+        let grid =
+            "100000002090400050006000700050903000000070000000850040700000600030009080002000001";
+        let assess = |allow| {
+            let request = json!({ "op": "assess", "grid": grid, "allowBruteForce": allow });
+            let result: Value = serde_json::from_str(&dispatch(&request.to_string())).unwrap();
+            result["assessment"].clone()
+        };
+        let partial = assess(false);
+        assert_eq!(partial["solved"], false);
+        assert_eq!(partial["bruteForceSteps"], 0);
+
+        let complete = assess(true);
+        assert_eq!(complete["solved"], true);
+        assert_eq!(complete["hardest"], "bruteForce");
+        assert!(complete["hardestLogical"].is_string());
+        let brute = complete["bruteForceSteps"].as_u64().unwrap();
+        assert!(brute > 0);
+        let steps = complete["steps"].as_u64().unwrap();
+        assert!(steps > partial["steps"].as_u64().unwrap() + brute);
+        assert_eq!(complete["peak"], 1200);
+        assert!(complete["sum"].as_u64().unwrap() > 1200 * brute);
+        assert!(complete["yzfSum"].as_u64().unwrap() > 1000 * brute);
+        assert!(complete["hodokuSum"].as_u64().unwrap() > 10000 * brute);
+        assert_eq!(complete["hodokuSteps"], steps);
+    }
+
     #[test]
     fn rejects_bad_requests() {
         for request in [

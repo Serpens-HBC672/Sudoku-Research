@@ -72,24 +72,23 @@ internal fun TechniqueRowLabel(
 ) {
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(techniqueName(key), color = ink, style = MaterialTheme.typography.bodyMedium)
-        if (rating != null) {
+        val se = rating?.seWeight
+        val base = rating?.yzfBase
+        if (se != null && base != null) {
             Text(
-                stringResource(
-                    R.string.rating_step_weights,
-                    rating.seWeight / 100.0,
-                    rating.yzfBase,
-                ),
+                stringResource(R.string.rating_step_weights, se / 100.0, base),
                 color = ink,
                 style = MaterialTheme.typography.bodySmall,
             )
-            rating.hodokuBase?.let {
-                Text(
-                    stringResource(R.string.rating_hodoku_step, it),
-                    color = ink,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        } else if (key == "bruteForce") {
+        }
+        rating?.hodokuBase?.let {
+            Text(
+                stringResource(R.string.rating_hodoku_step, it),
+                color = ink,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        if (key == "bruteForce") {
             Text(
                 stringResource(
                     if (fallbackEnabled) R.string.brute_force_fallback else R.string.brute_force_off

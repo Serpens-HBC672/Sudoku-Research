@@ -115,7 +115,9 @@ class NativeEngineTest {
         val advanced = engine.catalog(advanced = true)
         assertEquals(catalog.toSet(), advanced.toSet())
         assertEquals("dynamicChain", advanced.first())
-        assertEquals(TechniqueRating(730, 290), engine.techniqueCatalog().ratings["groupedAic"])
+        val ratings = engine.techniqueCatalog().ratings
+        assertEquals(TechniqueRating(730, 290, 300), ratings["groupedAic"])
+        assertEquals(TechniqueRating(1200, 1000, 10_000), ratings["bruteForce"])
         val custom = engine.custom(17, 2)
         assertEquals(17, custom.givens.count { it != '0' })
         val solution = engine.solveUnique(custom.givens)

@@ -229,6 +229,34 @@ class GameScreenTest {
     }
 
     @Test
+    fun answerAndAutoKeepControlsAndSuspendTheChallengeClock() {
+        generateFromLobby()
+        val game = ui.runOnIdle { ViewModelProvider(ui.activity)[GameViewModel::class.java] }
+        press("开始挑战")
+        press("查看答案")
+        waitFor(hasText("返回做题"))
+        ui.onNodeWithText("测难度").assertIsNotEnabled()
+        ui.runOnIdle { assertEquals(false, game.timing) }
+
+        press("设置")
+        press("做题")
+        ui.onNodeWithText("返回做题").assertExists()
+        press("返回做题")
+        ui.runOnIdle { assertEquals(true, game.timing) }
+
+        press("自动推理")
+        press("暂停")
+        ui.onNodeWithText("继续").assertIsEnabled()
+        ui.onNodeWithText("查看答案").assertIsNotEnabled()
+        ui.onNodeWithText("测难度").assertIsNotEnabled()
+        ui.runOnIdle { assertEquals(false, game.timing) }
+
+        press("接手")
+        ui.onNodeWithText("查看答案").assertIsEnabled()
+        ui.runOnIdle { assertEquals(true, game.timing) }
+    }
+
+    @Test
     fun editorTextSurvivesNavigationAndClearsIndependently() {
         press("自建")
         ui.onNodeWithText("在格子里填入", substring = true).assertExists()
