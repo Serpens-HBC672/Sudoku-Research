@@ -12,13 +12,19 @@ for arg in ("corpus", "cpp", "baseline", "optimized"):
 p.add_argument("--cpu", type=int, required=True)
 p.add_argument("--rounds", type=int, default=12)
 p.add_argument("--repeats", type=int, default=20)
+p.add_argument("--dataset", action="append", choices=("project57","forum943","combined1000"),
+               help="repeat only the specified group(s); default is all three")
+p.add_argument("--max-ratio", type=float, help="optional per-group median wall time limit")
 a = p.parse_args()
+failures = []
 if a.rounds < 6 or a.rounds % 6 != 0 or a.repeats < 1:
     p.error("rounds must be a positive multiple of six; repeats must be positive")
 os.sched_setaffinity(0, {a.cpu})
 w = csv.writer(sys.stdout)
 w.writerow(("dataset", "round", "cpp_ms", "baseline_ms", "optimized_ms", "optimized_over_cpp"))
 for dataset, start, count in [("project57", 0, 57), ("forum943", 57, 943), ("combined1000", 0, 1000)]:
+    if a.dataset and dataset not in a.dataset:
+        continue
     values = [[], [], []]
     executables = (a.cpp, a.baseline, a.optimized)
     def run(exe, repeats):
@@ -41,4 +47,7 @@ for dataset, start, count in [("project57", 0, 57), ("forum943", 57, 943), ("com
     c, b, s = map(statistics.median, values)
     w.writerow((dataset, "median", c, b, s, s/c))
     sys.stdout.flush()
-
+    if a.max_ratio is not None and s/c > a.max_ratio:
+        failures.append(f"{dataset}: {s/c:.4f} > {a.max_ratio:.4f}")
+if failures:
+    sys.exit("; ".join(failures))
