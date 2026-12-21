@@ -1,6 +1,7 @@
 //! Sparse candidate diagrams isolate the local premises. Real unique
 //! puzzles and intermediate states are exercised in regression.rs.
 use super::*;
+use crate::check;
 
 fn diagram(entries: &[(usize, &str)]) -> Board {
     let mut b = Board::new(Grid::EMPTY);

@@ -30,9 +30,9 @@
 use crate::board::{bit, cells, digits, units, Grid, ALL};
 use crate::brute_force::{Check, Solutions, MAX_SEARCH_NODES};
 use crate::Error;
-mod simd;
 #[cfg(target_arch = "x86_64")]
 mod packed;
+mod simd;
 
 const INITIAL_CONFIGS: [u16; 8] = [ALL, ALL, ALL, ALL, ALL, ALL, 0, 0];
 

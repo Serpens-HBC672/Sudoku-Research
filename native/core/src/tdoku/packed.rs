@@ -67,7 +67,7 @@ const fn paired_shifts() -> [[V; 9]; 3] {
         while i < 9 {
             let a = shift(i % 3, k);
             let b = shift(i / 3, k);
-            t[k][i] = unsafe { transmute([a, b]) };
+            t[k][i] = unsafe { transmute::<[H; 2], V>([a, b]) };
             i += 1;
         }
         k += 1;
