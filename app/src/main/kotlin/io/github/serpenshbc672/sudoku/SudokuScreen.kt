@@ -1,5 +1,6 @@
 package io.github.serpenshbc672.sudoku
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -34,6 +35,12 @@ fun SudokuScreen(game: GameViewModel) {
         return
     }
     val focus = LocalFocusManager.current
+    val settingsPage = game.solverSettingsPage
+    val backFromSettingsPage = {
+        game.solverSettingsPage =
+            if (settingsPage == SolverSettingsPage.Tdoku) SolverSettingsPage.Methods else null
+    }
+    BackHandler(enabled = settingsPage != null, onBack = backFromSettingsPage)
     var fieldBounds by remember(game.screen) { mutableStateOf<Rect?>(null) }
     BoxWithConstraints(
         Modifier.fillMaxSize()
@@ -50,7 +57,7 @@ fun SudokuScreen(game: GameViewModel) {
             .padding(horizontal = 6.dp),
         contentAlignment = Alignment.TopCenter,
     ) {
-        val scroll = key(game.screen, game.lobby) { rememberScrollState() }
+        val scroll = key(game.screen, game.lobby, settingsPage) { rememberScrollState() }
         val showGrid = game.screen != Screen.Settings
         val wide = maxWidth >= 600.dp && maxWidth > maxHeight && showGrid
         val spacing = Arrangement.spacedBy(if (wide) 4.dp else 8.dp)
@@ -88,10 +95,21 @@ fun SudokuScreen(game: GameViewModel) {
                     .padding(vertical = 8.dp),
                 verticalArrangement = spacing,
             ) {
-                Header(game)
                 when {
-                    game.screen == Screen.Settings -> Settings(game)
+                    settingsPage == SolverSettingsPage.Tdoku -> TdokuSettingsDetails(backFromSettingsPage)
+                    settingsPage == SolverSettingsPage.Methods ->
+                        SolverSettings(
+                            game.bruteForceSolver,
+                            game::chooseBruteForceSolver,
+                            backFromSettingsPage,
+                            openTdokuDetails = { game.solverSettingsPage = SolverSettingsPage.Tdoku },
+                        )
+                    game.screen == Screen.Settings -> {
+                        Header(game)
+                        Settings(game) { game.solverSettingsPage = SolverSettingsPage.Methods }
+                    }
                     else -> {
+                        Header(game)
                         panel()
                         Puzzle(game)
                         Controls(game) { fieldBounds = it }
@@ -123,24 +141,13 @@ private fun Puzzle(game: GameViewModel) {
 @Composable
 private fun Header(game: GameViewModel) {
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.subtitle),
-                Modifier.weight(1f),
-                fontSize = 10.sp,
-                letterSpacing = 1.sp,
-                color = colors.onSurfaceVariant,
-                fontWeight = FontWeight.SemiBold,
-            )
-            if (game.creating) {
-                Text(
-                    stringResource(R.string.givens, game.givenCount),
-                    color = colors.secondary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-        }
+        Text(
+            stringResource(R.string.subtitle),
+            fontSize = 10.sp,
+            letterSpacing = 1.sp,
+            color = colors.onSurfaceVariant,
+            fontWeight = FontWeight.SemiBold,
+        )
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.app_name),
@@ -154,6 +161,17 @@ private fun Header(game: GameViewModel) {
                     Chip(screen.title, game.screen == screen) { game.navigate(screen) }
                 }
             }
+        }
+        if (game.creating) {
+            Text(
+                stringResource(R.string.givens, game.givenCount),
+                Modifier.align(Alignment.End).padding(top = 2.dp, end = 4.dp),
+                color = colors.secondary,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+        } else if (game.screen == Screen.Play) {
+            Spacer(Modifier.height(4.dp))
         }
     }
 }

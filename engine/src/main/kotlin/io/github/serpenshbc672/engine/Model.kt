@@ -139,6 +139,12 @@ data class TechniqueCatalog(
 
 class EngineError(val code: String, val differences: List<Int> = emptyList()) : Exception(code)
 
+enum class BruteForceSolver(val key: String) {
+    Backtracking("backtracking"),
+    Dlx("dlx"),
+    Tdoku("tdoku"),
+}
+
 interface SudokuEngine {
     fun techniqueCatalog(): TechniqueCatalog
 
@@ -147,7 +153,7 @@ interface SudokuEngine {
 
     fun custom(clues: Int, seed: Long): Board
 
-    fun assess(grid: String): Assessment
+    fun assess(grid: String, solver: BruteForceSolver = BruteForceSolver.Dlx): Assessment
 
     fun generate(level: Level, seed: Long): Board
 
@@ -159,7 +165,12 @@ interface SudokuEngine {
 
     fun candidate(board: Board, cell: Int, digit: Int, remove: Boolean): Board
 
-    fun solveUnique(grid: String): String
+    fun solveUnique(grid: String, solver: BruteForceSolver = BruteForceSolver.Dlx): String
 
-    fun hints(board: Board, order: List<String>, all: Boolean = true): List<Suggestion>
+    fun hints(
+        board: Board,
+        order: List<String>,
+        all: Boolean = true,
+        solver: BruteForceSolver = BruteForceSolver.Dlx,
+    ): List<Suggestion>
 }

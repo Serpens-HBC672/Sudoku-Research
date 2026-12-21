@@ -7,7 +7,7 @@ use jni::{
 };
 use serde::Deserialize;
 use serde_json::{json, Value};
-use sudoku_core::{generate, techniques, Board, Check, Difficulty, Error, Grid};
+use sudoku_core::{generate, techniques, Board, BruteForceSolver, Check, Difficulty, Error, Grid};
 
 #[derive(Deserialize)]
 struct Position {
@@ -38,6 +38,8 @@ enum Command {
     },
     Assess {
         grid: String,
+        #[serde(default)]
+        solver: BruteForceSolver,
     },
     Generate {
         level: Difficulty,
@@ -63,11 +65,15 @@ enum Command {
     },
     Check {
         grid: String,
+        #[serde(default)]
+        solver: BruteForceSolver,
     },
     Hint {
         position: Position,
         order: Vec<String>,
         all: bool,
+        #[serde(default)]
+        solver: BruteForceSolver,
     },
 }
 
@@ -80,8 +86,8 @@ fn execute(command: Command) -> Result<Value, Error> {
             );
         }
         Command::Custom { clues, seed } => Board::new(sudoku_core::custom(clues, seed)?),
-        Command::Assess { grid } => {
-            return match techniques::evaluate(Grid::parse(&grid)?)? {
+        Command::Assess { grid, solver } => {
+            return match techniques::evaluate_with_solver(Grid::parse(&grid)?, solver)? {
                 techniques::Evaluation::Rated(report) => Ok(json!({"assessment":report})),
                 techniques::Evaluation::Multiple(differences) => {
                     Ok(json!({"error":"multiple","differences":differences}))
@@ -109,8 +115,8 @@ fn execute(command: Command) -> Result<Value, Error> {
             digit,
             remove,
         } => position.board()?.candidate(cell, digit, remove)?,
-        Command::Check { grid } => {
-            let (result, diffs) = sudoku_core::inspect(&Grid::parse(&grid)?)?;
+        Command::Check { grid, solver } => {
+            let (result, diffs) = solver.inspect(&Grid::parse(&grid)?)?;
             return match result {
                 Check::NoSolution => Err(Error::NoSolution),
                 Check::Multiple => Ok(json!({"error":"multiple","differences":diffs})),
@@ -121,11 +127,13 @@ fn execute(command: Command) -> Result<Value, Error> {
             position,
             order,
             all,
+            solver,
         } => {
-            let suggestions = techniques::hint(&position.board()?, &order, all)?
-                .into_iter()
-                .map(|(finding, next)| json!({"finding":finding,"after":next.snapshot()}))
-                .collect::<Vec<_>>();
+            let suggestions =
+                techniques::hint_with_solver(&position.board()?, &order, all, solver)?
+                    .into_iter()
+                    .map(|(finding, next)| json!({"finding":finding,"after":next.snapshot()}))
+                    .collect::<Vec<_>>();
             return Ok(json!({"suggestions":suggestions}));
         }
     };

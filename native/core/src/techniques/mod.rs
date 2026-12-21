@@ -14,11 +14,11 @@ use combinations::combinations;
 pub use gsp::Symmetry;
 
 use crate::board::{bit, cells, digits, units};
-use crate::{check, Board, Check, Error, Grid};
+use crate::{Board, BruteForceSolver, Check, Error, Grid};
 pub use proof::{
     LinkKind, Proof, ProofBranch, ProofContradiction, ProofGroup, ProofNode, ProofPath, ProofRole,
 };
-pub use rating::{assess, evaluate, Assessment, Evaluation};
+pub use rating::{assess, evaluate, evaluate_with_solver, Assessment, Evaluation};
 use serde::Serialize;
 
 #[derive(Clone, Copy)]
@@ -580,14 +580,34 @@ pub fn suggest(board: &Board, order: &[String]) -> Result<Vec<(Finding, Board)>,
 /// Stop on the first match for hints and automatic play. Only a technique list
 /// should pay the cost of running every finder.
 pub fn search(board: &Board, order: &[String], all: bool) -> Result<Vec<(Finding, Board)>, Error> {
-    scan(board, order, all, false)
+    search_with_solver(board, order, all, BruteForceSolver::default())
+}
+
+/// Run strict search with the given backend for the reference answer.
+pub fn search_with_solver(
+    board: &Board,
+    order: &[String],
+    all: bool,
+    solver: BruteForceSolver,
+) -> Result<Vec<(Finding, Board)>, Error> {
+    scan(board, order, all, false, solver)
 }
 
 /// Interactive mode may offer a correction or an explicitly identified reveal.
 /// A mixed technique list and logical assessment never include an answer reveal;
 /// selecting only the named search fallback is an explicit reveal request.
 pub fn hint(board: &Board, order: &[String], all: bool) -> Result<Vec<(Finding, Board)>, Error> {
-    scan(board, order, all, true)
+    hint_with_solver(board, order, all, BruteForceSolver::default())
+}
+
+/// Run interactive hints with the given backend for the reference answer.
+pub fn hint_with_solver(
+    board: &Board,
+    order: &[String],
+    all: bool,
+    solver: BruteForceSolver,
+) -> Result<Vec<(Finding, Board)>, Error> {
+    scan(board, order, all, true, solver)
 }
 
 fn scan(
@@ -595,6 +615,7 @@ fn scan(
     order: &[String],
     all: bool,
     interactive: bool,
+    solver: BruteForceSolver,
 ) -> Result<Vec<(Finding, Board)>, Error> {
     // Explicit reveals must validate the actual board. Only ordinary
     // interactive hints may reason on a temporary view to propose a fix.
@@ -603,7 +624,7 @@ fn scan(
     if !can_correct && !original.conflicts.is_empty() {
         return Err(Error::Conflict);
     }
-    let answer = match check(&original.givens)? {
+    let answer = match solver.check(&original.givens)? {
         Check::Unique(answer) => answer,
         Check::NoSolution => return Err(Error::NoSolution),
         Check::Multiple => return Err(Error::Multiple),

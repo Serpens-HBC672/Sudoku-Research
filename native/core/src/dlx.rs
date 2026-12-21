@@ -1,21 +1,10 @@
 //! Algorithm X with dancing links. Each row encodes (cell, digit) and covers
 //! one cell constraint and three unit/digit constraints. Stop at two solutions.
 use crate::board::{bit, units, Grid};
+use crate::brute_force::{Check, Solutions, MAX_SEARCH_NODES};
 use crate::Error;
 
-#[derive(Debug, PartialEq, Eq)]
-pub enum Check {
-    NoSolution,
-    Unique(Grid),
-    Multiple,
-}
-
-pub fn check(grid: &Grid) -> Result<Check, Error> {
-    inspect(grid).map(|(result, _)| result)
-}
-
-/// Retain only the differing cell indices, not both solutions.
-pub fn inspect(grid: &Grid) -> Result<(Check, Vec<usize>), Error> {
+pub(crate) fn inspect(grid: &Grid) -> Result<(Check, Vec<usize>), Error> {
     let (used, conflicts) = grid.constraints();
     if !conflicts.is_empty() {
         return Err(Error::Conflict);
@@ -37,7 +26,7 @@ pub fn inspect(grid: &Grid) -> Result<(Check, Vec<usize>), Error> {
     }
     let mut path = Grid::EMPTY;
     search.visit(&mut path)?;
-    Ok((search.result, search.differences))
+    Ok(search.solutions.finish())
 }
 
 const COLS: usize = 324;
@@ -56,8 +45,7 @@ struct Node {
 struct Cover {
     nodes: Vec<Node>,
     size: [usize; COLS + 1],
-    result: Check,
-    differences: Vec<usize>,
+    solutions: Solutions,
     remaining: usize,
 }
 
@@ -78,9 +66,8 @@ impl Cover {
         Self {
             nodes,
             size: [0; COLS + 1],
-            result: Check::NoSolution,
-            differences: vec![],
-            remaining: 2_000_000,
+            solutions: Solutions::new(),
+            remaining: MAX_SEARCH_NODES,
         }
     }
 
@@ -145,14 +132,7 @@ impl Cover {
         self.remaining = self.remaining.checked_sub(1).ok_or(Error::SearchLimit)?;
         let mut col = self.nodes[0].r;
         if col == 0 {
-            self.result = match self.result {
-                Check::NoSolution => Check::Unique(*path),
-                Check::Unique(first) => {
-                    self.differences = (0..81).filter(|&i| first.0[i] != path.0[i]).collect();
-                    Check::Multiple
-                }
-                Check::Multiple => Check::Multiple,
-            };
+            self.solutions.record(*path);
             return Ok(());
         }
         let mut c = self.nodes[col].r;
@@ -173,7 +153,7 @@ impl Cover {
                 j = self.nodes[j].r;
             }
             self.visit(path)?;
-            if self.result == Check::Multiple {
+            if self.solutions.is_multiple() {
                 return Ok(());
             }
             j = row.l;

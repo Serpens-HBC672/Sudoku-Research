@@ -1,5 +1,6 @@
 //! Seeded randomized MRV backtracking, independent from exact-cover validation.
 use crate::board::{bit, units, Grid, ALL};
+use crate::brute_force::{Check, Solutions, MAX_SEARCH_NODES};
 use crate::Error;
 use rand::{rngs::StdRng, seq::SliceRandom, SeedableRng};
 use serde::Deserialize;
@@ -44,7 +45,7 @@ fn dig(target: usize, rng: &mut StdRng) -> Result<Grid, Error> {
     positions.shuffle(rng);
     let mut solver = Search::new(&puzzle, order, positions);
     solver.visit(1);
-    puzzle = solver.first.ok_or(Error::SearchLimit)?;
+    puzzle = solver.solutions.unique().ok_or(Error::SearchLimit)?;
     positions.shuffle(rng);
     let mut removed = 0;
     for cell in positions {
@@ -64,6 +65,14 @@ fn dig(target: usize, rng: &mut StdRng) -> Result<Grid, Error> {
 
 /// Returns 0, 1 or 2 (at least two). A budget exhaustion never implies uniqueness.
 pub fn count_solutions(grid: &Grid) -> Result<u8, Error> {
+    Ok(solve(grid, 500_000)?.count())
+}
+
+pub(crate) fn inspect(grid: &Grid) -> Result<(Check, Vec<usize>), Error> {
+    Ok(solve(grid, MAX_SEARCH_NODES)?.finish())
+}
+
+fn solve(grid: &Grid, budget: usize) -> Result<Solutions, Error> {
     if !grid.constraints().1.is_empty() {
         return Err(Error::Conflict);
     }
@@ -72,11 +81,12 @@ pub fn count_solutions(grid: &Grid) -> Result<u8, Error> {
         [1, 2, 3, 4, 5, 6, 7, 8, 9],
         std::array::from_fn(|i| i),
     );
+    search.budget = budget;
     search.visit(2);
     if search.budget == 0 {
         return Err(Error::SearchLimit);
     }
-    Ok(search.found)
+    Ok(search.solutions)
 }
 
 struct Search {
@@ -84,8 +94,7 @@ struct Search {
     used: [u16; 27],
     order: [u8; 9],
     positions: [usize; 81],
-    first: Option<Grid>,
-    found: u8,
+    solutions: Solutions,
     budget: usize,
 }
 impl Search {
@@ -95,8 +104,7 @@ impl Search {
             used: grid.constraints().0,
             order,
             positions,
-            first: None,
-            found: 0,
+            solutions: Solutions::new(),
             budget: 500_000,
         }
     }
@@ -126,8 +134,7 @@ impl Search {
             }
         }
         let Some((i, options)) = best else {
-            self.found += 1;
-            self.first.get_or_insert(self.grid);
+            self.solutions.record(self.grid);
             return;
         };
         for d in self.order {
@@ -143,7 +150,7 @@ impl Search {
                 self.used[u] &= !bit(d);
             }
             self.grid.0[i] = 0;
-            if self.found >= limit || self.budget == 0 {
+            if self.solutions.count() >= limit || self.budget == 0 {
                 break;
             }
         }

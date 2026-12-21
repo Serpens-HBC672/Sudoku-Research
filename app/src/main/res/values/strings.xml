@@ -135,4 +135,24 @@
     <string name="kite">Two-String Kite（双线风筝）</string>
     <string name="advanced_reveal">进阶提示</string>
     <string name="brute_force_help">找不到逻辑技巧时，手动提示可预览一格答案，再由你确认填入。自动推理和难度测评仍只走逻辑步骤。</string>
+    <string name="brute_force_settings">暴力求解方法设置</string>
+    <string name="solver_backtracking">Backtracking（回溯）</string>
+    <string name="solver_dlx">DLX（默认）</string>
+    <string name="solver_tdoku">Tdoku（DPLL）</string>
+    <string name="solver_usage">用于查看答案、手动提示的揭晓和自建题的唯一解校验。</string>
+    <string name="solver_backtracking_details">优先挑选候选数最少的空格，依次试填。遇到矛盾就退回上一个选择，直到能判断是无解、唯一解还是多解。</string>
+    <string name="solver_dlx_details">把数独转换为精确覆盖问题。每种填法同时满足格、行、列和宫的约束。Dancing Links 在搜索时高效地移除或恢复这些选择。</string>
+    <string name="tdoku_details_title">Tdoku 求解器详情</string>
+    <string name="tdoku_algorithm_title">数独专用的 DPLL</string>
+    <string name="tdoku_algorithm_details">通用 SAT 求解器通常接收由布尔变量和子句组成的输入。Tdoku 直接用数独的宫和带区表示约束。在每个横向或纵向带区，同一个数字只能以六种排列之一出现在三个宫里。求解器在这些排列上做传播和二分搜索。</string>
+    <string name="tdoku_simd_title">三格组与 128 位 SIMD</string>
+    <string name="tdoku_simd_details">Triad 是宫内同一行或列的三格。求解器用位掩码在三格组与带区之间传递候选。在支持的平台上，Rust 实现用 SSE2 或 NEON 一次处理八个 16 位掩码。其他平台使用标量实现。</string>
+    <string name="tdoku_source_title">开源项目与许可</string>
+    <string name="tdoku_source_details">基于 Tom Dillon 的 Tdoku 项目，采用 BSD 2-Clause 许可证。上游求解器位于 src/solver_dpll_triad_simd.cc。</string>
+    <string name="tdoku_repository_link">查看 Tdoku GitHub 仓库</string>
+    <string name="tdoku_source_link">查看上游求解器源码</string>
+    <string name="tdoku_license_link">查看 BSD 2-Clause 许可证</string>
+    <string name="tdoku_show_license">展开随应用附带的许可证</string>
+    <string name="tdoku_hide_license">收起许可证全文</string>
+    <string name="settings_back">返回上一级设置</string>
 </resources>

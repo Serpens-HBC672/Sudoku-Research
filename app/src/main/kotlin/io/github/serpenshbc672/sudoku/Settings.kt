@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun Settings(game: GameViewModel) {
+fun Settings(game: GameViewModel, openSolverSettings: () -> Unit) {
     var sorting by remember { mutableStateOf(false) }
     Section(stringResource(R.string.appearance)) {
         Row {
@@ -66,6 +66,7 @@ fun Settings(game: GameViewModel) {
             color = colors.onSurfaceVariant,
         )
     }
+    SolverSettingsEntry(game.bruteForceSolver, openSolverSettings)
     Section(stringResource(R.string.more_settings)) {
         Setting(stringResource(R.string.performance), stringResource(R.string.performance_help)) {
             Toggle(stringResource(R.string.performance), game.monitor, game::monitorPerformance)

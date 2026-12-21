@@ -1,4 +1,4 @@
-use super::{Board, Check, Error, Grid, Technique, REGISTRY};
+use super::{Board, BruteForceSolver, Check, Error, Grid, Technique, REGISTRY};
 use serde::Serialize;
 use std::collections::BTreeMap;
 
@@ -121,7 +121,12 @@ impl Assessment {
 /// Replay from original clues in stable ascending rating order. Both scores
 /// describe this same verified trace, independently of hint preferences.
 pub fn evaluate(grid: Grid) -> Result<Evaluation, Error> {
-    let (result, differences) = crate::inspect(&grid)?;
+    evaluate_with_solver(grid, BruteForceSolver::default())
+}
+
+/// Use the selected solver to check uniqueness before replaying logical steps.
+pub fn evaluate_with_solver(grid: Grid, solver: BruteForceSolver) -> Result<Evaluation, Error> {
+    let (result, differences) = solver.inspect(&grid)?;
     let answer = match result {
         Check::Unique(solution) => solution,
         Check::NoSolution => return Err(Error::NoSolution),

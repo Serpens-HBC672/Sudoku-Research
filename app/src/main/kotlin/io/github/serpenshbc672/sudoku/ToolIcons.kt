@@ -22,6 +22,7 @@ enum class Glyph(val labelId: Int) {
     Copy(R.string.copy),
     Close(R.string.clear_text),
     Help(R.string.help),
+    Details(R.string.help),
     Grip(R.string.drag),
 }
 
@@ -171,6 +172,11 @@ fun Symbol(glyph: Glyph) {
                         ink,
                         style = pen,
                     )
+                    drawCircle(ink, 1.15f, Offset(12f, 16.7f))
+                }
+                Glyph.Details -> {
+                    drawCircle(ink, 9f, Offset(12f, 12f), style = pen)
+                    line(12f, 7f, 12f, 13f)
                     drawCircle(ink, 1.15f, Offset(12f, 16.7f))
                 }
                 Glyph.Grip ->

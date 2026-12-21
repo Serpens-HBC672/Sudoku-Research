@@ -51,6 +51,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     var bruteForce by mutableStateOf(initial?.bruteForce ?: true)
         private set
 
+    var bruteForceSolver by mutableStateOf(
+        store.getString("bruteForceSolver", null)?.let { key ->
+            BruteForceSolver.entries.firstOrNull { it.key == key }
+        } ?: BruteForceSolver.Dlx
+    )
+        private set
+
     var interval by
         mutableIntStateOf((initial?.intervalMs ?: 3000).coerceIn(MIN_STEP_MS, MAX_STEP_MS))
         private set
@@ -77,6 +84,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private var draft by mutableStateOf<Timeline?>(null)
     var screen by mutableStateOf(Screen.Play)
         private set
+
+    internal var solverSettingsPage by mutableStateOf<SolverSettingsPage?>(null)
 
     val creating
         get() = screen == Screen.Create
@@ -324,6 +333,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (creating) draftSelection = selected
         if (screen == Screen.Play) playSelection = selected
         screen = to
+        solverSettingsPage = null
         selected = if (creating) draftSelection else playSelection
         tool = Tool.Entry
     }
@@ -468,8 +478,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 )
             return@launchRequest
         }
+        val solver = bruteForceSolver
         measure {
-            feedback = Feedback(report = withContext(Dispatchers.Default) { engine.assess(grid) })
+            val report = withContext(Dispatchers.Default) { engine.assess(grid, solver) }
+            feedback = Feedback(report = report)
             validated = true
         }
     }
@@ -519,8 +531,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         }
         dismissPreview()
         val givens = play!!.now.givens
+        val solver = bruteForceSolver
         launchRequest {
-            solution = withContext(Dispatchers.Default) { engine.solveUnique(givens) }
+            solution = withContext(Dispatchers.Default) { engine.solveUnique(givens, solver) }
             resumeAfterAnswer = timing
             pauseTimer()
         }
@@ -567,14 +580,15 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val keys = hintOrder
         val all = listHints
         val allowReveal = bruteForce
+        val solver = if (allowReveal) bruteForceSolver else BruteForceSolver.Dlx
         launchRequest {
             val steps =
                 withContext(Dispatchers.Default) {
-                    val found = engine.hints(history.now, keys, all)
+                    val found = engine.hints(history.now, keys, all, solver)
                     val available =
                         if (all && allowReveal && found.isEmpty()) {
                             // Match the existing interactive correction/reveal rules.
-                            engine.hints(history.now, keys, all = false)
+                            engine.hints(history.now, keys, all = false, solver = solver)
                         } else found
                     available.mapNotNull { item ->
                         when {
@@ -726,6 +740,11 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun allowBruteForce(value: Boolean) {
         bruteForce = value
         save()
+    }
+
+    fun chooseBruteForceSolver(value: BruteForceSolver) {
+        bruteForceSolver = value
+        store.edit { putString("bruteForceSolver", value.key) }
     }
 
     fun resetOrder() {
