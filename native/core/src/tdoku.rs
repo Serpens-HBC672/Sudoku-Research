@@ -53,7 +53,7 @@ pub(crate) fn inspect(grid: &Grid) -> Result<(Check, Vec<usize>), Error> {
     };
     let mut solutions = Solutions::new();
     let mut remaining = MAX_SEARCH_NODES;
-    state.visit(&mut solutions, &mut remaining)?;
+    state.visit((1 << 15) - 1, &mut solutions, &mut remaining)?;
     Ok(solutions.finish())
 }
 
@@ -88,6 +88,15 @@ const TRIADS: [Triads; 6] = {
     bands
 };
 
+// Worklist bits 0..9 are boxes; bits 9..15 are bands and stacks.
+const fn band_bit(band: usize) -> u16 {
+    1 << (9 + band)
+}
+
+const fn box_dependencies(box_index: usize) -> u16 {
+    (1 << box_index) | band_bit(box_index / 3) | band_bit(3 + box_index % 3)
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct State {
     candidates: [u16; 81],
@@ -98,8 +107,9 @@ struct State {
 }
 
 impl State {
-    fn propagate_box(&mut self, box_id: usize) -> bool {
-        let box_cells = cells(box_id);
+    fn propagate_box(&mut self, box_index: usize, dirty: &mut u16) -> bool {
+        let box_cells = cells(box_index + 18);
+        let mut changed = false;
         let mut fixed = 0;
         for cell in box_cells {
             let mask = self.candidates[cell];
@@ -119,6 +129,7 @@ impl State {
         for cell in box_cells {
             let mask = &mut self.candidates[cell];
             if !mask.is_power_of_two() {
+                changed |= *mask & fixed != 0;
                 *mask &= !fixed;
                 if *mask == 0 {
                     return false;
@@ -138,13 +149,17 @@ impl State {
                 if !required.is_power_of_two() {
                     return false;
                 }
+                changed |= *mask != required;
                 *mask = required;
             }
+        }
+        if changed {
+            *dirty |= box_dependencies(box_index);
         }
         true
     }
 
-    fn propagate_band(&mut self, band: usize) -> bool {
+    fn propagate_band(&mut self, band: usize, dirty: &mut u16) -> bool {
         let triads = &TRIADS[band];
         let mut allowed = triads.map(|peer| {
             peer.map(|line| {
@@ -153,60 +168,88 @@ impl State {
         });
         let configs = &mut self.bands[band];
         restrict_configs(configs, &allowed);
-        let possible = positive_triads(configs);
+        if configs.iter().fold(0, |union, mask| union | mask) != ALL {
+            return false;
+        }
+        let mut possible = positive_triads(configs);
 
         // A triad contains three distinct digits. If just three remain
         // possible, each must occur in that triad and nowhere else in its box.
-        for (peer, lines) in possible.iter().enumerate() {
+        let mut has_required = false;
+        for (peer, &[a, b, c]) in possible.iter().enumerate() {
             let mut required = [0; 3];
-            for (line, &mask) in lines.iter().enumerate() {
+            for (line, mask) in [a, b, c].into_iter().enumerate() {
                 match mask.count_ones() {
                     0..=2 => return false,
                     3 => required[line] = mask,
                     _ => {}
                 }
             }
-            for line in 0..3 {
-                allowed[peer][line] =
-                    lines[line] & !(required[(line + 1) % 3] | required[(line + 2) % 3]);
+            let [x, y, z] = required;
+            has_required |= (x | y | z) != 0;
+            allowed[peer] = [a & !(y | z), b & !(x | z), c & !(x | y)];
+        }
+        if has_required {
+            let before = *configs;
+            restrict_configs(configs, &allowed);
+            if *configs != before {
+                if configs.iter().fold(0, |union, mask| union | mask) != ALL {
+                    return false;
+                }
+                possible = positive_triads(configs);
             }
         }
-        restrict_configs(configs, &allowed);
-        if configs.iter().fold(0, |union, mask| union | mask) != ALL {
-            return false;
-        }
 
-        let possible = positive_triads(configs);
         for (peer, lines) in triads.iter().enumerate() {
+            let mut changed = false;
             for (line, triad_cells) in lines.iter().enumerate() {
+                let keep = possible[peer][line];
                 for &cell in triad_cells {
-                    self.candidates[cell] &= possible[peer][line];
-                    if self.candidates[cell] == 0 {
+                    let mask = &mut self.candidates[cell];
+                    let next = *mask & keep;
+                    if next == 0 {
                         return false;
                     }
+                    changed |= next != *mask;
+                    *mask = next;
                 }
+            }
+            if changed {
+                let box_index = if band < 3 {
+                    band * 3 + peer
+                } else {
+                    peer * 3 + band - 3
+                };
+                *dirty |= box_dependencies(box_index);
             }
         }
         true
     }
 
-    fn propagate(&mut self) -> bool {
-        loop {
-            let before = *self;
-            if !(18..27).all(|box_id| self.propagate_box(box_id))
-                || !(0..6).all(|band| self.propagate_band(band))
-            {
+    fn propagate(&mut self, mut dirty: u16) -> bool {
+        while dirty != 0 {
+            let constraint = dirty.trailing_zeros() as usize;
+            dirty &= dirty - 1;
+            let valid = if constraint < 9 {
+                self.propagate_box(constraint, &mut dirty)
+            } else {
+                self.propagate_band(constraint - 9, &mut dirty)
+            };
+            if !valid {
                 return false;
             }
-            if *self == before {
-                return true;
-            }
         }
+        true
     }
 
-    fn visit(&mut self, solutions: &mut Solutions, remaining: &mut usize) -> Result<(), Error> {
+    fn visit(
+        &mut self,
+        dirty: u16,
+        solutions: &mut Solutions,
+        remaining: &mut usize,
+    ) -> Result<(), Error> {
         *remaining = remaining.checked_sub(1).ok_or(Error::SearchLimit)?;
-        if !self.propagate() {
+        if !self.propagate(dirty) {
             return Ok(());
         }
 
@@ -249,10 +292,10 @@ impl State {
                 *config &= !digit;
             }
         }
-        assigned.visit(solutions, remaining)?;
+        assigned.visit(band_bit(band), solutions, remaining)?;
         if !solutions.is_multiple() {
             self.bands[band][permutation] &= !digit;
-            self.visit(solutions, remaining)?;
+            self.visit(band_bit(band), solutions, remaining)?;
         }
         Ok(())
     }
