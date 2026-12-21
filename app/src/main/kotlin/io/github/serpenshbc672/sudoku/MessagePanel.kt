@@ -101,7 +101,10 @@ fun MessagePanel(game: GameViewModel) {
     val frame =
         if (game.screen == Screen.Play && !game.lobby) Modifier.height(152.dp)
         else Modifier.heightIn(min = 52.dp, max = 240.dp)
-    val scroll = key(hint, game.lastStep, game.feedback, game.solution) { rememberScrollState() }
+    val scroll = rememberScrollState()
+    LaunchedEffect(hint, game.lastStep, game.feedback, game.solution) {
+        scroll.scrollTo(0)
+    }
     // Direct drags can continue onto the page at an edge. A message fling
     // ends there, so its remaining distance and velocity stay inside the panel.
     val scrollBoundary = remember(scroll) {

@@ -40,73 +40,75 @@ fun OrderDialog(game: GameViewModel, dismiss: () -> Unit) {
     val screen = LocalConfiguration.current
     val width = (screen.screenWidthDp * .92f).coerceAtMost(570f).dp
     val height = (screen.screenHeightDp * .82f).coerceAtMost(700f).dp
+    val key = target
+    // Reuse the window while moving between the list and the position editor.
     Dialog(
-        onDismissRequest = dismiss,
+        onDismissRequest = { if (target == null) dismiss() else target = null },
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Surface(
-            Modifier.width(width).height(height),
+            Modifier.width(width).then(if (key == null) Modifier.height(height) else Modifier),
             shape = MaterialTheme.shapes.extraLarge,
             color = colors.surface,
         ) {
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Text(
-                    stringResource(R.string.technique_order),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                Text(
-                    stringResource(R.string.drag_help),
-                    color = colors.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                ReorderList(
-                    game.order,
-                    state,
-                    Modifier.weight(1f),
-                    game::move,
-                    ratings = game.techniqueRatings,
-                    bruteForce = game.bruteForce,
-                ) { target = it }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(game::resetOrder) { Text(stringResource(R.string.reset_order)) }
-                    TextButton(dismiss) { Text(stringResource(R.string.done)) }
+                if (key == null) {
+                    Text(
+                        stringResource(R.string.technique_order),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    Text(
+                        stringResource(R.string.drag_help),
+                        color = colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    ReorderList(
+                        game.order,
+                        state,
+                        Modifier.weight(1f),
+                        game::move,
+                        ratings = game.techniqueRatings,
+                        bruteForce = game.bruteForce,
+                    ) {
+                        target = it
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        TextButton(game::resetOrder) { Text(stringResource(R.string.reset_order)) }
+                        TextButton(dismiss) { Text(stringResource(R.string.done)) }
+                    }
+                } else {
+                    var number by remember(key) { mutableStateOf("") }
+                    val destination = number.toIntOrNull()?.takeIf { it in 1..game.order.size }
+                    val move: () -> Unit = {
+                        if (destination != null) {
+                            game.move(game.order.indexOf(key), destination - 1)
+                            target = null
+                        }
+                    }
+                    Text(techniqueName(key), style = MaterialTheme.typography.titleLarge)
+                    OutlinedTextField(
+                        number,
+                        { number = it.filter(Char::isDigit).take(5) },
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        label = { Text(stringResource(R.string.move_to, game.order.size)) },
+                        singleLine = true,
+                        keyboardOptions =
+                            KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { move() }),
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton({ target = null }) { Text(stringResource(R.string.cancel)) }
+                        TextButton(
+                            move,
+                            enabled = destination != null,
+                            colors = textActionColors(),
+                        ) {
+                            Text(stringResource(R.string.move))
+                        }
+                    }
                 }
             }
         }
-    }
-    target?.let { key ->
-        var number by remember(key) { mutableStateOf("") }
-        val destination = number.toIntOrNull()?.takeIf { it in 1..game.order.size }
-        val move: () -> Unit = {
-            if (destination != null) {
-                game.move(game.order.indexOf(key), destination - 1)
-                target = null
-            }
-        }
-        AlertDialog(
-            onDismissRequest = { target = null },
-            title = { Text(techniqueName(key)) },
-            text = {
-                OutlinedTextField(
-                    number,
-                    { number = it.filter(Char::isDigit).take(5) },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.move_to, game.order.size)) },
-                    singleLine = true,
-                    keyboardOptions =
-                        KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { move() }),
-                )
-            },
-            confirmButton = {
-                TextButton(move, enabled = destination != null, colors = textActionColors()) {
-                    Text(stringResource(R.string.move))
-                }
-            },
-            dismissButton = {
-                TextButton({ target = null }) { Text(stringResource(R.string.cancel)) }
-            },
-        )
     }
 }
 
