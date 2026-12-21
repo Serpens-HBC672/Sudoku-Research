@@ -212,11 +212,11 @@ fn custom_counts_and_advanced_order() {
         .filter(|k| previous.iter().any(|old| old == k))
         .collect();
     assert_eq!(legacy.first(), Some(&"fireworks"));
-    assert_eq!(legacy.last(), Some(&"hiddenSingle"));
+    assert_eq!(legacy.last(), Some(&"nakedSingle"));
     assert_eq!(full.first(), Some(&"dynamicChain"));
     assert_eq!(
         full[full.len() - 3..],
-        ["hiddenSingle", "fullHouse", "bruteForce"]
+        ["nakedSingle", "fullHouse", "bruteForce"]
     );
     let (_, differences) = sudoku_core::inspect(&Grid::EMPTY).unwrap();
     assert!(!differences.is_empty());
