@@ -1,6 +1,8 @@
 package io.github.serpenshbc672.sudoku
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,13 +24,10 @@ fun Settings(game: GameViewModel, openSolverSettings: () -> Unit) {
             }
         }
     }
+    // LanguageSettingsEntry(currentLanguage, openLanguageSettings)
     Section(stringResource(R.string.hint_settings)) {
-        Setting(stringResource(R.string.advanced), stringResource(R.string.advanced_help)) {
-            Toggle(stringResource(R.string.advanced), game.advanced, game::preferAdvanced)
-        }
-        Setting(stringResource(R.string.list_hints), stringResource(R.string.list_help)) {
-            Toggle(stringResource(R.string.list_hints), game.listHints) { game.toggleList() }
-        }
+        HintModeSettings(game.hintMode, game::setHintMode)
+        HorizontalDivider()
         Setting(techniqueName("bruteForce"), stringResource(R.string.brute_force_help)) {
             Toggle(techniqueName("bruteForce"), game.bruteForce, game::allowBruteForce)
         }
@@ -81,6 +80,46 @@ fun Settings(game: GameViewModel, openSolverSettings: () -> Unit) {
         }
     }
     if (sorting) OrderDialog(game) { sorting = false }
+}
+
+@Composable
+private fun HintModeSettings(selected: HintMode, onSelect: (HintMode) -> Unit) {
+    Text(
+        stringResource(R.string.hint_mode),
+        Modifier.semantics { heading() },
+        style = MaterialTheme.typography.titleSmall,
+    )
+    Column(Modifier.selectableGroup()) {
+        HintMode.entries.forEachIndexed { index, mode ->
+            if (index > 0) HorizontalDivider(color = colors.outlineVariant)
+            HintModeOption(mode, selected == mode) { onSelect(mode) }
+        }
+    }
+}
+
+@Composable
+private fun HintModeOption(mode: HintMode, selected: Boolean, onSelect: () -> Unit) {
+    val title = stringResource(mode.titleId)
+    Setting(title, stringResource(mode.helpId)) {
+        Row(
+            Modifier.fillMaxWidth()
+                .selectable(selected, role = Role.RadioButton, onClick = onSelect)
+                .heightIn(min = 56.dp)
+                .padding(top = 6.dp, bottom = 6.dp, end = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, fontSize = 15.sp)
+                Text(
+                    stringResource(mode.summaryId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+            RadioButton(selected = selected, onClick = null)
+        }
+    }
 }
 
 @Composable

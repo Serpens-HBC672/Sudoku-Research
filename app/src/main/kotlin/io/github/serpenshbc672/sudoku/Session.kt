@@ -1,6 +1,7 @@
 package io.github.serpenshbc672.sudoku
 
 import android.app.UiModeManager
+import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import io.github.serpenshbc672.engine.Board
 import io.github.serpenshbc672.engine.Level
@@ -23,6 +24,16 @@ enum class ThemeChoice(val titleId: Int) {
     System(R.string.follow_system),
     Light(R.string.light),
     Dark(R.string.dark),
+}
+
+internal enum class HintMode(
+    @StringRes val titleId: Int,
+    @StringRes val summaryId: Int,
+    @StringRes val helpId: Int,
+) {
+    Regular(R.string.regular_hint, R.string.regular_hint_summary, R.string.regular_hint_help),
+    Advanced(R.string.advanced, R.string.advanced_summary, R.string.advanced_help),
+    List(R.string.list_hints, R.string.list_summary, R.string.list_help),
 }
 
 /** History is per screen and bounded. Only the current position goes to storage. */
@@ -60,6 +71,7 @@ data class SavedSession(
     val intervalMs: Int = 3000,
     val bruteForce: Boolean = true,
     val customTechniqueOrder: Boolean = false,
+    val advancedHints: Boolean = false,
 )
 
 internal fun launchMode(choice: ThemeChoice) =

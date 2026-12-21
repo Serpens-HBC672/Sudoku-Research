@@ -45,7 +45,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             if (creating) editorFeedback = value else playFeedback = value
         }
 
-    var advanced by mutableStateOf(false)
+    internal var hintMode by mutableStateOf(HintMode.Regular)
         private set
 
     var bruteForce by mutableStateOf(initial?.bruteForce ?: true)
@@ -193,9 +193,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         )
         private set
 
-    var listHints by mutableStateOf(false)
-        private set
-
     var order by mutableStateOf<List<String>>(emptyList())
         private set
 
@@ -279,7 +276,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             elapsed = saved.seconds * 1000
             accumulated = elapsed
             candidates = saved.candidates
-            listHints = saved.listHints
+            hintMode =
+                when {
+                    saved.listHints -> HintMode.List
+                    saved.advancedHints -> HintMode.Advanced
+                    else -> HintMode.Regular
+                }
         } else {
             val empty = withContext(Dispatchers.Default) { engine.load(emptyGrid, draft = true) }
             play = Timeline(empty)
@@ -301,13 +303,14 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 candidates,
                 theme,
                 order,
-                listHints,
+                listHints = hintMode == HintMode.List,
                 custom = custom,
                 bindings = if (rememberKeys) bindings else emptyMap(),
                 rememberKeys = rememberKeys,
                 intervalMs = interval,
                 bruteForce = bruteForce,
                 customTechniqueOrder = order != defaults,
+                advancedHints = hintMode == HintMode.Advanced,
             )
         store.edit { putString("session", Json.encodeToString(state)) }
     }
@@ -566,7 +569,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private val hintOrder
-        get() = if (advanced) advancedOrder else order
+        get() = if (hintMode == HintMode.Advanced) advancedOrder else order
 
     fun hint() {
         if (busy || lobby || creating || solution != null || auto || choices.isNotEmpty()) return
@@ -578,7 +581,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         dismissPreview()
         tool = Tool.Entry
         val keys = hintOrder
-        val all = listHints
+        val all = hintMode == HintMode.List
         val allowReveal = bruteForce
         val solver = if (allowReveal) bruteForceSolver else BruteForceSolver.Dlx
         launchRequest {
@@ -702,9 +705,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         save()
     }
 
-    fun preferAdvanced(value: Boolean) {
-        advanced = value
-        if (value) listHints = false
+    internal fun setHintMode(mode: HintMode) {
+        if (hintMode == mode) return
+        hintMode = mode
         save()
     }
 
@@ -728,12 +731,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun bind(action: String, key: String?) {
         bindings = if (key == null) bindings - action else bindings + (action to key)
-        save()
-    }
-
-    fun toggleList() {
-        if (!listHints) advanced = false
-        listHints = !listHints
         save()
     }
 
