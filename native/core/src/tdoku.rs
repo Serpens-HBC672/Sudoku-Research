@@ -31,10 +31,18 @@ use crate::board::{bit, cells, digits, units, Grid, ALL};
 use crate::brute_force::{Check, Solutions, MAX_SEARCH_NODES};
 use crate::Error;
 mod simd;
+#[cfg(target_arch = "x86_64")]
+mod packed;
 
 const INITIAL_CONFIGS: [u16; 8] = [ALL, ALL, ALL, ALL, ALL, ALL, 0, 0];
 
 pub(crate) fn inspect(grid: &Grid) -> Result<(Check, Vec<usize>), Error> {
+    #[cfg(target_arch = "x86_64")]
+    if is_x86_feature_detected!("avx2") && is_x86_feature_detected!("popcnt") {
+        // SAFETY: both CPU features required by the packed backend were checked.
+        return unsafe { packed::inspect(grid) };
+    }
+
     let (used, conflicts) = grid.constraints();
     if !conflicts.is_empty() {
         return Err(Error::Conflict);
