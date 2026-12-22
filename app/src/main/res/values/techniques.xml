@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="technique_full_house">Full House（行、列或宫的最后一格）</string>
     <string name="technique_jellyfish">Jellyfish（水母）</string>
     <string name="technique_almost_pair">Almost Pair（近似数对）</string>

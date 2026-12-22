@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="proof_base">基础结构</string>
     <string name="proof_cover">覆盖区域</string>
     <string name="proof_bridge">连接候选</string>

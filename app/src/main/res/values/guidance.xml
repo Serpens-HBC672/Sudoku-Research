@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="library_error">无法加载计算库，请检查安装包与设备架构。</string>
     <string name="draft_empty">还没有填任何数字，先放几个已知数再校验吧。</string>
     <string name="draft_map_first">盘面是空的，但下面的字符串框里有内容。先点「字符串转为盘面」把它映射上去，再校验。</string>

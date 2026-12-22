@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="app_name">数独</string>
     <string name="launcher_name">数独·原生</string>
     <string name="launcher_debug_name">数独·测试</string>

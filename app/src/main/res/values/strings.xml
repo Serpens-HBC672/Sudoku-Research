@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="cell_empty">空格</string>
     <string name="cell_given">已知数 %1$s</string>
     <string name="cell_digit">数字 %1$s</string>
