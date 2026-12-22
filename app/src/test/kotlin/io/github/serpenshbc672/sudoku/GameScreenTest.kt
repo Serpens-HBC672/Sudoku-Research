@@ -433,6 +433,8 @@ class GameScreenTest {
         ui.onNodeWithText("确定").performClick()
         press("提示")
         pickTechnique(R.string.kite)
+        // Bring the panel into the page viewport before scrolling inside it.
+        ui.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).performScrollTo()
         press("查看推理细节")
         ui.onAllNodes(hasText("（强链）", substring = true)).assertCountEquals(2)
         ui.onAllNodes(hasText("（弱链）", substring = true)).assertCountEquals(1)
