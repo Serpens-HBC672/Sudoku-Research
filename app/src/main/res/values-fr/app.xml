@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Sudoku</string>
+    <string name="launcher_name">Sudoku · Natif</string>
+    <string name="launcher_debug_name">Sudoku · Test</string>
+    <string name="settings_language">Langue</string>
+    <string name="language_follow_system">Suivre la langue du système</string>
+    <string name="cell_description">%1$s, %2$s</string>
+</resources>

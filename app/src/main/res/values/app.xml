@@ -1,6 +1,10 @@
 <resources>
     <string name="app_name">数独</string>
     <string name="launcher_name">数独·原生</string>
+    <string name="launcher_debug_name">数独·测试</string>
+    <string name="settings_language">语言</string>
+    <string name="language_follow_system">跟随系统语言</string>
+    <string name="cell_description">%1$s %2$s</string>
     <style name="Base.Sudoku" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:windowBackground">@color/canvas</item>

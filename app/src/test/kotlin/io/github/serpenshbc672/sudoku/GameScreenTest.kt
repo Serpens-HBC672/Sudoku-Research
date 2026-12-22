@@ -35,7 +35,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w390dp-h850dp-xhdpi")
+@Config(sdk = [34], qualifiers = "zh-rCN-w390dp-h850dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class GameScreenTest {
     @get:Rule(order = 0)
@@ -82,7 +82,7 @@ class GameScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w390dp-h850dp-night-xhdpi")
+    @Config(qualifiers = "zh-rCN-w390dp-h850dp-night-xhdpi")
     fun appearancePersistsUntilAnotherChoiceEvenOnKeyReset() {
         press("设置")
         ui.onNodeWithText("跟随系统").assertIsSelected()

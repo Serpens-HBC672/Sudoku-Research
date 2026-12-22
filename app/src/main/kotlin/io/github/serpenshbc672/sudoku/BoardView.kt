@@ -245,6 +245,7 @@ fun BoardView(
                                     stringResource(R.string.cell_given, grid[i])
                                 else -> stringResource(R.string.cell_digit, grid[i])
                             }
+                        val description = stringResource(R.string.cell_description, coordinates[i], value)
                         val visible = visibleMasks[i]
                         val cue =
                             if (grid[i] != '0' || solution != null) null
@@ -261,7 +262,7 @@ fun BoardView(
                             Modifier.weight(1f)
                                 .fillMaxHeight()
                                 .semantics {
-                                    contentDescription = "${coordinates[i]} $value"
+                                    contentDescription = description
                                     if (solution == null && i in board.conflicts)
                                         error(conflictLabel)
                                     if (cue != null) stateDescription = cue

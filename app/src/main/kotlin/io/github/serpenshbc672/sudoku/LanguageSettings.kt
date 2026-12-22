@@ -1,14 +1,5 @@
 package io.github.serpenshbc672.sudoku
 
-/*
- * UI draft for the app-language implementation.
- *
- * Use the Settings.kt entry below Appearance to open a sibling of the solver settings page.
- * Route both the header and Android Back to the settings landing page.
- * Add the settings_language resource and share SettingsPageHeader from SolverSettings.kt.
- * Pass only supported locales, with names shown in their own language (e.g. 简体中文, English,
- * 日本語, Français). Resolve the current option and apply/persist changes in the locale layer.
- *
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -25,7 +16,9 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-internal data class LanguageOption(val tag: String, val nativeName: String)
+@Composable
+private fun LanguageOption.displayName(): String =
+    nativeName ?: stringResource(R.string.language_follow_system)
 
 @Composable
 internal fun LanguageSettingsEntry(currentLanguage: LanguageOption, open: () -> Unit) {
@@ -39,7 +32,7 @@ internal fun LanguageSettingsEntry(currentLanguage: LanguageOption, open: () -> 
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    currentLanguage.nativeName,
+                    currentLanguage.displayName(),
                     color = colors.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -74,7 +67,7 @@ internal fun LanguageSettings(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(language.nativeName, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                        Text(language.displayName(), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                         RadioButton(selected = selected, onClick = null)
                     }
                 }
@@ -82,4 +75,3 @@ internal fun LanguageSettings(
         }
     }
 }
- */
