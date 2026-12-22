@@ -1,5 +1,7 @@
 # Sudoku · Android 原生数独求解工具
 
+> **Research report:** [Five Extreme Sudoku Puzzles, Sudoku Studio, and the Limits of Forcing-Chain Claims](SUDOKU-SOLVER-RESEARCH.md) — reproducible solver comparisons, technique-definition boundaries, and the rationale for this project's AI-assisted research standards.
+
 **协作者和 AI 编码助手请先读 [总需求和下一步的计划](总需求和下一步的计划.md)。** Rust 技巧的正确性验证和 Android 接入分开评审。
 
 应用使用 Kotlin 和 Jetpack Compose，计算由 Rust 通过 JNI 提供。支持 Android 7.0 及以上的 arm64-v8a、x86_64 设备，运行时可离线使用。
