@@ -410,7 +410,7 @@ class GameScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w850dp-h390dp-land-xhdpi")
+    @Config(qualifiers = "zh-rCN-w850dp-h390dp-land-xhdpi")
     fun landscapeHasGridAndControls() {
         waitFor(hasText("做题"))
         generateFromLobby()
