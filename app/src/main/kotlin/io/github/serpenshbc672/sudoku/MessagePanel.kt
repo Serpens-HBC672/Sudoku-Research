@@ -148,6 +148,8 @@ fun MessagePanel(game: GameViewModel, maxHeight: Dp) {
         Row(
             Modifier.drawBehind { drawRect(ink.foreground, size = Size(3.dp.toPx(), size.height)) }
                 .padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 8.dp)
+                .nestedScroll(scrollBoundary)
+                .verticalScroll(scroll)
         ) {
             Text(
                 "»",
@@ -158,7 +160,7 @@ fun MessagePanel(game: GameViewModel, maxHeight: Dp) {
             )
             Spacer(Modifier.width(6.dp))
             Column(
-                Modifier.weight(1f).nestedScroll(scrollBoundary).verticalScroll(scroll),
+                Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (game.paused)
