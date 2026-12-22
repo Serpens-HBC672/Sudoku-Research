@@ -231,7 +231,7 @@ fun BoardView(
             }
         }
         if (solution == null)
-            ProofOverlay(hint?.proof?.paths.orEmpty().focusing(proofLayer), palette)
+            ProofOverlay(hint?.proof?.paths.orEmpty().focusing(proofLayer), grid, visibleMasks, palette)
         // Each cell is independently focusable by keyboard and TalkBack.
         Column(Modifier.fillMaxSize().semantics { collectionInfo = CollectionInfo(9, 9) }) {
             repeat(9) { row ->

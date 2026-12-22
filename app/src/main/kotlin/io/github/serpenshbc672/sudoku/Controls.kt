@@ -16,26 +16,18 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun Controls(game: GameViewModel, onBounds: (Rect) -> Unit) {
+fun Controls(game: GameViewModel, messageMaxHeight: Dp, onBounds: (Rect) -> Unit) {
     val board = game.board ?: return
     val selected = game.selected
     val lobby = game.lobby && !game.creating
     val editing = !lobby && !game.working && !game.auto && game.solution == null
     val canType = editing && selected != null && board.givens[selected] == '0'
-    MessagePanel(game)
-    if (lobby) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Action(stringResource(R.string.hint), Modifier.weight(1f), false) {}
-            Action(stringResource(R.string.view_answer), Modifier.weight(1f), false) {}
-        }
-        NumberPad(game, false)
-        Action(stringResource(R.string.clear_cell), Modifier.fillMaxWidth(), false) {}
-        return
-    }
+    MessagePanel(game, messageMaxHeight)
     if (!game.creating) TimerRow(game, editing)
     Actions(game, editing)
     Toolbar(game, editing)
@@ -48,6 +40,7 @@ internal fun GameViewModel.timeLabel() = "%02d:%02d".format(seconds / 60, second
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TimerRow(game: GameViewModel, editing: Boolean) {
+    val started = !game.lobby && game.clockStarted
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -56,7 +49,7 @@ private fun TimerRow(game: GameViewModel, editing: Boolean) {
             Modifier.align(Alignment.CenterVertically),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (game.clockStarted) {
+            if (started) {
                 Text(
                     game.timeLabel(),
                     fontFamily = FontFamily.Monospace,
@@ -72,7 +65,7 @@ private fun TimerRow(game: GameViewModel, editing: Boolean) {
                     stringResource(
                         when {
                             game.timing -> R.string.pause_clock
-                            game.clockStarted -> R.string.resume_clock
+                            started -> R.string.resume_clock
                             else -> R.string.start
                         }
                     )
@@ -277,7 +270,8 @@ fun Action(
 @Composable
 private fun StringPanel(game: GameViewModel, onBounds: (Rect) -> Unit) {
     DisposableEffect(game) { onDispose { game.keyboardEditing = false } }
-    val grid = game.board!!.grid.chunked(9).joinToString("\n")
+    val lobby = game.lobby && !game.creating
+    val grid = (if (lobby) emptyBoard else game.board!!).grid.chunked(9).joinToString("\n")
     val input = game.draftText
     val focus = LocalFocusManager.current
     var copied by remember { mutableStateOf(false) }
@@ -338,7 +332,7 @@ private fun StringPanel(game: GameViewModel, onBounds: (Rect) -> Unit) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             if (copied) Text(stringResource(R.string.copied))
             Spacer(Modifier.weight(1f))
-            ToolIcon(Glyph.Copy, text.isNotBlank()) {
+            ToolIcon(Glyph.Copy, !lobby && text.isNotBlank()) {
                 clipboard.setText(AnnotatedString(text))
                 copied = true
             }

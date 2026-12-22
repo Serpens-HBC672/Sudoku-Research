@@ -59,9 +59,9 @@
     <string name="rating_highest">难度：%4$s · 共 %1$d 步\n最高技巧：%2$s（%3$d 次）</string>
     <string name="rating_base_sum">基础分累加：%1$d</string>
     <string name="rating_step_weights">SE：%1$.2f · 基础分：%2$d</string>
-    <string name="rating_brute_steps">暴力试数 %1$d 步。每次只填一格，再继续检查逻辑技巧。</string>
+    <string name="rating_brute_steps">已完成整题评分。暴力试数 %1$d 步，每次填一格后继续检查逻辑技巧。</string>
     <string name="rating_highest_logical">最高纯逻辑技巧：%1$s</string>
-    <string name="rating_explain">SE 分值取最难一步，SE 累加和基础分累加统计整条逻辑轨迹。EP 取首次填数及之前的最高分，ED 取第一步的分值。HoDoKu 累加使用同一条轨迹上的每步分值。</string>
+    <string name="rating_explain">SE 分值取最难一步，SE、基础分和 HoDoKu 累加统计评分回放中的每一步，含实际用到的暴力试数。EP 取首次填数及之前的最高分，ED 取第一步的分值。</string>
     <string name="rating_tier_intro">入门</string>
     <string name="rating_tier_easy">简单</string>
     <string name="rating_tier_medium">中等</string>

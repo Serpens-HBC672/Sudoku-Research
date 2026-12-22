@@ -141,7 +141,7 @@
     <string name="skyscraper">Skyscraper（摩天楼）</string>
     <string name="kite">Two-String Kite（双线风筝）</string>
     <string name="advanced_reveal">进阶提示</string>
-    <string name="brute_force_help">逻辑卡住时，手动提示可预览一格答案。测难度会补一格再继续推理，并把暴力试数计入分值。自动推理只应用逻辑步骤。</string>
+    <string name="brute_force_help">逻辑卡住时，手动提示可预览一格答案。自建校验与做题页测难度会补一格再继续推理，并把暴力试数计入分值。自动推理只应用逻辑步骤。</string>
     <string name="brute_force_settings">暴力求解方法设置</string>
     <string name="solver_backtracking">Backtracking（回溯）</string>
     <string name="solver_dlx">DLX（默认）</string>

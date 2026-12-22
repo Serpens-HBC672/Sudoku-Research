@@ -1,11 +1,31 @@
 package io.github.serpenshbc672.sudoku
 
 import android.os.Looper
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
+import io.github.serpenshbc672.engine.LinkKind
+import io.github.serpenshbc672.engine.ProofNode
+import io.github.serpenshbc672.engine.ProofPath
 import java.time.Duration
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -52,9 +72,8 @@ class GameScreenTest {
     }
 
     private fun generateFromLobby() {
-        press("中等")
-        ui.onNodeWithText("应用").performClick()
-        waitFor(hasText("开始挑战"))
+        press("生成新题")
+        waitFor(hasText("开始挑战") and isEnabled())
     }
 
     private fun icon(label: String) {
@@ -191,18 +210,66 @@ class GameScreenTest {
     }
 
     @Test
+    fun difficultyRatingUsesBruteForceSettingInEditorAndPlay() {
+        // Golden Nugget (benchmark #22) needs more than one fallback step.
+        val puzzle =
+            "000000039000010005003005800008009006070020000100400000009008050020000600400700000"
+        val game = ui.runOnIdle { ViewModelProvider(ui.activity)[GameViewModel::class.java] }
+        val message = ui.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+        val shortBounds = message.getUnclippedBoundsInRoot()
+        assertTrue(shortBounds.bottom - shortBounds.top < 120.dp)
+        val bruteForce = ui.activity.getString(R.string.technique_brute_force)
+        val toggle = hasText(bruteForce) and hasClickAction()
+        press("设置")
+        ui.onNode(toggle).performScrollTo().assertIsOn().performClick()
+        press("自建")
+        ui.onNode(hasSetTextAction()).performScrollTo().performTextInput(puzzle)
+        press("字符串转为盘面")
+        waitFor(hasText(ui.activity.getString(R.string.draft_imported)))
+        press("校验")
+        waitFor(hasText("无法评定完整难度", substring = true), timeoutMs = 45_000)
+
+        press("设置")
+        ui.onNode(toggle).performScrollTo().assertIsOff().performClick()
+        press("自建")
+        press("校验")
+        waitFor(hasText("已完成整题评分", substring = true), timeoutMs = 45_000)
+        val report = ui.runOnIdle { requireNotNull(game.feedback.report) }
+        assertEquals(true, report.solved)
+        assertEquals("bruteForce", report.hardest)
+        assertEquals(2, report.bruteForceSteps)
+        assertEquals(1200, report.peak)
+
+        press("挑战这道自己出的题")
+        ui.onNodeWithText("确定").performClick()
+        press("测难度")
+        waitFor(hasText(ui.activity.getString(R.string.guide_assessment)), timeoutMs = 45_000)
+        assertEquals(report, ui.runOnIdle { game.feedback.report })
+        assertEquals(puzzle, ui.runOnIdle { game.board?.grid })
+        val reportBounds = message.getUnclippedBoundsInRoot()
+        assertTrue(reportBounds.bottom - reportBounds.top > 152.dp)
+    }
+
+    @Test
     fun presetChangesAreAtomicAndTimerRemainsExplicit() {
         waitFor(hasText("做题"))
         ui.onAllNodes(hasContentDescription("空格", substring = true)).assertCountEquals(81)
         ui.onNodeWithText("继续上局").assertDoesNotExist()
         ui.onNodeWithText("选好难度后", substring = true).assertExists()
+        ui.onNodeWithText("中等").assertIsSelected().performClick()
+        ui.onNodeWithText("应用").assertDoesNotExist()
+        ui.onNodeWithContentDescription("第5行第5列 空格").performClick().assertIsSelected()
         ui.onNodeWithText("提示").assertIsNotEnabled()
+        ui.onNodeWithText("自动推理").assertIsNotEnabled()
         ui.onNodeWithText("查看答案").assertIsNotEnabled()
+        ui.onNodeWithText("测难度").assertIsNotEnabled()
+        ui.onNodeWithText("清除单格").assertDoesNotExist()
+        ui.onNodeWithContentDescription("清除单格").assertIsNotEnabled()
         ui.onNodeWithText("1").assertIsNotEnabled()
         press("简单")
         ui.onNodeWithText("取消").performClick()
         ui.onAllNodes(hasContentDescription("空格", substring = true)).assertCountEquals(81)
-        ui.onNodeWithText("开始挑战").assertDoesNotExist()
+        ui.onNodeWithText("开始挑战").assertIsNotEnabled()
         ui.onNodeWithText("生成新题").assertExists()
         generateFromLobby()
         val givens = ui.onAllNodes(hasContentDescription("已知数", substring = true))
@@ -226,6 +293,61 @@ class GameScreenTest {
         waitFor(hasText("简单") and isSelected())
         ui.onNodeWithText("当前为简单 · 已知 41 格").assertExists()
         ui.onNodeWithText("开始挑战").assertExists()
+    }
+
+    @Test
+    fun messageFlingStaysInsideUntilADragUsesThePage() {
+        val page = ScrollState(0)
+        val message = ScrollState(0)
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                Column(Modifier.fillMaxWidth().height(300.dp).verticalScroll(page)) {
+                    Box(
+                        Modifier.fillMaxWidth()
+                            .height(150.dp)
+                            .testTag("message")
+                            .nestedScroll(remember { MessageScrollBoundary(message) })
+                            .verticalScroll(message)
+                    ) {
+                        Spacer(Modifier.height(370.dp))
+                    }
+                    Spacer(Modifier.height(600.dp))
+                }
+            }
+        }
+        ui.runOnIdle { message.dispatchRawDelta(message.maxValue - 145f) }
+        fun flingMessage() = ui.onNodeWithTag("message").performTouchInput {
+            swipe(center, center.copy(y = center.y - 90f), durationMillis = 60)
+        }
+        flingMessage()
+        ui.runOnIdle {
+            assertEquals(message.maxValue, message.value)
+            assertEquals(0, page.value)
+        }
+        flingMessage()
+        ui.runOnIdle { assertTrue(page.value > 90) }
+    }
+
+    @Test
+    fun proofArrowsStayInsideBoardAndRerouteForOnePath() {
+        val left = ProofNode(listOf(0), 1)
+        val right = ProofNode(listOf(8), 1)
+        val forward = ProofPath(listOf(left, right), listOf(LinkKind.Strong))
+        val backward = ProofPath(listOf(right, left), listOf(LinkKind.Weak))
+        val bounds = Rect(.06f, .06f, 8.94f, 8.94f)
+        val grid = "0".repeat(81)
+        val masks = IntArray(81)
+        val focused = layoutArrows(listOf(forward), 1f, bounds, grid, masks).single()
+        val combined = layoutArrows(listOf(forward, backward), 1f, bounds, grid, masks)
+        assertEquals(2, combined.size)
+        assertNotEquals(focused.shaft.getBounds(), combined.first().shaft.getBounds())
+        for (arrow in combined + focused) {
+            for (path in listOf(arrow.shaft, arrow.head)) {
+                val ink = path.getBounds()
+                assertTrue(ink.left >= bounds.left && ink.top >= bounds.top)
+                assertTrue(ink.right <= bounds.right && ink.bottom <= bounds.bottom)
+            }
+        }
     }
 
     @Test

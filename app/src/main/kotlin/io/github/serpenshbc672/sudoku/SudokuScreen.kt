@@ -65,6 +65,7 @@ fun SudokuScreen(game: GameViewModel) {
         val showGrid = game.screen != Screen.Settings
         val wide = maxWidth >= 600.dp && maxWidth > maxHeight && showGrid
         val spacing = Arrangement.spacedBy(if (wide) 4.dp else 8.dp)
+        val messageMaxHeight = minOf(maxHeight * .65f, 520.dp)
         val panel =
             @Composable {
                 if (game.creating) {
@@ -88,7 +89,7 @@ fun SudokuScreen(game: GameViewModel) {
                 ) {
                     Header(game)
                     panel()
-                    Controls(game) { fieldBounds = it }
+                    Controls(game, messageMaxHeight) { fieldBounds = it }
                 }
             }
         } else {
@@ -116,7 +117,7 @@ fun SudokuScreen(game: GameViewModel) {
                         Header(game)
                         panel()
                         Puzzle(game)
-                        Controls(game) { fieldBounds = it }
+                        Controls(game, messageMaxHeight) { fieldBounds = it }
                     }
                 }
             }
@@ -128,15 +129,14 @@ fun SudokuScreen(game: GameViewModel) {
 @Composable
 private fun Puzzle(game: GameViewModel) {
     val playing = game.screen == Screen.Play && !game.lobby
-    val editable = playing || game.creating
-    val position = if (editable) game.board ?: return else emptyBoard
+    val position = if (playing || game.creating) game.board ?: return else emptyBoard
     BoardView(
         position,
-        if (editable) game.selected else null,
+        game.selected,
         game.pending?.finding,
         game.solution,
         playing && (game.candidates || game.auto),
-        editable && !game.auto,
+        !game.auto,
         proofLayer = game.proofLayer,
         onSelect = game::select,
     )
@@ -187,22 +187,24 @@ private fun Difficulty(game: GameViewModel) {
     var request by remember { mutableStateOf<RequestPuzzle?>(null) }
     var customDialog by remember { mutableStateOf(false) }
     val enabled = !game.working && !game.auto && game.solution == null
-    val current = RequestPuzzle(game.level ?: Level.Medium, game.custom)
+    val preset = if (game.lobby) Level.Medium else game.level
+    val custom = game.custom.takeUnless { game.lobby }
+    val current = RequestPuzzle(preset ?: Level.Medium, custom)
     Row(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Level.entries.forEach { level ->
-            Chip(level.title, game.level == level && game.custom == null, enabled) {
-                if (!game.busy && (game.lobby || game.level != level))
+            Chip(level.title, preset == level && custom == null, enabled) {
+                if (!game.busy && (preset != level || custom != null))
                     request = RequestPuzzle(level)
             }
         }
         Chip(
-            game.custom?.let { stringResource(R.string.clue_count, it) }
+            custom?.let { stringResource(R.string.clue_count, it) }
                 ?: stringResource(R.string.custom),
-            game.custom != null,
+            custom != null,
             enabled,
         ) {
             if (!game.busy) customDialog = true
@@ -236,7 +238,7 @@ private fun Difficulty(game: GameViewModel) {
     }
     if (customDialog) {
         val customLabel = stringResource(R.string.custom_clues)
-        var clues by remember { mutableIntStateOf(game.custom ?: 30) }
+        var clues by remember { mutableIntStateOf(custom ?: 30) }
         AlertDialog(
             onDismissRequest = { customDialog = false },
             title = { Text(stringResource(R.string.custom_clues)) },
@@ -281,7 +283,7 @@ private fun Difficulty(game: GameViewModel) {
     }
 }
 
-private val emptyBoard =
+internal val emptyBoard =
     io.github.serpenshbc672.engine.Board(
         "0".repeat(81),
         "0".repeat(81),

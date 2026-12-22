@@ -426,7 +426,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun select(cell: Int) {
-        if (busy || auto || solution != null || (!creating && lobby)) return
+        if (busy || auto || solution != null) return
         if (
             pending != null ||
                 lastStep != null ||
@@ -528,10 +528,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 )
             return@launchRequest
         }
-        val solver = bruteForceSolver
         measure {
-            val report = withContext(Dispatchers.Default) { engine.assess(grid, solver) }
-            feedback = Feedback(report = report)
+            feedback = Feedback(report = assessGrid(grid))
             validated = true
         }
     }
@@ -540,14 +538,18 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (screen != Screen.Play || lobby || auto || solution != null) return@launchRequest
         dismissPreview()
         val grid = play!!.now.givens
-        val allowFallback = bruteForce
-        val solver = bruteForceSolver
         withoutTiming {
             measure {
-                val report =
-                    withContext(Dispatchers.Default) { engine.assess(grid, solver, allowFallback) }
-                feedback = Feedback(R.string.guide_assessment, report = report)
+                feedback = Feedback(R.string.guide_assessment, report = assessGrid(grid))
             }
+        }
+    }
+
+    private suspend fun assessGrid(grid: String): Assessment {
+        val solver = bruteForceSolver
+        val allowFallback = bruteForce
+        return withContext(Dispatchers.Default) {
+            engine.assess(grid, solver, allowBruteForce = allowFallback)
         }
     }
 

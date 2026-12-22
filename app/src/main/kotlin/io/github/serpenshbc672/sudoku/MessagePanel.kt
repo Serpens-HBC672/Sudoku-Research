@@ -1,5 +1,6 @@
 package io.github.serpenshbc672.sudoku
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -17,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Velocity
@@ -92,42 +94,56 @@ private fun notice(game: GameViewModel, board: Board): Notice {
     }
 }
 
+internal class MessageScrollBoundary(private val scroll: ScrollState) : NestedScrollConnection {
+    private var pageDrag = 0f
+    private var keepFlingInMessage = false
+
+    override fun onPostScroll(
+        consumed: Offset,
+        available: Offset,
+        source: NestedScrollSource,
+    ): Offset {
+        if (source == NestedScrollSource.UserInput && (consumed.y != 0f || available.y != 0f)) {
+            // A drag delta already at the edge belongs to the outer page.
+            pageDrag = if (consumed.y == 0f) available.y else 0f
+        }
+        return if (source == NestedScrollSource.SideEffect && keepFlingInMessage)
+            Offset(0f, available.y)
+        else Offset.Zero
+    }
+
+    override suspend fun onPreFling(available: Velocity): Velocity {
+        keepFlingInMessage = scroll.maxValue > 0 && pageDrag * available.y <= 0f
+        pageDrag = 0f
+        return Velocity.Zero
+    }
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+        val remaining = if (keepFlingInMessage) Velocity(0f, available.y) else Velocity.Zero
+        keepFlingInMessage = false
+        return remaining
+    }
+}
+
 @Composable
-fun MessagePanel(game: GameViewModel) {
+fun MessagePanel(game: GameViewModel, maxHeight: Dp) {
     val board = game.board ?: return
     val hint = game.pending?.finding
     val current = notice(game, board)
     val ink = colors.noticeInk(current.tone)
-    val frame =
-        if (game.screen == Screen.Play && !game.lobby) Modifier.height(152.dp)
-        else Modifier.heightIn(min = 52.dp, max = 240.dp)
     val scroll = rememberScrollState()
     LaunchedEffect(hint, game.lastStep, game.feedback, game.solution) {
         scroll.scrollTo(0)
     }
-    // Direct drags can continue onto the page at an edge. A message fling
-    // ends there, so its remaining distance and velocity stay inside the panel.
-    val scrollBoundary = remember(scroll) {
-        object : NestedScrollConnection {
-            override fun onPostScroll(
-                consumed: Offset,
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset =
-                if (source == NestedScrollSource.SideEffect && scroll.maxValue > 0)
-                    Offset(0f, available.y)
-                else Offset.Zero
-
-            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
-                if (scroll.maxValue > 0) Velocity(0f, available.y) else Velocity.Zero
-        }
-    }
+    val scrollBoundary = remember(scroll) { MessageScrollBoundary(scroll) }
     Surface(
         color = ink.background,
         contentColor = ink.foreground,
         shape = MaterialTheme.shapes.medium,
         modifier =
-            Modifier.fillMaxWidth().then(frame).semantics { liveRegion = LiveRegionMode.Polite },
+            Modifier.fillMaxWidth()
+                .heightIn(min = minOf(52.dp, maxHeight), max = maxHeight)
+                .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Row(
             Modifier.drawBehind { drawRect(ink.foreground, size = Size(3.dp.toPx(), size.height)) }
@@ -283,6 +299,9 @@ private fun RatingReport(
     hardest: String,
     ratings: Map<String, TechniqueRating>,
 ) {
+    if (report.bruteForceSteps > 0) {
+        Text(stringResource(R.string.rating_brute_steps, report.bruteForceSteps))
+    }
     val tier =
         when {
             report.peak < 160 -> R.string.rating_tier_intro
@@ -304,7 +323,6 @@ private fun RatingReport(
         )
     )
     if (report.bruteForceSteps > 0) {
-        Text(stringResource(R.string.rating_brute_steps, report.bruteForceSteps))
         report.hardestLogical?.let { key ->
             Text(stringResource(R.string.rating_highest_logical, techniqueName(key)))
         }
