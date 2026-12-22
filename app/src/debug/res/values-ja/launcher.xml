@@ -1,0 +1,3 @@
+<resources>
+    <item type="string" name="launcher_name">@string/launcher_debug_name</item>
+</resources>

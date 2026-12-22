@@ -1,3 +1,3 @@
 <resources>
-    <string name="launcher_name">数独·测试</string>
+    <item type="string" name="launcher_name">@string/launcher_debug_name</item>
 </resources>

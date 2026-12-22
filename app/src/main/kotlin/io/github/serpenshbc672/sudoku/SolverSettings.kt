@@ -195,7 +195,7 @@ internal fun TdokuSettingsDetails(goBack: () -> Unit) {
 }
 
 @Composable
-private fun SettingsPageHeader(title: String, goBack: () -> Unit) {
+internal fun SettingsPageHeader(title: String, goBack: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = goBack, modifier = Modifier.size(48.dp)) {
             Icon(

@@ -14,17 +14,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Settings(game: GameViewModel, openSolverSettings: () -> Unit) {
+internal fun Settings(
+    game: GameViewModel,
+    currentLanguage: LanguageOption,
+    openLanguageSettings: () -> Unit,
+    openSolverSettings: () -> Unit,
+) {
     var sorting by remember { mutableStateOf(false) }
     Section(stringResource(R.string.appearance)) {
-        Row {
+        FlowRow(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ThemeChoice.entries.forEach { theme ->
                 Chip(theme.title, game.theme == theme) { game.setAppearance(theme) }
             }
         }
     }
-    // LanguageSettingsEntry(currentLanguage, openLanguageSettings)
+    LanguageSettingsEntry(currentLanguage, openLanguageSettings)
     Section(stringResource(R.string.hint_settings)) {
         HintModeSettings(game.hintMode, game::setHintMode)
         HorizontalDivider()

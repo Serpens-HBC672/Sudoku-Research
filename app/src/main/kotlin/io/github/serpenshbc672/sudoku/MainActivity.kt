@@ -1,5 +1,6 @@
 package io.github.serpenshbc672.sudoku
 
+import android.content.Context
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
@@ -30,6 +31,10 @@ class MainActivity : ComponentActivity() {
     private val game by
         viewModels<GameViewModel> { ViewModelProvider.AndroidViewModelFactory(application) }
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.forActivity(newBase))
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN && game.handleShortcut(event)) return true
         return super.onKeyDown(keyCode, event)
@@ -53,6 +58,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
+            var language by remember { mutableStateOf(AppLanguage.selected(this@MainActivity)) }
             val dark =
                 when (game.theme) {
                     ThemeChoice.Dark -> true
@@ -79,7 +85,10 @@ class MainActivity : ComponentActivity() {
                     },
                     color = colors.background,
                 ) {
-                    SudokuScreen(game)
+                    SudokuScreen(game, language) { choice ->
+                        language = choice
+                        AppLanguage.select(this@MainActivity, choice)
+                    }
                 }
             }
         }

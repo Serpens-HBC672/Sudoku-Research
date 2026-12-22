@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w390dp-h850dp-xhdpi")
+@Config(sdk = [34], qualifiers = "zh-rCN-w390dp-h850dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class OrderDialogTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()

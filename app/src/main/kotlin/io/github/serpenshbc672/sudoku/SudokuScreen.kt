@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -23,7 +24,11 @@ import androidx.compose.ui.unit.sp
 import io.github.serpenshbc672.engine.Level
 
 @Composable
-fun SudokuScreen(game: GameViewModel) {
+internal fun SudokuScreen(
+    game: GameViewModel,
+    currentLanguage: LanguageOption,
+    chooseLanguage: (LanguageOption) -> Unit,
+) {
     if (game.board == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             if (!game.busy)
@@ -35,6 +40,10 @@ fun SudokuScreen(game: GameViewModel) {
         return
     }
     val focus = LocalFocusManager.current
+    var languagePage by rememberSaveable { mutableStateOf(false) }
+    val showLanguage = game.screen == Screen.Settings && languagePage
+    val closeLanguage = { languagePage = false }
+    BackHandler(enabled = showLanguage, onBack = closeLanguage)
     val settingsPage = game.solverSettingsPage
     val backFromSettingsPage = {
         game.solverSettingsPage =
@@ -61,7 +70,7 @@ fun SudokuScreen(game: GameViewModel) {
             .padding(horizontal = 6.dp),
         contentAlignment = Alignment.TopCenter,
     ) {
-        val scroll = key(game.screen, game.lobby, settingsPage) { rememberScrollState() }
+        val scroll = key(game.screen, game.lobby, settingsPage, showLanguage) { rememberScrollState() }
         val showGrid = game.screen != Screen.Settings
         val wide = maxWidth >= 600.dp && maxWidth > maxHeight && showGrid
         val spacing = Arrangement.spacedBy(if (wide) 4.dp else 8.dp)
@@ -101,6 +110,12 @@ fun SudokuScreen(game: GameViewModel) {
                 verticalArrangement = spacing,
             ) {
                 when {
+                    showLanguage -> LanguageSettings(
+                        LanguageOption.entries,
+                        currentLanguage,
+                        chooseLanguage,
+                        closeLanguage,
+                    )
                     settingsPage == SolverSettingsPage.Tdoku -> TdokuSettingsDetails(backFromSettingsPage)
                     settingsPage == SolverSettingsPage.Methods ->
                         SolverSettings(
@@ -111,7 +126,12 @@ fun SudokuScreen(game: GameViewModel) {
                         )
                     game.screen == Screen.Settings -> {
                         Header(game)
-                        Settings(game) { game.solverSettingsPage = SolverSettingsPage.Methods }
+                        Settings(
+                            game,
+                            currentLanguage,
+                            openLanguageSettings = { languagePage = true },
+                            openSolverSettings = { game.solverSettingsPage = SolverSettingsPage.Methods },
+                        )
                     }
                     else -> {
                         Header(game)
@@ -142,6 +162,7 @@ private fun Puzzle(game: GameViewModel) {
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Header(game: GameViewModel) {
     Column(Modifier.fillMaxWidth()) {
@@ -152,15 +173,22 @@ private fun Header(game: GameViewModel) {
             color = colors.onSurfaceVariant,
             fontWeight = FontWeight.SemiBold,
         )
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             Text(
                 stringResource(R.string.app_name),
-                Modifier.weight(1f),
+                Modifier.align(Alignment.CenterVertically),
                 fontSize = 29.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 2.sp,
             )
-            Row(Modifier.background(colors.surface, MaterialTheme.shapes.large).padding(4.dp)) {
+            FlowRow(
+                Modifier.align(Alignment.CenterVertically)
+                    .background(colors.surface, MaterialTheme.shapes.large).padding(4.dp),
+            ) {
                 Screen.entries.forEach { screen ->
                     Chip(screen.title, game.screen == screen) { game.navigate(screen) }
                 }
@@ -182,6 +210,7 @@ private fun Header(game: GameViewModel) {
 
 private data class RequestPuzzle(val level: Level, val clues: Int? = null)
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Difficulty(game: GameViewModel) {
     var request by remember { mutableStateOf<RequestPuzzle?>(null) }
@@ -190,10 +219,10 @@ private fun Difficulty(game: GameViewModel) {
     val preset = if (game.lobby) Level.Medium else game.level
     val custom = game.custom.takeUnless { game.lobby }
     val current = RequestPuzzle(preset ?: Level.Medium, custom)
-    Row(
+    FlowRow(
         Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Level.entries.forEach { level ->
             Chip(level.title, preset == level && custom == null, enabled) {
