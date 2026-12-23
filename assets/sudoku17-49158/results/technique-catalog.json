@@ -1,0 +1,422 @@
+{
+  "fullHouse": {
+    "seWeight": 100,
+    "se": 1.0,
+    "yzfBase": 4,
+    "hodokuBase": 4
+  },
+  "nakedSingle": {
+    "seWeight": 150,
+    "se": 1.5,
+    "yzfBase": 8,
+    "hodokuBase": 4
+  },
+  "hiddenSingle": {
+    "seWeight": 230,
+    "se": 2.3,
+    "yzfBase": 14,
+    "hodokuBase": 14
+  },
+  "lockedCandidate": {
+    "seWeight": 260,
+    "se": 2.6,
+    "yzfBase": 50,
+    "hodokuBase": 50
+  },
+  "gsp": {
+    "seWeight": 280,
+    "se": 2.8,
+    "yzfBase": 55,
+    "hodokuBase": 60
+  },
+  "nakedPair": {
+    "seWeight": 300,
+    "se": 3.0,
+    "yzfBase": 60,
+    "hodokuBase": 60
+  },
+  "hiddenPair": {
+    "seWeight": 340,
+    "se": 3.4,
+    "yzfBase": 70,
+    "hodokuBase": 70
+  },
+  "nakedTriple": {
+    "seWeight": 360,
+    "se": 3.6,
+    "yzfBase": 80,
+    "hodokuBase": 80
+  },
+  "hiddenTriple": {
+    "seWeight": 400,
+    "se": 4.0,
+    "yzfBase": 100,
+    "hodokuBase": 100
+  },
+  "nakedQuad": {
+    "seWeight": 500,
+    "se": 5.0,
+    "yzfBase": 120,
+    "hodokuBase": 120
+  },
+  "hiddenQuad": {
+    "seWeight": 540,
+    "se": 5.4,
+    "yzfBase": 150,
+    "hodokuBase": 150
+  },
+  "xWing": {
+    "seWeight": 320,
+    "se": 3.2,
+    "yzfBase": 140,
+    "hodokuBase": 140
+  },
+  "swordfish": {
+    "seWeight": 380,
+    "se": 3.8,
+    "yzfBase": 150,
+    "hodokuBase": 150
+  },
+  "jellyfish": {
+    "seWeight": 410,
+    "se": 4.1,
+    "yzfBase": 160,
+    "hodokuBase": 160
+  },
+  "almostPair": {
+    "seWeight": 350,
+    "se": 3.5,
+    "yzfBase": 140,
+    "hodokuBase": 140
+  },
+  "almostTriple": {
+    "seWeight": 420,
+    "se": 4.2,
+    "yzfBase": 160,
+    "hodokuBase": 160
+  },
+  "bugOne": {
+    "seWeight": 490,
+    "se": 4.9,
+    "yzfBase": 100,
+    "hodokuBase": 100
+  },
+  "avoidableRectangle": {
+    "seWeight": 460,
+    "se": 4.6,
+    "yzfBase": 100,
+    "hodokuBase": 100
+  },
+  "skyscraper": {
+    "seWeight": 400,
+    "se": 4.0,
+    "yzfBase": 130,
+    "hodokuBase": 130
+  },
+  "twoStringKite": {
+    "seWeight": 400,
+    "se": 4.0,
+    "yzfBase": 150,
+    "hodokuBase": 150
+  },
+  "emptyRectangle": {
+    "seWeight": 400,
+    "se": 4.0,
+    "yzfBase": 120,
+    "hodokuBase": 120
+  },
+  "eriPair": {
+    "seWeight": 430,
+    "se": 4.3,
+    "yzfBase": 130,
+    "hodokuBase": 130
+  },
+  "wWing": {
+    "seWeight": 440,
+    "se": 4.4,
+    "yzfBase": 150,
+    "hodokuBase": 150
+  },
+  "xyWing": {
+    "seWeight": 420,
+    "se": 4.2,
+    "yzfBase": 160,
+    "hodokuBase": 160
+  },
+  "xyzWing": {
+    "seWeight": 430,
+    "se": 4.3,
+    "yzfBase": 180,
+    "hodokuBase": 180
+  },
+  "xyzRing": {
+    "seWeight": 470,
+    "se": 4.7,
+    "yzfBase": 190,
+    "hodokuBase": 190
+  },
+  "bugPlusN": {
+    "seWeight": 500,
+    "se": 5.0,
+    "yzfBase": 190,
+    "hodokuBase": 190
+  },
+  "bivalueOddagon": {
+    "seWeight": 510,
+    "se": 5.1,
+    "yzfBase": 190,
+    "hodokuBase": 190
+  },
+  "wxyzWing": {
+    "seWeight": 460,
+    "se": 4.6,
+    "yzfBase": 200,
+    "hodokuBase": 200
+  },
+  "uniqueRectangle": {
+    "seWeight": 450,
+    "se": 4.5,
+    "yzfBase": 150,
+    "hodokuBase": 100
+  },
+  "uniqueLoop": {
+    "seWeight": 500,
+    "se": 5.0,
+    "yzfBase": 200,
+    "hodokuBase": 200
+  },
+  "extendedRectangle": {
+    "seWeight": 520,
+    "se": 5.2,
+    "yzfBase": 200,
+    "hodokuBase": 200
+  },
+  "finnedXWing": {
+    "seWeight": 430,
+    "se": 4.3,
+    "yzfBase": 140,
+    "hodokuBase": 130
+  },
+  "finnedSwordfish": {
+    "seWeight": 450,
+    "se": 4.5,
+    "yzfBase": 220,
+    "hodokuBase": 200
+  },
+  "finnedJellyfish": {
+    "seWeight": 470,
+    "se": 4.7,
+    "yzfBase": 250,
+    "hodokuBase": 250
+  },
+  "sueDeCoq": {
+    "seWeight": 550,
+    "se": 5.5,
+    "yzfBase": 250,
+    "hodokuBase": 250
+  },
+  "fireworks": {
+    "seWeight": 570,
+    "se": 5.7,
+    "yzfBase": 250,
+    "hodokuBase": 250
+  },
+  "brokenWing": {
+    "seWeight": 530,
+    "se": 5.3,
+    "yzfBase": 250,
+    "hodokuBase": 250
+  },
+  "xChain": {
+    "seWeight": 500,
+    "se": 5.0,
+    "yzfBase": 260,
+    "hodokuBase": 260
+  },
+  "xyChain": {
+    "seWeight": 520,
+    "se": 5.2,
+    "yzfBase": 260,
+    "hodokuBase": 260
+  },
+  "aic": {
+    "seWeight": 700,
+    "se": 7.0,
+    "yzfBase": 280,
+    "hodokuBase": 280
+  },
+  "groupedAic": {
+    "seWeight": 730,
+    "se": 7.3,
+    "yzfBase": 290,
+    "hodokuBase": 300
+  },
+  "alsXZ": {
+    "seWeight": 600,
+    "se": 6.0,
+    "yzfBase": 300,
+    "hodokuBase": 300
+  },
+  "alsXYWing": {
+    "seWeight": 640,
+    "se": 6.4,
+    "yzfBase": 320,
+    "hodokuBase": 320
+  },
+  "alsWWing": {
+    "seWeight": 640,
+    "se": 6.4,
+    "yzfBase": 340,
+    "hodokuBase": 340
+  },
+  "ahsXZ": {
+    "seWeight": 620,
+    "se": 6.2,
+    "yzfBase": 300,
+    "hodokuBase": 300
+  },
+  "ahsXYWing": {
+    "seWeight": 660,
+    "se": 6.6,
+    "yzfBase": 320,
+    "hodokuBase": 320
+  },
+  "ahsWWing": {
+    "seWeight": 660,
+    "se": 6.6,
+    "yzfBase": 340,
+    "hodokuBase": 340
+  },
+  "alsChain": {
+    "seWeight": 650,
+    "se": 6.5,
+    "yzfBase": 350,
+    "hodokuBase": 340
+  },
+  "ahsChain": {
+    "seWeight": 680,
+    "se": 6.8,
+    "yzfBase": 350,
+    "hodokuBase": 340
+  },
+  "deathBlossom": {
+    "seWeight": 750,
+    "se": 7.5,
+    "yzfBase": 360,
+    "hodokuBase": 360
+  },
+  "complexSwordfish": {
+    "seWeight": 620,
+    "se": 6.2,
+    "yzfBase": 350,
+    "hodokuBase": 350
+  },
+  "complexJellyfish": {
+    "seWeight": 670,
+    "se": 6.7,
+    "yzfBase": 350,
+    "hodokuBase": 370
+  },
+  "complexSquirmbagFish": {
+    "seWeight": 720,
+    "se": 7.2,
+    "yzfBase": 370,
+    "hodokuBase": 470
+  },
+  "blossomLoop": {
+    "seWeight": 780,
+    "se": 7.8,
+    "yzfBase": 400,
+    "hodokuBase": 400
+  },
+  "complexAic": {
+    "seWeight": 800,
+    "se": 8.0,
+    "yzfBase": 400,
+    "hodokuBase": 400
+  },
+  "cellRegionFC": {
+    "seWeight": 930,
+    "se": 9.3,
+    "yzfBase": 400,
+    "hodokuBase": 500
+  },
+  "whip": {
+    "seWeight": 850,
+    "se": 8.5,
+    "yzfBase": 450,
+    "hodokuBase": 450
+  },
+  "gWhip": {
+    "seWeight": 890,
+    "se": 8.9,
+    "yzfBase": 475,
+    "hodokuBase": 470
+  },
+  "dynamicChain": {
+    "seWeight": 1060,
+    "se": 10.6,
+    "yzfBase": 500,
+    "hodokuBase": 500
+  },
+  "braid": {
+    "seWeight": 920,
+    "se": 9.2,
+    "yzfBase": 500,
+    "hodokuBase": 650
+  },
+  "gBraid": {
+    "seWeight": 960,
+    "se": 9.6,
+    "yzfBase": 500,
+    "hodokuBase": 700
+  },
+  "skLoop": {
+    "seWeight": 1000,
+    "se": 10.0,
+    "yzfBase": 500,
+    "hodokuBase": 500
+  },
+  "msls": {
+    "seWeight": 1030,
+    "se": 10.3,
+    "yzfBase": 500,
+    "hodokuBase": 500
+  },
+  "multifish": {
+    "seWeight": 980,
+    "se": 9.8,
+    "yzfBase": 500,
+    "hodokuBase": 500
+  },
+  "juniorExocet": {
+    "seWeight": 1040,
+    "se": 10.4,
+    "yzfBase": 500,
+    "hodokuBase": 500
+  },
+  "seniorExocet": {
+    "seWeight": 1050,
+    "se": 10.5,
+    "yzfBase": 600,
+    "hodokuBase": 600
+  },
+  "weakExocet": {
+    "seWeight": 1050,
+    "se": 10.5,
+    "yzfBase": 500,
+    "hodokuBase": 500
+  },
+  "tripletOddagon": {
+    "seWeight": 820,
+    "se": 8.2,
+    "yzfBase": 500,
+    "hodokuBase": 500
+  },
+  "bruteForce": {
+    "seWeight": 1200,
+    "se": 12.0,
+    "yzfBase": 1000,
+    "hodokuBase": 10000
+  }
+}
