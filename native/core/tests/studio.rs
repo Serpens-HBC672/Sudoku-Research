@@ -65,3 +65,27 @@ fn unique_matrix_types_in_sequence() {
         sudoku_core::Error::Multiple
     );
 }
+
+#[test]
+fn braid_lite_upstream_snapshot() {
+    // Sudoku Studio af01a1a7 Test-Examples.txt, Braid Analysis Lite #2.
+    let givens = Grid::parse(
+        ".......61...91...8..28....7..3.8..2.7.5...4.3.6..3.7..5....89..8...93...24.......",
+    )
+    .unwrap();
+    let current = Grid::parse(
+        "9843...61.5791..48.128...97193.8.625725169483468.3.7195316.897.876.9315.249..1836",
+    )
+    .unwrap();
+    let mut excluded = [0; 81];
+    excluded[5] = 1 << 4;
+    let board = Board::restore(givens, current, &excluded).unwrap();
+    let results = techniques::search(&board, &["braidAnalysisLite".to_owned()], false).unwrap();
+    let s = &results[0].0.step;
+    assert_eq!(s.pattern, [4, 22, 32, 50, 66, 75]);
+    assert_eq!(
+        s.eliminations,
+        [(4, 2), (50, 2), (66, 2), (4, 7), (32, 7), (75, 7)]
+            .map(|(cell, digit)| Fact { cell, digit })
+    );
+}

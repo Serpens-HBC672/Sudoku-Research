@@ -532,6 +532,13 @@ const REGISTRY: &[Technique] = &[
         hodoku_base: 220,
         find: advanced::unique_matrix,
     },
+    Technique {
+        key: "braidAnalysisLite",
+        weight: 590,
+        yzf_base: 300,
+        hodoku_base: 300,
+        find: advanced::braid_lite,
+    },
 ];
 
 // Brute Force stays outside the logical registry. The project SE-style

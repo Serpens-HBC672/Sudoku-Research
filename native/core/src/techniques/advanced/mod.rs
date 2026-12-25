@@ -2,6 +2,7 @@
 //! These finders never inspect the answer. The dispatcher verifies uniqueness.
 use super::*;
 mod almost;
+mod braid_lite;
 mod chains;
 mod esp;
 pub(super) mod fish_blossom;
@@ -20,6 +21,7 @@ mod uniqueness;
 mod wings;
 
 pub(super) use almost::almost;
+pub(super) use braid_lite::braid_lite;
 pub(super) use chains::{broken, x_chain, xy_chain};
 pub(super) use esp::esp;
 pub(super) use geometry::{empty, finned};

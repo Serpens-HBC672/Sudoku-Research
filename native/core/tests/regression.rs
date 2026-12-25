@@ -34,7 +34,11 @@ const NEW: [&str; 6] = [
     "bugOne",
     "avoidableRectangle",
 ];
-const STUDIO: &[&str] = &["extendedSubsetPrinciple", "uniqueMatrix"];
+const STUDIO: &[&str] = &[
+    "extendedSubsetPrinciple",
+    "uniqueMatrix",
+    "braidAnalysisLite",
+];
 
 fn previous_order() -> Vec<String> {
     order()

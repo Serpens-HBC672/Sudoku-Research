@@ -295,3 +295,31 @@ fn esp_allows_xyz_overlap_but_requires_a_single_shared_digit() {
     b.masks[3] |= bit(2);
     assert!(esp(&b).is_none());
 }
+
+#[test]
+fn braid_lite_requires_paths_and_an_unsupported_digit() {
+    let mut b = diagram(&[
+        (0, "123"),
+        (1, "4"),
+        (12, "14"),
+        (13, "23"),
+        (24, "1234"),
+        (25, "23"),
+        (3, "1234"),
+        (4, "1234"),
+        (15, "1234"),
+        (16, "1234"),
+        (18, "1234"),
+        (19, "1234"),
+    ]);
+    let s = braid_lite(&b).unwrap();
+    assert_eq!(s.eliminations, facts(at(0) | at(12) | at(24), 1));
+    assert_eq!(s.proof.unwrap().groups.len(), 6);
+    check_case("braidAnalysisLite", &transpose(b.clone()), 28, 1);
+    b.masks[21] = bit(1);
+    assert!(braid_lite(&b).is_none());
+    b.masks[21] = 0;
+    b.masks[13] |= bit(4);
+    b.masks[25] |= bit(4);
+    assert!(braid_lite(&b).is_none());
+}
