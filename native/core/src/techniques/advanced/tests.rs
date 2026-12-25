@@ -352,3 +352,37 @@ fn ring_box_cover_and_reductions() {
     b.masks[30] = 0;
     assert_eq!(xyz_ring(&b).unwrap().kind, Some("complete"));
 }
+
+#[test]
+fn unique_matrix_shared_house_requires_the_complete_lock() {
+    let mut b = diagram(&[
+        (0, "12345"),
+        (3, "12346"),
+        (6, "1234"),
+        (9, "1234"),
+        (12, "1234"),
+        (15, "1234"),
+        (18, "1234"),
+        (21, "1234"),
+        (24, "1234"),
+        (1, "56"),
+        (2, "157"),
+    ]);
+    let s = unique_matrix(&b).unwrap();
+    assert_eq!(s.kind, Some("type3"));
+    assert_eq!(s.eliminations, facts(at(2), 5));
+    check_case("uniqueMatrix", &transpose(b.clone()), 18, 5);
+    b.masks[1] |= bit(7);
+    assert!(unique_matrix(&b).is_none());
+    b.masks[1] = bit(3) | bit(4) | bit(7);
+    b.masks[2] = bit(3) | bit(4) | bit(8);
+    let s = unique_matrix(&b).unwrap();
+    assert_eq!(s.kind, Some("type4"));
+    assert_eq!(
+        s.eliminations,
+        remove(&b, at(0) | at(3) | at(6), bit(3) | bit(4))
+    );
+    check_case("uniqueMatrix", &transpose(b.clone()), 27, 4);
+    b.masks[2] |= bit(1);
+    assert!(unique_matrix(&b).is_none());
+}

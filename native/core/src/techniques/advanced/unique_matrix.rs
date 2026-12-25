@@ -32,8 +32,88 @@ pub(in crate::techniques) fn unique_matrix(b: &Board) -> Option<Deduction> {
                 return Some(s);
             }
         }
+        if mask.count_ones() >= 5 {
+            if let Some(s) = shared_house(b, matrix, mask, open) {
+                return Some(s);
+            }
+        }
     }
     None
+}
+
+// Only the escape sites *in the matrix* must share a house. Candidates
+// elsewhere in that house are potential victims, not escape sites.
+fn shared_house(b: &Board, matrix: u128, mask: u16, open: u128) -> Option<Deduction> {
+    let mut type_four = None;
+    for (u, &house) in HOUSE.iter().enumerate() {
+        let trio = matrix & house;
+        if trio.count_ones() != 3 {
+            continue;
+        }
+        let fixed = union(b, matrix & !house);
+        // The six other cells contain two full triples of distinct digits.
+        if !(3..=4).contains(&fixed.count_ones()) {
+            continue;
+        }
+        let rest = house & open & !matrix;
+        let outside = union(b, rest);
+        let inside = union(b, trio);
+        let choices = if fixed.count_ones() == 4 {
+            0
+        } else {
+            mask & !fixed
+        };
+        for extra_base in (choices == 0)
+            .then_some(0)
+            .into_iter()
+            .chain(digits(choices).map(bit))
+        {
+            let base = fixed | extra_base;
+            let extra = mask & !base;
+            let guardians = trio & places(b, extra);
+            // At least one of the three cells must consume an extra.
+            // Together with k auxiliary cells this locks k+1 digits.
+            if extra.count_ones() >= 2 && extra & !outside == 0 {
+                for aux in subsets(rest) {
+                    let locked = union(b, aux);
+                    if locked.count_ones() != aux.count_ones() + 1 || extra & !locked != 0 {
+                        continue;
+                    }
+                    if let Some(mut s) = step(
+                        "type3",
+                        matrix | aux,
+                        base | locked,
+                        remove(b, rest & !aux, locked),
+                    ) {
+                        s.unit = Some(u);
+                        s.proof().groups = vec![
+                            proof_group(b, ProofRole::Base, matrix, base),
+                            proof_group(b, ProofRole::Guardian, guardians, extra),
+                            proof_group(b, ProofRole::Set, aux, locked).houses([u]),
+                        ];
+                        return Some(s);
+                    }
+                }
+            }
+            // Two different base digits must each have live locations
+            // here and none outside the trio in this house. Together
+            // with one escape they exhaust all three available slots.
+            let confined = base & inside & !outside;
+            if type_four.is_none() && confined.count_ones() == 2 {
+                if let Some(mut s) = step("type4", matrix, base, remove(b, trio, base & !confined))
+                {
+                    s.unit = Some(u);
+                    s.proof().groups = vec![
+                        proof_group(b, ProofRole::Base, matrix, base),
+                        proof_group(b, ProofRole::Guardian, guardians, extra),
+                        proof_group(b, ProofRole::Cover, trio, confined).houses([u]),
+                    ];
+                    type_four = Some(s);
+                }
+            }
+        }
+    }
+    type_four
 }
 
 fn single_extra(b: &Board, matrix: u128, mask: u16, type_one: bool) -> Option<Deduction> {
