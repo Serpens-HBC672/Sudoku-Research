@@ -386,3 +386,33 @@ fn unique_matrix_shared_house_requires_the_complete_lock() {
     b.masks[2] |= bit(1);
     assert!(unique_matrix(&b).is_none());
 }
+
+#[test]
+fn fireworks_quadruple_locks_corners_and_pivot_boxes() {
+    let mut b = diagram(&[
+        (0, "125"),
+        (30, "346"),
+        (3, "12347"),
+        (27, "12348"),
+        (1, "12"),
+        (9, "12"),
+        (31, "34"),
+        (39, "34"),
+        (10, "159"),
+        (40, "349"),
+    ]);
+    let find = |b: &Board| intersections::quadruple(b, places(b, 511));
+    let s = find(&b).unwrap();
+    assert_eq!(s.kind, Some("quadruple"));
+    assert_eq!(s.proof.unwrap().groups.len(), 4);
+    assert_eq!(
+        s.eliminations,
+        [(0, 5), (30, 6), (3, 7), (27, 8), (10, 1), (40, 3), (40, 4)]
+            .map(|(cell, digit)| Fact { cell, digit })
+    );
+    assert_eq!(find(&transpose(b.clone())).unwrap().eliminations.len(), 7);
+    // Give the top row an alternative for every digit
+    // in the third stack. Neither diagonal can now lock both pairs.
+    b.masks[6] = 511;
+    assert!(find(&b).is_none());
+}
