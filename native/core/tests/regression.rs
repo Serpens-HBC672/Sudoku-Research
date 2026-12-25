@@ -34,10 +34,12 @@ const NEW: [&str; 6] = [
     "bugOne",
     "avoidableRectangle",
 ];
+const STUDIO: &[&str] = &["extendedSubsetPrinciple"];
+
 fn previous_order() -> Vec<String> {
     order()
         .into_iter()
-        .filter(|k| !NEW.contains(&k.as_str()))
+        .filter(|k| !NEW.contains(&k.as_str()) && !STUDIO.contains(&k.as_str()))
         .collect()
 }
 
@@ -398,7 +400,13 @@ fn advanced_finders_preserve_all_reference_answers() {
 
 #[test]
 fn yzf_catalog_and_reveal_are_separate_from_logic() {
-    let all = order();
+    let catalog = order();
+    assert_eq!(&catalog[69..catalog.len() - 1], STUDIO);
+    assert_eq!(catalog.last().unwrap(), "bruteForce");
+    let all: Vec<_> = catalog
+        .into_iter()
+        .filter(|k| !STUDIO.contains(&k.as_str()))
+        .collect();
     assert_eq!(all.len(), 70);
     assert_eq!(
         all.iter().collect::<std::collections::BTreeSet<_>>().len(),
@@ -409,7 +417,8 @@ fn yzf_catalog_and_reveal_are_separate_from_logic() {
     assert_eq!(&all[18..20], ["skyscraper", "twoStringKite"]);
     assert_eq!(all[69], "bruteForce");
     let advanced = techniques::advanced_order();
-    assert_eq!(advanced.len(), 70);
+    assert_eq!(advanced.len(), 70 + STUDIO.len());
+    assert!(STUDIO.iter().all(|k| advanced.contains(k)));
     assert!(all.iter().all(|k| advanced.contains(&k.as_str())));
     let keys = previous_order();
     assert_eq!(

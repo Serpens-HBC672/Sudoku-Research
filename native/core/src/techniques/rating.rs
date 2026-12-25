@@ -31,10 +31,26 @@ pub struct Assessment {
 
 fn family(key: &str) -> Option<&'static str> {
     Some(match key {
-        "nakedPair" | "hiddenPair" | "nakedTriple" | "hiddenTriple" | "nakedQuad"
-        | "hiddenQuad" | "almostPair" | "almostTriple" | "sueDeCoq" | "alsXZ" | "alsXYWing"
-        | "alsWWing" | "ahsXZ" | "ahsXYWing" | "ahsWWing" | "alsChain" | "ahsChain"
-        | "deathBlossom" | "blossomLoop" => "sets",
+        "nakedPair"
+        | "hiddenPair"
+        | "nakedTriple"
+        | "hiddenTriple"
+        | "nakedQuad"
+        | "hiddenQuad"
+        | "almostPair"
+        | "almostTriple"
+        | "sueDeCoq"
+        | "extendedSubsetPrinciple"
+        | "alsXZ"
+        | "alsXYWing"
+        | "alsWWing"
+        | "ahsXZ"
+        | "ahsXYWing"
+        | "ahsWWing"
+        | "alsChain"
+        | "ahsChain"
+        | "deathBlossom"
+        | "blossomLoop" => "sets",
         "xChain" | "xyChain" | "aic" | "groupedAic" | "complexAic" | "cellRegionFC" | "whip"
         | "gWhip" | "dynamicChain" | "braid" | "gBraid" => "chains",
         "skLoop" | "msls" => "rank",

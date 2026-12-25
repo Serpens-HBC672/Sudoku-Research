@@ -285,3 +285,13 @@ fn avoidable_rectangle_geometry_and_two_roofs() {
     two.masks[12] |= bit(4);
     assert!(avoidable(&two).is_none());
 }
+
+#[test]
+fn esp_allows_xyz_overlap_but_requires_a_single_shared_digit() {
+    let mut b = diagram(&[(0, "123"), (3, "13"), (9, "23"), (1, "34"), (80, "89")]);
+    for find in [esp, xyz] {
+        assert_eq!(find(&b).unwrap().eliminations, facts(at(1), 3));
+    }
+    b.masks[3] |= bit(2);
+    assert!(esp(&b).is_none());
+}

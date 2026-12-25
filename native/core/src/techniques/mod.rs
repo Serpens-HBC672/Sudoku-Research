@@ -518,6 +518,13 @@ const REGISTRY: &[Technique] = &[
         hodoku_base: 500,
         find: advanced::large_patterns::find::<69>,
     },
+    Technique {
+        key: "extendedSubsetPrinciple",
+        weight: 540,
+        yzf_base: 250,
+        hodoku_base: 250,
+        find: advanced::esp,
+    },
 ];
 
 // Brute Force stays outside the logical registry. The project SE-style
@@ -863,14 +870,19 @@ const ANDROID_FIRST: [&str; 14] = [
     "twoStringKite",
 ];
 
+// Keep the native additions out of the app until their resources are ready.
+fn android_registry() -> &'static [Technique] {
+    &REGISTRY[..69]
+}
+
 pub fn android_catalog() -> (Vec<&'static str>, Vec<&'static str>) {
-    let remaining = REGISTRY
+    let remaining = android_registry()
         .iter()
         .map(|t| t.key)
         .filter(|key| !ANDROID_FIRST.contains(key));
     (
         ANDROID_FIRST.into_iter().chain(remaining).collect(),
-        by_weight(REGISTRY),
+        by_weight(android_registry()),
     )
 }
 
@@ -893,7 +905,7 @@ impl Technique {
 }
 
 pub fn android_ratings() -> std::collections::BTreeMap<&'static str, TechniqueRating> {
-    REGISTRY
+    android_registry()
         .iter()
         .map(|t| (t.key, t.rating()))
         .chain(std::iter::once((REVEAL_KEY, REVEAL_RATING)))
