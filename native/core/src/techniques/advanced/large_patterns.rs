@@ -731,6 +731,9 @@ fn tridagon(b: &Board) -> Option<Deduction> {
         // with every possible guardian (same-cell or same-digit peer).
         let guardians = extras.iter().fold(0, |s, &i| s | at(i));
         let extra_digits = union(b, guardians) & !ds;
+        if extras.len() == 2 && extra_digits.count_ones() == 2 {
+            return tridagon_xz(b, pattern, ds, guardians, extra_digits);
+        }
         let mut out = Vec::new();
         if extras.len() == 1 {
             out = remove(b, guardians, ds);
@@ -749,6 +752,47 @@ fn tridagon(b: &Board) -> Option<Deduction> {
         None
     })
 }
+
+// Studio Trivalue Oddagon XZ. The tricolor check already proved that
+// one guardian is true. Determine X from the actual linked cell, never
+// from the ordering of the two extra digits.
+fn tridagon_xz(
+    b: &Board,
+    pattern: u128,
+    base: u16,
+    guardians: u128,
+    extra: u16,
+) -> Option<Deduction> {
+    for link in members(places(b, extra) & !pattern) {
+        if b.masks[link] != extra {
+            continue;
+        }
+        let near = guardians & PEER[link];
+        if !near.is_power_of_two() {
+            continue;
+        }
+        let far = guardians ^ near;
+        let z = union(b, far) & extra;
+        if !z.is_power_of_two() || union(b, near) & extra != extra ^ z {
+            continue;
+        }
+        // If the link is X, the near guardian cannot be X. Thus either
+        // the far guardian or the link is Z.
+        let out = remove(b, common(far | at(link)) & !pattern, z);
+        if has_safe_actions(b, &out) {
+            let mut s = step("xz", pattern | at(link), base | extra, out)?;
+            s.proof().groups = vec![
+                proof_group(b, ProofRole::Base, pattern, base),
+                proof_group(b, ProofRole::Guardian, near, extra ^ z),
+                proof_group(b, ProofRole::Guardian, far, z),
+                proof_group(b, ProofRole::Bridge, at(link), extra),
+            ];
+            return Some(s);
+        }
+    }
+    None
+}
+
 pub(super) fn visit_tridagons(
     b: &Board,
     mut accept: impl FnMut(u128, u16, &[usize]) -> Option<Deduction>,

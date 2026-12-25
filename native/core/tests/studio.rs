@@ -120,3 +120,54 @@ fn studio_ring_snapshots() {
         assert!(s.proof.is_some());
     }
 }
+
+#[test]
+fn tridagon_xz_tracks_guardians_after_digit_swap_and_transpose() {
+    // Sudoku Studio af01a1a7, Tri-value Oddagon XZ Rule.
+    let givens =
+        "0000000010000023400.5013602000.70036000089400004600000012500060403100520560000100";
+    let current =
+        "000000001000002340045013602000470036000089400004600000012500060403100520560000100";
+    for swap in [false, true] {
+        let map = |i: usize| if swap { i % 9 * 9 + i / 9 } else { i };
+        let digit = |d: u8| {
+            if swap && (d == 5 || d == 6) {
+                11 - d
+            } else {
+                d
+            }
+        };
+        let parse = |s: &str| {
+            let text: String = (0..81)
+                .map(|i| {
+                    let ch = s.as_bytes()[map(i)];
+                    if ch == b'.' {
+                        '.'
+                    } else {
+                        (digit(ch - b'0') + b'0') as char
+                    }
+                })
+                .collect();
+            Grid::parse(&text).unwrap()
+        };
+        let mut excluded = [0; 81];
+        for drc in [
+            611, 711, 811, 911, 712, 812, 912, 915, 516, 716, 816, 721, 821, 921, 925, 565, 568,
+            779, 879, 979, 794, 894, 994, 799, 899, 999,
+        ] {
+            excluded[map((drc / 10 % 10 - 1) * 9 + drc % 10 - 1)] |=
+                1 << (digit((drc / 100) as u8) - 1);
+        }
+        let b = Board::restore(parse(givens), parse(current), &excluded).unwrap();
+        let hits = techniques::search(&b, &["tripletOddagon".to_owned()], false).unwrap();
+        let s = &hits[0].0.step;
+        assert_eq!(s.kind, Some("xz"));
+        let mut expected = [4, 5, 9, 11].map(|i| Fact {
+            cell: map(i),
+            digit: digit(6),
+        });
+        expected.sort_by_key(|f| f.cell);
+        assert_eq!(s.eliminations, expected);
+        assert_eq!(s.proof.as_ref().unwrap().groups.len(), 4);
+    }
+}
