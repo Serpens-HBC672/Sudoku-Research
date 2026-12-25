@@ -699,3 +699,30 @@ fn rating_reports_full_house_and_independent_scales() {
         json!({ "seWeight": 1200, "yzfBase": 1000, "hodokuBase": 10_000 })
     );
 }
+
+#[test]
+fn studio_finders_validate_independently_on_public_starts() {
+    // First-match replay rarely reaches the new keys on these puzzles.
+    let keys: Vec<_> = STUDIO.iter().map(|&s| s.to_owned()).collect();
+    let mut hits = std::collections::BTreeMap::new();
+    for (puzzle, answer) in corpus() {
+        let board = Board::new(puzzle);
+        let all = techniques::search(&board, &keys, true).unwrap();
+        for (f, next) in &all {
+            assert!(f.step.proof.is_some());
+            *hits.entry(f.technique).or_insert(0) += 1;
+            for e in &f.step.eliminations {
+                assert_ne!(answer.values()[e.cell], e.digit);
+                assert_ne!(board.masks()[e.cell] & (1 << (e.digit - 1)), 0);
+                assert_eq!(next.masks()[e.cell] & (1 << (e.digit - 1)), 0);
+            }
+        }
+        if all.len() > 1 {
+            let reversed: Vec<_> = keys.iter().rev().cloned().collect();
+            let first = techniques::search(&board, &reversed, false).unwrap();
+            assert_eq!(first[0].0.technique, all.last().unwrap().0.technique);
+        }
+    }
+    assert_eq!(hits.get("extendedSubsetPrinciple"), Some(&28));
+    assert_eq!(hits.get("fatRing"), Some(&15));
+}
