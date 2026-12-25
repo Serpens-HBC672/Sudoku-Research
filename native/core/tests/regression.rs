@@ -38,6 +38,7 @@ const STUDIO: &[&str] = &[
     "extendedSubsetPrinciple",
     "uniqueMatrix",
     "braidAnalysisLite",
+    "fatRing",
 ];
 
 fn previous_order() -> Vec<String> {

@@ -323,3 +323,32 @@ fn braid_lite_requires_paths_and_an_unsupported_digit() {
     b.masks[25] |= bit(4);
     assert!(braid_lite(&b).is_none());
 }
+
+#[test]
+fn ring_box_cover_and_reductions() {
+    // r4c4 lies in both covering lines and sees both non-pivot 3s.
+    let mut b = diagram(&[
+        (0, "12"),
+        (3, "13"),
+        (27, "23"),
+        (30, "34"),
+        (31, "35"),
+        (39, "36"),
+        (2, "14"),
+    ]);
+    let s = fat_ring(&b).unwrap();
+    assert_eq!(s.kind, Some("fitRing"));
+    assert_eq!(
+        s.eliminations,
+        [Fact { cell: 2, digit: 1 }, Fact { cell: 30, digit: 3 }]
+    );
+    check_case("fatRing", &transpose(b.clone()), 30, 3);
+    b.masks[40] = bit(3);
+    assert!(fat_ring(&b).is_none());
+    b.masks[40] = 0;
+    b.masks[0] |= bit(3);
+    assert!(fat_ring(&b).is_none());
+    assert_eq!(xyz_ring(&b).unwrap().kind, Some("grouped"));
+    b.masks[30] = 0;
+    assert_eq!(xyz_ring(&b).unwrap().kind, Some("complete"));
+}

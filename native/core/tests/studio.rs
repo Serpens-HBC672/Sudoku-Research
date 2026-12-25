@@ -89,3 +89,34 @@ fn braid_lite_upstream_snapshot() {
             .map(|(cell, digit)| Fact { cell, digit })
     );
 }
+
+#[test]
+fn studio_ring_snapshots() {
+    // Sudoku Studio af01a1a7 Test-Examples.txt: Fit Ring and first Fat Ring.
+    let snapshots = [
+        (".7...534.8.......1...7.18.9..38.27.42.9.......5...62....5.29......1....59...5..8.",
+         ".7.98534.89.2..57153.7.18.9..38927542495....8758416293.85629..7...1.89.59..35..8.",
+         "425 633 171 681 283 483 293 493 693 197","fitRing",2),
+        (".4...2785.......49...9..2.1..1.3...47.6549...2...8.5....5.21...........31..79....",
+         ".4..12785512.7..49...9542.1.5123...47.6549...2.418.5....5.21.......6...31..79.4..",
+         "626 331 332 632 647 948 358 668 768 671 871 971 372 772 874 678 882 883 788 988 392 698","fatRing",62),
+    ];
+    for (givens, current, excluded, kind, cell) in snapshots {
+        let mut masks = [0; 81];
+        for token in excluded.split_whitespace() {
+            let drc = token.parse::<usize>().unwrap();
+            masks[(drc / 10 % 10 - 1) * 9 + drc % 10 - 1] |= 1 << (drc / 100 - 1);
+        }
+        let board = Board::restore(
+            Grid::parse(givens).unwrap(),
+            Grid::parse(current).unwrap(),
+            &masks,
+        )
+        .unwrap();
+        let hits = techniques::search(&board, &["fatRing".to_owned()], false).unwrap();
+        let s = &hits[0].0.step;
+        assert_eq!(s.kind, Some(kind));
+        assert_eq!(s.eliminations, [Fact { cell, digit: 6 }]);
+        assert!(s.proof.is_some());
+    }
+}

@@ -114,7 +114,7 @@ pub(in crate::techniques) fn xyz(b: &Board) -> Option<Deduction> {
     hinge(b, 3, false)
 }
 pub(in crate::techniques) fn xyz_ring(b: &Board) -> Option<Deduction> {
-    hinge(b, 3, true)
+    hinge(b, 3, true).or_else(|| super::fat_ring::xyz(b))
 }
 
 fn hinge(b: &Board, size: u32, ring: bool) -> Option<Deduction> {
@@ -215,7 +215,16 @@ fn close_ring(b: &Board, trio: [usize; 3], mask: u16, z: u8, p: u128) -> Option<
         }
         if possible {
             out.extend(facts(victims, z));
-            if let Some(mut s) = step("complete", shape | bridge, mask, out) {
+            if let Some(mut s) = step(
+                if bridge.count_ones() > 2 {
+                    "grouped"
+                } else {
+                    "complete"
+                },
+                shape | bridge,
+                mask,
+                out,
+            ) {
                 s.unit = Some(u);
                 s.pattern = trio.to_vec();
                 s.pattern.extend(members(bridge));
