@@ -926,7 +926,7 @@ impl Technique {
 }
 
 pub fn android_ratings() -> std::collections::BTreeMap<&'static str, TechniqueRating> {
-    android_registry()
+    REGISTRY
         .iter()
         .map(|t| (t.key, t.rating()))
         .chain(std::iter::once((REVEAL_KEY, REVEAL_RATING)))
