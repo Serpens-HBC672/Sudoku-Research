@@ -39,6 +39,10 @@ fn connect(graph: &mut [Vec<Edge>], space: usize, nodes: &[usize]) {
 }
 
 pub(in crate::techniques) fn broken_loop(b: &Board) -> Option<Deduction> {
+    find(b, |_| true)
+}
+
+fn find(b: &Board, accept: impl Fn(&Deduction) -> bool) -> Option<Deduction> {
     if !b.masks.iter().any(|m| m.count_ones() == 2) {
         return None;
     }
@@ -54,8 +58,9 @@ pub(in crate::techniques) fn broken_loop(b: &Board) -> Option<Deduction> {
         }
         connect(&mut graph, i, &nodes);
     }
+    let sites: [u128; 9] = std::array::from_fn(|i| places(b, 1 << i));
     for d in 1..=9 {
-        let sites = places(b, bit(d));
+        let sites = sites[d as usize - 1];
         for h in (18..27).chain(0..18) {
             let set = sites & HOUSE[h];
             if (2..=3).contains(&set.count_ones()) {
@@ -64,8 +69,9 @@ pub(in crate::techniques) fn broken_loop(b: &Board) -> Option<Deduction> {
             }
         }
     }
+    let mut search = Search::default();
     for root in starts {
-        if let Some(s) = walk(b, &graph, root) {
+        if let Some(s) = search.walk(b, &graph, &sites, root, &accept) {
             return Some(s);
         }
     }
@@ -78,74 +84,164 @@ struct Path {
     guards: Vec<usize>,
 }
 
-// Retain the first shortest route to a literal at each parity with
-// the same set of guardians. Alternate routes through a component of
-// unconditional strong links otherwise grow exponentially.
-fn walk(b: &Board, graph: &[Vec<Edge>], root: usize) -> Option<Deduction> {
-    let mut seen = std::collections::HashSet::new();
-    let first = graph[root][0];
-    let mut queue = std::collections::VecDeque::from([Path {
-        nodes: vec![root, first.to],
-        edges: vec![first],
-        guards: vec![],
-    }]);
-    while let Some(path) = queue.pop_front() {
-        for &edge in &graph[*path.nodes.last().unwrap()] {
-            let Edge { to, space, guard } = edge;
-            let closes = to == root;
-            if (closes && path.nodes.len() % 2 == 0)
-                || (!closes && path.nodes.contains(&to))
-                || path.guards.contains(&to)
-                || path.edges.iter().any(|e| e.space == space)
-            {
-                continue;
-            }
-            let mut guards = path.guards.clone();
-            if let Some(g) = guard {
-                if path.nodes.contains(&g) {
-                    continue;
-                }
-                if let Err(pos) = guards.binary_search(&g) {
-                    if !path.compatible(g) {
-                        continue;
-                    }
-                    guards.insert(pos, g);
-                }
-            }
-            if !seen.insert((to, path.nodes.len() % 2, guards.clone())) {
-                continue;
-            }
-            let mut next = Path {
-                nodes: path.nodes.clone(),
-                edges: path.edges.clone(),
-                guards,
-            };
-            next.nodes.push(to);
-            next.edges.push(edge);
-            if closes {
-                if let Some(mut s) = next.conclusion(b) {
-                    next.describe(&mut s);
-                    return Some(s);
-                }
-            } else {
-                queue.push_back(next);
-            }
+// Canonical guardian set. With more than two cells all guardians must
+// have one digit. Otherwise keep exact masks for the two cells in order.
+#[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
+struct Guards {
+    cells: u128,
+    first: u16,
+    rest: u16,
+}
+
+impl Guards {
+    fn mask(self, cell: usize) -> u16 {
+        if self.cells & at(cell) == 0 {
+            0
+        } else if cell == self.cells.trailing_zeros() as usize {
+            self.first
+        } else {
+            self.rest
         }
     }
-    None
+
+    fn contains(self, node: usize) -> bool {
+        self.mask(node / 9) & (1 << (node % 9)) != 0
+    }
+
+    fn adding(mut self, node: usize, sites: &[u128; 9]) -> Option<Self> {
+        let cell = node / 9;
+        let digit = 1 << (node % 9);
+        let cells = self.cells | at(cell);
+        let mask = self.first | self.rest | digit;
+        if cells.count_ones() > 2 || cells & !(at(cell) | PEER[cell]) != 0 {
+            // Neither Type 1 nor a two-cell Type 3/4 can ever be reached.
+            // Adding guardians can only shrink the common Type 2 targets.
+            if !mask.is_power_of_two() || common(cells) & sites[node % 9] == 0 {
+                return None;
+            }
+        }
+        let first = self.cells.trailing_zeros() as usize;
+        if cell < first {
+            self.rest = self.first;
+            self.first = digit;
+        } else if cell == first {
+            self.first |= digit;
+        } else {
+            self.rest |= digit;
+        }
+        self.cells = cells;
+        Some(self)
+    }
+
+    fn nodes(self) -> Vec<usize> {
+        members(self.cells)
+            .flat_map(|i| digits(self.mask(i)).map(move |d| i * 9 + d as usize - 1))
+            .collect()
+    }
+}
+
+// One entry per accepted BFS extension. Parent indices keep the complete
+// path available for cycle checks without copying it at every fork.
+#[derive(Clone, Copy)]
+struct Visit {
+    edge: Edge,
+    parent: Option<usize>,
+    guards: Guards,
+    odd: bool,
+}
+
+#[derive(Default)]
+struct Search {
+    queue: Vec<Visit>,
+    seen: std::collections::HashSet<(usize, bool, Guards)>,
+}
+
+impl Search {
+    fn walk(
+        &mut self,
+        b: &Board,
+        graph: &[Vec<Edge>],
+        sites: &[u128; 9],
+        root: usize,
+        accept: &impl Fn(&Deduction) -> bool,
+    ) -> Option<Deduction> {
+        self.seen.clear();
+        self.queue.clear();
+        self.queue.push(Visit {
+            edge: graph[root][0],
+            parent: None,
+            guards: Guards::default(),
+            odd: false,
+        });
+        let mut head = 0;
+        while head < self.queue.len() {
+            let visit = self.queue[head];
+            'edge: for &edge in &graph[visit.edge.to] {
+                let Edge { to, space, guard } = edge;
+                let closes = to == root;
+                if (closes && !visit.odd) || visit.guards.contains(to) || guard == Some(root) {
+                    continue;
+                }
+                let mut guards = visit.guards;
+                if let Some(g) = guard {
+                    let Some(next) = guards.adding(g, sites) else {
+                        continue;
+                    };
+                    guards = next;
+                }
+                let mut cursor = Some(head);
+                while let Some(i) = cursor {
+                    let prev = &self.queue[i];
+                    if prev.edge.space == space || prev.edge.to == to || guard == Some(prev.edge.to)
+                    {
+                        continue 'edge;
+                    }
+                    cursor = prev.parent;
+                }
+                // Retain the first shortest route at each parity and guardian set.
+                if !self.seen.insert((to, visit.odd, guards)) {
+                    continue;
+                }
+                if closes {
+                    if guards.cells == 0 {
+                        continue;
+                    }
+                    let mut path = Path {
+                        nodes: vec![],
+                        edges: vec![edge],
+                        guards: guards.nodes(),
+                    };
+                    if let Some(mut s) = path.conclusion(b) {
+                        if !accept(&s) {
+                            continue;
+                        }
+                        let mut cursor = Some(head);
+                        while let Some(i) = cursor {
+                            path.edges.push(self.queue[i].edge);
+                            cursor = self.queue[i].parent;
+                        }
+                        path.edges.reverse();
+                        path.nodes.push(root);
+                        path.nodes.extend(path.edges.iter().map(|e| e.to));
+                        path.describe(&mut s);
+                        return Some(s);
+                    }
+                } else {
+                    self.queue.push(Visit {
+                        edge,
+                        parent: Some(head),
+                        guards,
+                        odd: !visit.odd,
+                    });
+                }
+            }
+            head += 1;
+        }
+        None
+    }
 }
 
 impl Path {
-    // The four supported conclusions require either one common digit
-    // or guards in two mutually visible cells.
-    fn compatible(&self, g: usize) -> bool {
-        if self.guards.iter().all(|&x| x % 9 == g % 9) {
-            return true;
-        }
-        let cells = self.guards.iter().fold(at(g / 9), |s, x| s | at(x / 9));
-        cells.count_ones() <= 2 && members(cells).all(|i| cells & !(PEER[i] | at(i)) == 0)
-    }
-
     fn conclusion(&self, b: &Board) -> Option<Deduction> {
         let (&first, rest) = self.guards.split_first()?;
         let f = fact(first);
@@ -279,4 +375,44 @@ fn distinct_constraints_and_no_unguarded_claim() {
         b.masks[i] = 3;
     }
     assert!(broken_loop(&b).is_none());
+}
+
+#[test]
+fn row_and_column_with_same_index_can_both_occur() {
+    // Sudoku Studio #825. Restrict acceptance to the later Type 2
+    // so an earlier Type 4 cannot hide a missing path.
+    let grid = Grid::parse(
+        "..5974..3..4..579.739..8.454.6.531.9..1.493..398.6145..175.28.4.42.86...8.34.7...",
+    )
+    .unwrap();
+    let mut b = Board::new(grid);
+    for drc in [
+        212, 218, 618, 621, 124, 224, 125, 229, 629, 234, 744, 258, 259, 297, 697, 198,
+    ] {
+        let i = (drc / 10 % 10 - 1) * 9 + drc % 10 - 1;
+        b.masks[i] &= !bit((drc / 100) as u8);
+    }
+    let s = find(&b, |s| {
+        s.kind == Some("type2") && s.eliminations.contains(&Fact { cell: 73, digit: 6 })
+    })
+    .unwrap();
+    assert_eq!(s.eliminations, [Fact { cell: 73, digit: 6 }]);
+    let Check::Unique(solution) = crate::check(&grid).unwrap() else {
+        panic!()
+    };
+    s.apply(&b, &solution).unwrap();
+}
+
+#[test]
+fn guardian_masks_preserve_assignments_and_prune_only_dead_sets() {
+    let sites = [0; 9];
+    let one = Guards::default().adding(9, &sites).unwrap();
+    let pair = one.adding(1, &sites).unwrap();
+    assert_eq!(pair.nodes(), vec![1, 9]);
+    assert_eq!(pair.adding(0, &sites).unwrap().nodes(), vec![0, 1, 9]);
+    assert!(pair.adding(18, &sites).is_none());
+    let same = one.adding(0, &sites).unwrap();
+    assert!(same.adding(18, &sites).is_none());
+    let targets = [at(3); 9];
+    assert_eq!(same.adding(18, &targets).unwrap().nodes(), vec![0, 9, 18]);
 }
