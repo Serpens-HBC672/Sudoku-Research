@@ -1,0 +1,29 @@
+catalog
+1 hiddenPair 251
+2 hiddenPair 247
+3 complexAic 246
+4 complexAic 245
+5 complexAic 244
+6 complexAic 243
+7 complexAic 242
+8 complexAic 241
+9 dynamicChain 240
+10 dynamicChain 239
+11 dynamicChain 238
+12 dynamicChain 237
+13 dynamicChain 236
+14 dynamicChain 235
+15 dynamicChain 234
+16 dynamicChain 233
+17 dynamicChain 232
+18 dynamicChain 231
+19 jellyfish 230
+20 alsXZ 217
+21 dynamicChain 216
+22 skLoop 214
+stop 22 steps, 61 empty, 214 candidates
+size 2 solved 0/28
+mask 01100100 steps 106
+mask 11001000 steps 134
+mask 11010000 steps 134
+size 3 solved 3/56
