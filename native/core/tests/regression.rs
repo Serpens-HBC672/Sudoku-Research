@@ -39,6 +39,7 @@ const STUDIO: &[&str] = &[
     "uniqueMatrix",
     "braidAnalysisLite",
     "fatRing",
+    "qiuDeadlyPattern",
 ];
 
 fn previous_order() -> Vec<String> {

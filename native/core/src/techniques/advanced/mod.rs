@@ -15,6 +15,7 @@ pub(super) mod large_patterns;
 pub(super) mod links_als;
 mod msls;
 mod msls_nonrect;
+mod qiu;
 #[cfg(test)]
 mod tests;
 mod unique_matrix;
@@ -28,6 +29,7 @@ pub(super) use esp::esp;
 pub(super) use fat_ring::fat_ring;
 pub(super) use geometry::{empty, finned};
 pub(super) use intersections::{fireworks, sue};
+pub(super) use qiu::qiu;
 pub(super) use unique_matrix::unique_matrix;
 pub(super) use uniqueness::{avoidable, bug, bug_one, extended, oddagon, rectangle, unique_loop};
 pub(super) use wings::{eri, w_wing, wxyz, xy, xyz, xyz_ring};
