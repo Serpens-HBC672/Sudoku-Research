@@ -1,0 +1,98 @@
+name: Sudoku Research
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: Tdoku dataset (5 SE 11+, 6 Hardest 1106)
+        type: choice
+        options: ['5', '6']
+        default: '5'
+      limit:
+        description: Sample size (0 for full dataset)
+        type: number
+        default: 0
+      seed:
+        description: Shuffle seed
+        type: number
+        default: 42
+      jobs:
+        description: Parallel shards (1 to 20)
+        type: number
+        default: 20
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      matrix: ${{ steps.split.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            native
+            research/benchmark
+            assets/tdoku/SHA256SUMS
+            assets/tdoku/data/puzzles${{ inputs.dataset }}_*
+            rust-toolchain.toml
+          sparse-checkout-cone-mode: false
+      - id: split
+        env:
+          DATASET: ${{ inputs.dataset }}
+          LIMIT: ${{ inputs.limit }}
+          SEED: ${{ inputs.seed }}
+          JOBS: ${{ inputs.jobs }}
+        run: python3 research/benchmark/run.py prepare "$DATASET" "$LIMIT" "$SEED" "$JOBS" >> "$GITHUB_OUTPUT"
+      - run: |
+          cargo build --manifest-path native/Cargo.toml --release --locked -p sudoku-core --example research
+          cp native/target/release/examples/research research/benchmark/run.py bundle/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: runner
+          path: bundle/
+          overwrite: true
+          retention-days: 7
+  replay:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.build.outputs.matrix) }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: runner
+      - run: |
+          chmod +x research
+          ./research < ${{ matrix.shard }}.txt > ${{ matrix.shard }}.jsonl
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: part-${{ matrix.shard }}
+          path: ${{ matrix.shard }}.jsonl
+          overwrite: true
+          retention-days: 7
+  report:
+    needs: replay
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: runner
+          path: bundle
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - run: python3 bundle/run.py aggregate >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: research-${{ inputs.dataset }}-${{ github.sha }}
+          path: report/
+          overwrite: true
