@@ -34,10 +34,20 @@ const NEW: [&str; 6] = [
     "bugOne",
     "avoidableRectangle",
 ];
+const STUDIO: &[&str] = &[
+    "extendedSubsetPrinciple",
+    "uniqueMatrix",
+    "braidAnalysisLite",
+    "fatRing",
+    "qiuDeadlyPattern",
+    "brokenLoop",
+    "reverseBug",
+];
+
 fn previous_order() -> Vec<String> {
     order()
         .into_iter()
-        .filter(|k| !NEW.contains(&k.as_str()))
+        .filter(|k| !NEW.contains(&k.as_str()) && !STUDIO.contains(&k.as_str()))
         .collect()
 }
 
@@ -398,7 +408,19 @@ fn advanced_finders_preserve_all_reference_answers() {
 
 #[test]
 fn yzf_catalog_and_reveal_are_separate_from_logic() {
-    let all = order();
+    let catalog = order();
+    let (android, advanced_android) = techniques::android_catalog();
+    assert_eq!(&android[69..], STUDIO);
+    assert_eq!(android.len(), catalog.len() - 1);
+    assert_eq!(advanced_android.len(), android.len());
+    assert!(android.iter().all(|key| advanced_android.contains(key)));
+    assert!(!android.contains(&"bruteForce"));
+    assert_eq!(&catalog[69..catalog.len() - 1], STUDIO);
+    assert_eq!(catalog.last().unwrap(), "bruteForce");
+    let all: Vec<_> = catalog
+        .into_iter()
+        .filter(|k| !STUDIO.contains(&k.as_str()))
+        .collect();
     assert_eq!(all.len(), 70);
     assert_eq!(
         all.iter().collect::<std::collections::BTreeSet<_>>().len(),
@@ -409,7 +431,8 @@ fn yzf_catalog_and_reveal_are_separate_from_logic() {
     assert_eq!(&all[18..20], ["skyscraper", "twoStringKite"]);
     assert_eq!(all[69], "bruteForce");
     let advanced = techniques::advanced_order();
-    assert_eq!(advanced.len(), 70);
+    assert_eq!(advanced.len(), 70 + STUDIO.len());
+    assert!(STUDIO.iter().all(|k| advanced.contains(k)));
     assert!(all.iter().all(|k| advanced.contains(&k.as_str())));
     let keys = previous_order();
     assert_eq!(
@@ -684,4 +707,31 @@ fn rating_reports_full_house_and_independent_scales() {
         ratings["bruteForce"],
         json!({ "seWeight": 1200, "yzfBase": 1000, "hodokuBase": 10_000 })
     );
+}
+
+#[test]
+fn studio_finders_validate_independently_on_public_starts() {
+    // First-match replay rarely reaches the new keys on these puzzles.
+    let keys: Vec<_> = STUDIO.iter().map(|&s| s.to_owned()).collect();
+    let mut hits = std::collections::BTreeMap::new();
+    for (puzzle, answer) in corpus() {
+        let board = Board::new(puzzle);
+        let all = techniques::search(&board, &keys, true).unwrap();
+        for (f, next) in &all {
+            assert!(f.step.proof.is_some());
+            *hits.entry(f.technique).or_insert(0) += 1;
+            for e in &f.step.eliminations {
+                assert_ne!(answer.values()[e.cell], e.digit);
+                assert_ne!(board.masks()[e.cell] & (1 << (e.digit - 1)), 0);
+                assert_eq!(next.masks()[e.cell] & (1 << (e.digit - 1)), 0);
+            }
+        }
+        if all.len() > 1 {
+            let reversed: Vec<_> = keys.iter().rev().cloned().collect();
+            let first = techniques::search(&board, &reversed, false).unwrap();
+            assert_eq!(first[0].0.technique, all.last().unwrap().0.technique);
+        }
+    }
+    assert_eq!(hits.get("extendedSubsetPrinciple"), Some(&28));
+    assert_eq!(hits.get("fatRing"), Some(&15));
 }

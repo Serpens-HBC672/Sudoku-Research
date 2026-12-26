@@ -123,7 +123,7 @@ pub(in crate::techniques) fn fireworks(b: &Board) -> Option<Deduction> {
             }
         }
     }
-    None
+    quadruple(b, open)
 }
 
 fn describe_firework(b: &Board, s: &mut Deduction, stem: usize, row: u128, col: u128, mask: u16) {
@@ -133,4 +133,75 @@ fn describe_firework(b: &Board, s: &mut Deduction, stem: usize, row: u128, col: 
         proof_group(b, ProofRole::Wing, row, mask).houses([r]),
         proof_group(b, ProofRole::Wing, col, mask).houses([c]),
     ];
+}
+
+// For each digit the pivot row and column must both be satisfied.
+// Without a placement on the three corners, the two placements would
+// have to be distinct cells of the pivot box, which is impossible.
+fn firework_mask(b: &Board, pivot: usize, leaves: u128) -> u16 {
+    let [r, c, h] = units(pivot);
+    let lines = HOUSE[r] | HOUSE[c];
+    let mut mask = union(b, leaves | at(pivot)) & !union(b, lines & !HOUSE[h] & !leaves);
+    for i in members(lines) {
+        if b.grid.0[i] != 0 {
+            mask &= !bit(b.grid.0[i]);
+        }
+    }
+    mask
+}
+
+pub(super) fn quadruple(b: &Board, open: u128) -> Option<Deduction> {
+    // Opposite corners in different bands and stacks. Both diagonals
+    // are visited by choosing the upper pivot first.
+    for p in members(open) {
+        for q in members(open).filter(|&q| q / 27 > p / 27 && q % 9 / 3 != p % 9 / 3) {
+            let leaves = at(p / 9 * 9 + q % 9) | at(q / 9 * 9 + p % 9);
+            if leaves & open != leaves {
+                continue;
+            }
+            let x = firework_mask(b, p, leaves);
+            if x.count_ones() < 2 {
+                continue;
+            }
+            let y = firework_mask(b, q, leaves);
+            if y.count_ones() < 2 || (x | y).count_ones() < 4 {
+                continue;
+            }
+            for a in pairs(x) {
+                if b.masks[p] & a == 0 {
+                    continue;
+                }
+                for z in pairs(y & !a) {
+                    if b.masks[q] & z == 0 {
+                        continue;
+                    }
+                    // Four distinct digits must occupy four corners once
+                    // each. Neither pair can occupy the opposite pivot.
+                    let mut out = remove(b, at(p), !a);
+                    out.extend(remove(b, at(q), !z));
+                    out.extend(remove(b, leaves, !(a | z)));
+                    for (i, pair) in [(p, a), (q, z)] {
+                        let [r, c, h] = units(i);
+                        // If a digit uses a leaf, its other line still
+                        // needs a placement in this pivot box.
+                        out.extend(remove(b, HOUSE[h] & !(HOUSE[r] | HOUSE[c]), pair));
+                    }
+                    if !super::large_patterns::has_safe_actions(b, &out) {
+                        continue;
+                    }
+                    let mut s = step("quadruple", leaves | at(p) | at(q), a | z, out)?;
+                    for (i, pair) in [(p, a), (q, z)] {
+                        s.proof()
+                            .groups
+                            .push(proof_group(b, ProofRole::Pivot, at(i), pair).houses(units(i)));
+                        s.proof()
+                            .groups
+                            .push(proof_group(b, ProofRole::Wing, leaves, pair));
+                    }
+                    return Some(s);
+                }
+            }
+        }
+    }
+    None
 }

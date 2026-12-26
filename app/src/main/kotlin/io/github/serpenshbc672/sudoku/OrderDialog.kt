@@ -17,9 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.ImeAction
@@ -37,9 +37,9 @@ import kotlinx.coroutines.launch
 fun OrderDialog(game: GameViewModel, dismiss: () -> Unit) {
     var target by remember { mutableStateOf<String?>(null) }
     val state = rememberLazyListState()
-    val screen = LocalConfiguration.current
-    val width = (screen.screenWidthDp * .92f).coerceAtMost(570f).dp
-    val height = (screen.screenHeightDp * .82f).coerceAtMost(700f).dp
+    val window = LocalWindowInfo.current.containerDpSize
+    val width = (window.width * .92f).coerceAtMost(570.dp)
+    val height = (window.height * .82f).coerceAtMost(700.dp)
     val key = target
     // Reuse the window while moving between the list and the position editor.
     Dialog(

@@ -55,4 +55,21 @@
     <string name="technique_weak_exocet">Weak Exocet</string>
     <string name="technique_triplet_oddagon">Triplet Oddagon</string>
     <string name="technique_brute_force">Brute Force</string>
+    <string name="technique_esp">Extended Subset Principle (ESP)</string>
+    <string name="technique_unique_matrix">Unique Matrix</string>
+    <string name="technique_braid_lite">Braid Analysis Lite</string>
+    <string name="technique_fat_ring">Fat Ring / Fit Ring</string>
+    <string name="technique_fit_ring">Fit Ring</string>
+    <string name="technique_fat_ring_variant">Fat Ring</string>
+    <string name="technique_qiu">Qiu’s Deadly Pattern</string>
+    <string name="technique_broken_loop">Broken Loop</string>
+    <string name="technique_reverse_bug">Reverse BUG</string>
+    <string name="technique_numbered">%1$s · Type %2$d</string>
+    <string name="technique_external">%1$s · External Type %2$d</string>
+    <string name="technique_qiu_locked">Qiu’s Deadly Pattern · Locked</string>
+    <string name="technique_grouped_xyz_ring">Grouped XYZ Ring</string>
+    <string name="technique_fireworks_dual">Dual Fireworks</string>
+    <string name="technique_fireworks_triple">Triple Fireworks</string>
+    <string name="technique_fireworks_quadruple">Quadruple Fireworks</string>
+    <string name="technique_oddagon_xz">Triplet Oddagon · XZ Rule</string>
 </resources>

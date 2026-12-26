@@ -4,5 +4,6 @@
     <string name="launcher_debug_name">Sudoku Test</string>
     <string name="settings_language">Language</string>
     <string name="language_follow_system">Follow system language</string>
+    <string name="language_layout_note">The layout and line breaks may change to suit the length and formatting of text in each language. Controls work the same way, and all instructions and hints retain their meaning.</string>
     <string name="cell_description">%1$s, %2$s</string>
 </resources>

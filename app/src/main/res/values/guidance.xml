@@ -15,7 +15,9 @@
     <string name="guide_win">全部填对了，这局数独完成了。用时 %1$s，提示填入了 %2$d 格。</string>
     <string name="guide_multiple">找到的两个解有 %2$d 处不同，其中包括 %1$s。可以从这些格子补充线索。</string>
     <string name="guide_performance">计算耗时 %1$d 毫秒</string>
-    <string name="guide_partial">现有技巧推进了 %1$d 步，仍有空格。无法评定完整难度。</string>
+    <plurals name="guide_partial">
+        <item quantity="other">现有技巧推进了 %1$d 步，仍有空格。无法评定完整难度。</item>
+    </plurals>
     <string name="guide_naked_single">看%1$s。把这一行、这一列和这一宫里已经有的数字都排除，再去掉之前划掉的候选，这一格只剩下一个数字能填了。\n\n试着把排除过的数字逐一对上，找出剩下的那个。</string>
     <string name="guide_hidden_single">看%1$s里还没填的数字。%2$s有多个候选数，但其中有一个数字在这个区域的其他空格里都不能填，所以只能填在%2$s。</string>
     <string name="guide_locked">看%1$s，数字 %2$s 能填的位置全都挤在%4$s上（%3$s）。\n\n既然 %2$s 必须落在这个交叉区域，%4$s上、%1$s以外的格子就都不能再填 %2$s 了。</string>

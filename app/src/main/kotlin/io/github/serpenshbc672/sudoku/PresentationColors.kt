@@ -69,9 +69,10 @@ internal fun TechniqueRowLabel(
     ink: Color,
     modifier: Modifier = Modifier,
     fallbackEnabled: Boolean = true,
+    kind: String? = null,
 ) {
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(techniqueName(key), color = ink, style = MaterialTheme.typography.bodyMedium)
+        Text(techniqueName(key, kind), color = ink, style = MaterialTheme.typography.bodyMedium)
         val se = rating?.seWeight
         val base = rating?.yzfBase
         if (se != null && base != null) {

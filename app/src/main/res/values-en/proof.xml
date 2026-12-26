@@ -1,4 +1,5 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Only digit labels or counts guaranteed to exceed one by the pattern or path selector are exempt. -->
     <string name="proof_base">Base structure</string>
     <string name="proof_cover">Cover units</string>
     <string name="proof_bridge">Linking candidates</string>
@@ -10,7 +11,7 @@
     <string name="proof_target">Target cell</string>
     <string name="proof_guardian">Guardian candidates</string>
     <string name="proof_details">View proof details</string>
-    <string name="proof_all_layers">All %1$d paths · View individually</string>
+    <string name="proof_all_layers" tools:ignore="PluralsCandidate">All %1$d paths · View individually</string>
     <string name="proof_selected_layer">Path %1$d of %2$d · Switch path</string>
     <string name="proof_strong_legend">Solid lines: strong links</string>
     <string name="proof_weak_legend">Dashed lines: weak links</string>
@@ -21,15 +22,18 @@
     <string name="guide_strong_link">%1$s → %2$s (strong link)</string>
     <string name="guide_weak_link">%1$s → %2$s (weak link)</string>
     <string name="guide_full_house">There are eight digits in %1$s. Only %2$s is empty.\n\nThe missing digit must go in that cell.</string>
-    <string name="guide_almost_subset">Focus on digits %3$s in the intersection of %1$s and %2$s. Outside the intersection, %1$s has %5$d cells that can use only these %4$d digits, leaving at most one digit for the intersection.\n\nUnit %2$s needs all %4$d digits but has only %5$d positions for them outside the intersection, so at least one must go inside. That makes exactly one in the intersection and locks the positions on either side.</string>
-    <string name="guide_empty_rectangle">In %2$s, candidate %1$d appears only in %3$s or %4$s. Outside the box, %5$s and %6$s are the only two positions for %1$d in %7$s.\n\nIf the box places %1$d in %3$s, it eliminates the target on that line. If the box places it in %4$s, it eliminates the near endpoint %5$s, forcing %1$d into the far endpoint %6$s. Either case eliminates the highlighted candidate.</string>
+    <plurals name="guide_almost_subset">
+        <item quantity="one">Focus on digits %3$s in the intersection of %1$s and %2$s. Outside the intersection, %1$s has %5$d cell that can use only these %4$d digits, leaving at most one digit for the intersection.\n\nUnit %2$s needs all %4$d digits but has only %5$d position for them outside the intersection, so at least one must go inside. Exactly one goes in the intersection, locking the positions on either side.</item>
+        <item quantity="other">Focus on digits %3$s in the intersection of %1$s and %2$s. Outside the intersection, %1$s has %5$d cells that can use only these %4$d digits, leaving at most one digit for the intersection.\n\nUnit %2$s needs all %4$d digits but has only %5$d positions for them outside the intersection, so at least one must go inside. That makes exactly one in the intersection and locks the positions on either side.</item>
+    </plurals>
+    <string name="guide_empty_rectangle" tools:ignore="PluralsCandidate">In %2$s, candidate %1$d appears only in %3$s or %4$s. Outside the box, %5$s and %6$s are the only two positions for %1$d in %7$s.\n\nIf the box places %1$d in %3$s, it eliminates the target on that line. If the box places it in %4$s, it eliminates the near endpoint %5$s, forcing %1$d into the far endpoint %6$s. Either case eliminates the highlighted candidate.</string>
     <string name="guide_eri_pair">The two bivalue cells %1$s contain only %2$s. If both held the same digit, that digit would have no position in %3$s.\n\nThe endpoints must therefore take different digits. A digit in either endpoint determines which side of the box must contain the same digit. Eliminate candidates that inevitably conflict with those positions or the endpoints.</string>
-    <string name="guide_w_wing">The two bivalue cells %1$s do not see each other and both contain candidates %2$s. Whichever marked linking position for %4$d in %3$s is true eliminates %4$d from at least one wing.\n\nThat wing must contain %5$d, so eliminate %5$d wherever both wings are visible.</string>
+    <string name="guide_w_wing" tools:ignore="PluralsCandidate">The two bivalue cells %1$s do not see each other and both contain candidates %2$s. Whichever marked linking position for %4$d in %3$s is true eliminates %4$d from at least one wing.\n\nThat wing must contain %5$d, so eliminate %5$d wherever both wings are visible.</string>
     <string name="guide_xy_wing">Start with pivot %1$s and wings %2$s. Either choice at the pivot eliminates a candidate from one wing, forcing that wing to hold %3$d.\n\nThe other choice forces the other wing instead. Either way, a cell seeing both wings cannot hold %3$d.</string>
-    <string name="guide_xyz_wing">Pivot %1$s has three candidates, and both wings %2$s contain %3$d. Either other pivot digit forces %3$d into the corresponding wing.\n\nThe pivot can also hold %3$d itself. Eliminate %3$d only where the pivot and both wings are visible.</string>
-    <string name="guide_xyz_ring">Pivot %1$s and wings %2$s first form an XYZ-Wing. If both wings held %5$d, they would eliminate every highlighted %5$d in %3$s, causing a contradiction.\n\nThe three pattern cells use each digit in %4$s once. Including the linking unit, the flagged eliminations conflict with every allowed placement.</string>
+    <string name="guide_xyz_wing" tools:ignore="PluralsCandidate">Pivot %1$s has three candidates, and both wings %2$s contain %3$d. Either other pivot digit forces %3$d into the corresponding wing.\n\nThe pivot can also hold %3$d itself. Eliminate %3$d only where the pivot and both wings are visible.</string>
+    <string name="guide_xyz_ring">Consider pivot %1$s and wings %2$s. Putting %5$d in both wings would leave no place for %5$d in %3$s.\n\nThe three cells must use each digit in %4$s once. The linking unit rules out candidates incompatible with every placement.</string>
     <string name="guide_wxyz_wing">The four cells %1$s have only %2$s between them. Except for %3$d, the positions of each digit all see one another, so each such digit can occur only once.\n\nThree digits cannot fill four cells under that constraint. At least one cell must hold %3$d, so eliminate that candidate wherever it sees every possible position in the pattern.</string>
-    <string name="guide_finned_fish">Place %1$d in base units %2$s. Most candidates lie in %3$s, but %4$s lie outside as fins.\n\nIf no fin is true, %5$d base units fill exactly those %5$d cover units. If any fin is true, a target that sees all fins is also blocked. The flagged %1$d cannot hold in either case.</string>
+    <string name="guide_finned_fish" tools:ignore="PluralsCandidate">Place %1$d in base units %2$s. Most candidates lie in %3$s, but %4$s lie outside as fins.\n\nIf no fin is true, %5$d base units fill exactly those %5$d cover units. If any fin is true, a target that sees all fins is also blocked. The flagged %1$d cannot hold in either case.</string>
     <string name="guide_sue_de_coq">Group the cells at the intersection of %1$s and %2$s. Each side has its own set of candidates; the sets are disjoint but both share digits with the intersection.\n\nThe number of highlighted cells equals the number of digits %3$s, so each digit must appear once in the pattern. Eliminate it outside the pattern wherever all its possible positions are visible.</string>
     <string name="guide_fireworks_triple">Start with pivot %1$s. Its row and column each have only one wing outside the pivot box that can hold digits %2$s.\n\nIf a digit is in neither the pivot nor the corresponding outer wing, its row and column must both place it in the pivot box on their separate inner arms, repeating the digit in the box. Thus the three digits must fill the pivot and wings, one per cell.</string>
     <string name="guide_fireworks_dual">Start with pivot %1$s. Each of the digits %2$s must either occupy the pivot or take two compatible positions in its row and column.\n\nCompare simultaneous placements of the two digits. Eliminate candidates blocked by every placement.</string>
@@ -44,11 +48,11 @@
     <string name="guide_chain_continuous">A weak link for the same digit joins the two endpoints into a continuous loop. Exactly one end of each weak link must hold. Eliminate candidates conflicting with both ends of any such link.</string>
     <string name="guide_als_xz">The two colors denote two Almost Locked Sets, each with N cells and N+1 digits, so each omits just one digit. Restricted common digit %1$s cannot appear in both sets.\n\nAt least one set omits that digit and must use all the others. Eliminate a shared digit where it sees all its positions in both sets.</string>
     <string name="guide_als_double">The restricted common digits are %1$s. Each can occur in at most one of the sets, and each set omits just one digit.\n\nThe sets must omit different restricted digits. All remaining digits are locked in their respective sets. Eliminate candidates that block their required positions.</string>
-    <string name="guide_als_chain">The chain connects %1$d Almost Locked Sets. Restricted common digits %2$s cannot occur in both sets of any adjoining pair.\n\nIf the first set omits %3$d, it uses all its other digits, forcing the next set to omit its linking digit. Propagating this forces the last set to use %3$d. Eliminate %3$d where it sees all corresponding positions at both ends.</string>
-    <string name="guide_als_loop">The loop connects %1$d Almost Locked Sets via restricted common digits %2$s. Assuming the initial shared candidate is false forces it to be true after one circuit. It must hold.</string>
-    <string name="guide_als_w_wing">Each side has an Almost Locked Set. A strong link restricts the linking digit: at least one end holds and blocks the linking digit in at least one set.\n\nThat set must use every other digit, including %1$d. Eliminate %1$d from any cell that sees every possible position for %1$d in both sets.</string>
-    <string name="guide_death_blossom">Each candidate in stem %1$s has a differently colored petal. A digit in the stem blocks all its positions in that petal.\n\nThe petal is an Almost Locked Set, so excluding that digit forces every other digit, including %2$d. The stem must take a value. Eliminate %2$d where it sees every corresponding position across the petals.</string>
-    <string name="guide_msls">Each of the %1$d highlighted cells needs a true candidate. Group candidates by digit and cover unit: at most one candidate can be true in each unit–digit combination.\n\nThe %2$d combinations are filled to capacity. Remove candidates for the same digits outside the pattern that compete for these required placements.</string>
+    <string name="guide_als_chain" tools:ignore="PluralsCandidate">The chain connects %1$d Almost Locked Sets. Restricted common digits %2$s cannot occur in both sets of any adjoining pair.\n\nIf the first set omits %3$d, it uses all its other digits, forcing the next set to omit its linking digit. Propagating this forces the last set to use %3$d. Eliminate %3$d where it sees all corresponding positions at both ends.</string>
+    <string name="guide_als_loop" tools:ignore="PluralsCandidate">The loop connects %1$d Almost Locked Sets via restricted common digits %2$s. Assuming the initial shared candidate is false forces it to be true after one circuit. It must hold.</string>
+    <string name="guide_als_w_wing" tools:ignore="PluralsCandidate">Each side has an Almost Locked Set. A strong link restricts the linking digit: at least one end holds and blocks the linking digit in at least one set.\n\nThat set must use every other digit, including %1$d. Eliminate %1$d from any cell that sees every possible position for %1$d in both sets.</string>
+    <string name="guide_death_blossom" tools:ignore="PluralsCandidate">Each candidate in stem %1$s has a differently colored petal. A digit in the stem blocks all its positions in that petal.\n\nThe petal is an Almost Locked Set, so excluding that digit forces every other digit, including %2$d. The stem must take a value. Eliminate %2$d where it sees every corresponding position across the petals.</string>
+    <string name="guide_msls" tools:ignore="PluralsCandidate">Each of the %1$d highlighted cells needs a true candidate. Group candidates by digit and cover unit: at most one candidate can be true in each unit–digit combination.\n\nThe %2$d combinations are filled to capacity. Remove candidates for the same digits outside the pattern that compete for these required placements.</string>
     <string name="guide_exocet">Base cells %1$s have combined candidates %3$s. Placing base digits along the highlighted cross-lines cannot repeat a digit in any row, column or box.\n\nEvery feasible assignment to the base forces targets %2$s to take base digits. Eliminate non-base candidates in those targets.</string>
     <string name="guide_exocet_fixed">The base cells %1$s supply digits %3$s. One base digit is fixed among targets %2$s. When another base digit is selected in a base cell, its permitted placements along cross-lines force the unfilled target to take it.\n\nTwo base cells cannot force different digits into the same target. With the fixed target, eliminate candidates that conflict with the forced placements.</string>
     <string name="guide_exocet_linked">Base cells %1$s supply candidates %3$s. Marked group %2$s contains positions that can receive them. Use the three cross-lines to constrain base digits in the target group.\n\nCompare compatible joint placements of the relevant digits. No permitted placement allows the flagged candidates.</string>
@@ -73,7 +77,7 @@
     <string name="proof_assume_true">Assume %1$s is %2$d</string>
     <string name="proof_assume_false">Assume %1$s cannot be %2$d</string>
     <string name="proof_empty_cell">All candidates are eliminated from %1$s</string>
-    <string name="proof_empty_house">Digit %2$d has no place in %1$s</string>
+    <string name="proof_empty_house" tools:ignore="PluralsCandidate">Digit %2$d has no place in %1$s</string>
     <string name="proof_branch_support">Dependency depth: %1$d. Cells used include %2$s.</string>
     <string name="guide_cell_forcing">Follow an inference branch for each candidate in one cell. One of its candidates must hold, so the branches cover every possibility.</string>
     <string name="guide_region_forcing">Choose a unit and one of its missing digits. Check each candidate position. The digit must be in one of them, so these branches cover every possibility.</string>
@@ -83,7 +87,7 @@
     <string name="guide_grouped_braid">One assumption starts several interdependent branches. A group of positions for one digit has at least one true member. Combine the deductions to see which positions are eliminated and reach the contradiction.</string>
     <string name="guide_dynamic_chain">Eliminations can reduce a constraint with three or more original positions to one position or a group of positions for the same digit. Reason using these newly formed links to check the final result.</string>
     <string name="guide_forcing_contradiction">%1$s. Following the branch gives %2$s, which violates the Sudoku rules. The original assumption cannot hold.</string>
-    <string name="guide_forcing_common">These %1$d branches cover all possibilities and all imply the same placement or elimination. The conclusion holds whichever branch is true.</string>
+    <string name="guide_forcing_common" tools:ignore="PluralsCandidate">These %1$d branches cover all possibilities and all imply the same placement or elimination. The conclusion holds whichever branch is true.</string>
     <string name="guide_unique_rectangle">These four corners span two rows, two columns and two boxes. If the rectangle were filled using only %1$s, swapping the two digits at all four corners would still satisfy every unit, contradicting uniqueness.</string>
     <string name="guide_unique_loop">If the highlighted loop alternates only the base digits %1$s, swapping those digits preserves their distribution in every row, column and box crossed by the loop. The original puzzle would then have two solutions.</string>
     <string name="guide_extended_rectangle">Compare the corresponding cells on the parallel lines. Using only %1$s would allow all their paired positions to be swapped without breaking any unit constraints, contradicting uniqueness.</string>
@@ -110,11 +114,30 @@
     <string name="rating_se_sum">SE total: %1$.2f</string>
     <string name="rating_hodoku_step">HoDoKu: %1$d</string>
     <string name="rating_hodoku_sum">HoDoKu total: %1$d</string>
-    <string name="rating_hodoku_partial">Partial HoDoKu total: %1$d (%2$d of %3$d steps have scores)</string>
+    <plurals name="rating_hodoku_partial">
+        <item quantity="one">Partial HoDoKu total: %1$d (%2$d step scored out of %3$d)</item>
+        <item quantity="other">Partial HoDoKu total: %1$d (%2$d steps scored out of %3$d)</item>
+    </plurals>
     <string name="rating_hodoku_unavailable">HoDoKu total: no matching scores for the current steps</string>
     <string name="rating_family_peak">%1$s: %2$s · SE %3$.2f</string>
     <string name="rating_family_sets">Hardest set technique</string>
     <string name="rating_family_chains">Hardest chain technique</string>
     <string name="rating_family_rank">Hardest rank technique</string>
     <string name="rating_family_fish">Hardest fish technique</string>
+    <string name="guide_esp" tools:ignore="PluralsCandidate">The %1$d marked cells have as many distinct digits as cells. Except for %2$d, each digit is confined to one row, column or box and can appear at most once.\n\nSo %2$d must appear. Remove it from cells that see every possible position for it.</string>
+    <string name="guide_braid_lite">Each of three boxes has a marked pair of cells with candidates %1$s. The line constraints force any digit used in one pair to occur in both others.\n\nCheck each possible pair of digits and remove digits that occur in no pairing valid for all three boxes.</string>
+    <string name="guide_unique_matrix">Filling the nine matrix cells with only %1$s would allow another arrangement with the same digits in each row, column and box. Uniqueness requires at least one extra digit in the matrix.</string>
+    <string name="guide_matrix_confined">Two base digits in this unit are confined to the marked three cells. The third cell must take an extra digit, leaving no room for other base digits.</string>
+    <string name="guide_reverse_bug">If the empty cells %1$s used only the two digits of the loop, swapping those digits outside the pattern would preserve all the givens. Uniqueness requires another digit in at least one of these cells.</string>
+    <string name="guide_reverse_link">If the end of the strong link inside the loop is true, the other empty cell must break the pattern. The outside end directly rules out the same digit there. Both cases give the same elimination.</string>
+    <string name="guide_broken_loop">If all guardians were false, exactly one candidate in each adjacent pair would be true. Alternating truth values around an odd loop gives a contradiction, so at least one guardian must be true.</string>
+    <string name="guide_guardian_fill">There is only one guardian, so place that digit.</string>
+    <string name="guide_guardian_link">One digit in this unit must occupy one of the two marked cells. The other cell must break the pattern, ruling out the remaining candidates in both cells.</string>
+    <string name="guide_qiu">Compare corners %1$s with the highlighted crossing cells. If both corner digits occurred in the crossing cells, swapping the corners and rearranging the affected cells would give a second solution. At least one corner digit must occur elsewhere in that box.</string>
+    <string name="guide_qiu_locked">Only one of the corner digits can occur outside the crossing cells in this box. It must go there, so remove it from the crossing cells.</string>
+    <string name="guide_qiu_external_single">Only one empty cell remains outside the crossing cells in the box. It must take a corner digit. Remove its other candidates.</string>
+    <string name="guide_qiu_external_shared">Only one digit in the external guardian cells can satisfy this condition. Eliminate it from cells that see all its possible positions there.</string>
+    <string name="guide_fat_ring" tools:ignore="PluralsCandidate">The %2$d marked cells meet at %1$s and use %3$s. A digit placed on both arms would leave no position for it in the corresponding linking box.\n\nEach digit must therefore appear exactly once. Eliminate candidates that conflict with every possible placement.</string>
+    <string name="guide_fireworks_quadruple">The two fireworks centered at opposite corners %1$s share two wings. The digits %2$s each occupy one corner. Each center can use only its own pair.\n\nIf a digit goes in a wing, the other line through its center still needs it in the center box. This also rules it out off both lines in that box.</string>
+    <string name="guide_oddagon_xz">The oddagon needs at least one guardian. If bivalue cell %1$s takes %2$d, it rules out %2$d at %3$s and forces %4$d at %5$s.\n\nOtherwise %1$s itself takes %4$d. Any cell seeing both %1$s and %5$s cannot take %4$d.</string>
 </resources>

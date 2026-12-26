@@ -1,5 +1,6 @@
 package io.github.serpenshbc672.sudoku
 
+import android.content.ClipboardManager
 import android.os.Looper
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.ScrollState
@@ -16,7 +17,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import io.github.serpenshbc672.engine.LinkKind
@@ -79,6 +80,19 @@ class GameScreenTest {
     private fun icon(label: String) {
         waitFor(hasContentDescription(label) and isEnabled())
         ui.onNodeWithContentDescription(label).performScrollTo().performClick()
+    }
+
+    @Test
+    fun layoutNoteAppearsOnlyOnLanguagePage() {
+        press("设置")
+        val note = ui.activity.getString(R.string.language_layout_note)
+        ui.onNodeWithText(note).assertDoesNotExist()
+        press(ui.activity.getString(R.string.settings_language))
+        ui.onNodeWithText(note).performScrollTo().assertIsDisplayed()
+        for (option in LanguageOption.entries) {
+            val name = option.nativeName ?: ui.activity.getString(R.string.language_follow_system)
+            ui.onNodeWithText(name).assertHasClickAction()
+        }
     }
 
     @Test
@@ -393,6 +407,11 @@ class GameScreenTest {
         press("做题")
         press("自建")
         ui.onNode(hasSetTextAction()).assertTextEquals("123")
+        icon(ui.activity.getString(R.string.copy))
+        ui.runOnIdle {
+            val clipboard = ui.activity.getSystemService(ClipboardManager::class.java)
+            assertEquals("123", clipboard?.primaryClip?.getItemAt(0)?.text?.toString())
+        }
         icon("清空输入框")
         ui.onNodeWithContentDescription("第1行第1列 空格").performScrollTo().performClick()
         press("4")

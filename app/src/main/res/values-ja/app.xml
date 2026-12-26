@@ -4,5 +4,6 @@
     <string name="launcher_debug_name">数独・テスト版</string>
     <string name="settings_language">言語</string>
     <string name="language_follow_system">端末の言語に従う</string>
+    <string name="language_layout_note">言語ごとの文字数や表記に合わせて、改行や画面の配置が変わることがあります。操作方法や案内・ヒントの意味は変わりませんので、これまでどおりお使いいただけます。</string>
     <string name="cell_description">%1$s、%2$s</string>
 </resources>

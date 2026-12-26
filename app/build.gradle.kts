@@ -20,6 +20,8 @@ android {
         versionName = providers.environmentVariable("APP_VERSION_NAME").orElse("4.0.0-dev").get()
     }
     buildTypes { debug { applicationIdSuffix = ".nativepreview" } }
+    // Every language in the in-app selector must work offline on first launch.
+    bundle { language { enableSplit = false } }
     buildFeatures { compose = true }
     testOptions.unitTests.isIncludeAndroidResources = true
     compileOptions {
@@ -32,12 +34,12 @@ kotlin { jvmToolchain(21) }
 
 dependencies {
     implementation(project(":engine"))
-    implementation(platform("androidx.compose:compose-bom:2025.02.00"))
-    implementation("androidx.activity:activity-compose:1.10.1")
+    implementation(platform("androidx.compose:compose-bom:2026.06.01"))
+    implementation("androidx.activity:activity-compose:1.13.1")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0")
     testImplementation(kotlin("test-junit"))
     testImplementation("org.robolectric:robolectric:4.14.1")
@@ -50,7 +52,7 @@ val jniLibsDir = layout.buildDirectory.dir("generated/rust/jniLibs")
 
 android.sourceSets["main"].jniLibs.srcDir(jniLibsDir)
 
-val ndkRevision = android.ndkVersion!!
+val ndkRevision = android.ndkVersion
 val hostOs = System.getProperty("os.name")
 val hostTag =
     when {

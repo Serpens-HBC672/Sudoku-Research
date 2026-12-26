@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import android.os.LocaleList
+import androidx.core.content.edit
 import java.util.Locale
 
 internal enum class LanguageOption(val tag: String?, val nativeName: String?) {
@@ -45,7 +46,7 @@ internal object AppLanguage {
             manager.applicationLocales =
                 language.tag?.let { LocaleList.forLanguageTags(it) } ?: LocaleList.getEmptyLocaleList()
         } else {
-            preferences(activity).edit().putString(preferenceKey, language.tag).apply()
+            preferences(activity).edit { putString(preferenceKey, language.tag) }
             activity.recreate()
         }
     }

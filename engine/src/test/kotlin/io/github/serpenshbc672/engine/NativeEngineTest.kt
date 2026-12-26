@@ -109,13 +109,25 @@ class NativeEngineTest {
             ),
             catalog.take(14),
         )
-        assertEquals(69, catalog.size)
-        assertEquals(69, catalog.toSet().size)
+        assertEquals(76, catalog.size)
+        assertEquals(76, catalog.toSet().size)
+        val studio = listOf(
+            "extendedSubsetPrinciple",
+            "uniqueMatrix",
+            "braidAnalysisLite",
+            "fatRing",
+            "qiuDeadlyPattern",
+            "brokenLoop",
+            "reverseBug",
+        )
+        assertEquals(studio, catalog.takeLast(studio.size))
         assertFalse("bruteForce" in catalog)
         val advanced = engine.catalog(advanced = true)
         assertEquals(catalog.toSet(), advanced.toSet())
         assertEquals("dynamicChain", advanced.first())
         val ratings = engine.techniqueCatalog().ratings
+        assertEquals(catalog.toSet() + "bruteForce", ratings.keys)
+        assertEquals(TechniqueRating(640, 280, 280), ratings["brokenLoop"])
         assertEquals(TechniqueRating(730, 290, 300), ratings["groupedAic"])
         assertEquals(TechniqueRating(1200, 1000, 10_000), ratings["bruteForce"])
         val custom = engine.custom(17, 2)

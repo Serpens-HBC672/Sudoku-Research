@@ -285,3 +285,134 @@ fn avoidable_rectangle_geometry_and_two_roofs() {
     two.masks[12] |= bit(4);
     assert!(avoidable(&two).is_none());
 }
+
+#[test]
+fn esp_allows_xyz_overlap_but_requires_a_single_shared_digit() {
+    let mut b = diagram(&[(0, "123"), (3, "13"), (9, "23"), (1, "34"), (80, "89")]);
+    for find in [esp, xyz] {
+        assert_eq!(find(&b).unwrap().eliminations, facts(at(1), 3));
+    }
+    b.masks[3] |= bit(2);
+    assert!(esp(&b).is_none());
+}
+
+#[test]
+fn braid_lite_requires_paths_and_an_unsupported_digit() {
+    let mut b = diagram(&[
+        (0, "123"),
+        (1, "4"),
+        (12, "14"),
+        (13, "23"),
+        (24, "1234"),
+        (25, "23"),
+        (3, "1234"),
+        (4, "1234"),
+        (15, "1234"),
+        (16, "1234"),
+        (18, "1234"),
+        (19, "1234"),
+    ]);
+    let s = braid_lite(&b).unwrap();
+    assert_eq!(s.eliminations, facts(at(0) | at(12) | at(24), 1));
+    assert_eq!(s.proof.unwrap().groups.len(), 6);
+    check_case("braidAnalysisLite", &transpose(b.clone()), 28, 1);
+    b.masks[21] = bit(1);
+    assert!(braid_lite(&b).is_none());
+    b.masks[21] = 0;
+    b.masks[13] |= bit(4);
+    b.masks[25] |= bit(4);
+    assert!(braid_lite(&b).is_none());
+}
+
+#[test]
+fn ring_box_cover_and_reductions() {
+    // r4c4 lies in both covering lines and sees both non-pivot 3s.
+    let mut b = diagram(&[
+        (0, "12"),
+        (3, "13"),
+        (27, "23"),
+        (30, "34"),
+        (31, "35"),
+        (39, "36"),
+        (2, "14"),
+    ]);
+    let s = fat_ring(&b).unwrap();
+    assert_eq!(s.kind, Some("fitRing"));
+    assert_eq!(
+        s.eliminations,
+        [Fact { cell: 2, digit: 1 }, Fact { cell: 30, digit: 3 }]
+    );
+    check_case("fatRing", &transpose(b.clone()), 30, 3);
+    b.masks[40] = bit(3);
+    assert!(fat_ring(&b).is_none());
+    b.masks[40] = 0;
+    b.masks[0] |= bit(3);
+    assert!(fat_ring(&b).is_none());
+    assert_eq!(xyz_ring(&b).unwrap().kind, Some("grouped"));
+    b.masks[30] = 0;
+    assert_eq!(xyz_ring(&b).unwrap().kind, Some("complete"));
+}
+
+#[test]
+fn unique_matrix_shared_house_requires_the_complete_lock() {
+    let mut b = diagram(&[
+        (0, "12345"),
+        (3, "12346"),
+        (6, "1234"),
+        (9, "1234"),
+        (12, "1234"),
+        (15, "1234"),
+        (18, "1234"),
+        (21, "1234"),
+        (24, "1234"),
+        (1, "56"),
+        (2, "157"),
+    ]);
+    let s = unique_matrix(&b).unwrap();
+    assert_eq!(s.kind, Some("type3"));
+    assert_eq!(s.eliminations, facts(at(2), 5));
+    check_case("uniqueMatrix", &transpose(b.clone()), 18, 5);
+    b.masks[1] |= bit(7);
+    assert!(unique_matrix(&b).is_none());
+    b.masks[1] = bit(3) | bit(4) | bit(7);
+    b.masks[2] = bit(3) | bit(4) | bit(8);
+    let s = unique_matrix(&b).unwrap();
+    assert_eq!(s.kind, Some("type4"));
+    assert_eq!(
+        s.eliminations,
+        remove(&b, at(0) | at(3) | at(6), bit(3) | bit(4))
+    );
+    check_case("uniqueMatrix", &transpose(b.clone()), 27, 4);
+    b.masks[2] |= bit(1);
+    assert!(unique_matrix(&b).is_none());
+}
+
+#[test]
+fn fireworks_quadruple_locks_corners_and_pivot_boxes() {
+    let mut b = diagram(&[
+        (0, "125"),
+        (30, "346"),
+        (3, "12347"),
+        (27, "12348"),
+        (1, "12"),
+        (9, "12"),
+        (31, "34"),
+        (39, "34"),
+        (10, "159"),
+        (40, "349"),
+    ]);
+    let find = |b: &Board| intersections::quadruple(b, places(b, 511));
+    let s = find(&b).unwrap();
+    assert_eq!(s.kind, Some("quadruple"));
+    assert_eq!(s.proof.unwrap().groups.len(), 4);
+    assert_eq!(
+        s.eliminations,
+        [(0, 5), (30, 6), (3, 7), (27, 8), (10, 1), (40, 3), (40, 4)]
+            .map(|(cell, digit)| Fact { cell, digit })
+    );
+    assert_eq!(find(&transpose(b.clone())).unwrap().eliminations.len(), 7);
+    // Give the top row an alternative for every digit
+    // in the third stack. Neither diagonal can now lock both pairs.
+    b.masks[6] = 511;
+    assert!(find(&b).is_none());
+}

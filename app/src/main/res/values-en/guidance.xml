@@ -1,11 +1,12 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Clues range from 17 to 45. Two solutions differ in at least four cells. Subsets and fish start at size two. Roofs and kites format digit labels. -->
     <string name="library_error">Could not load the calculation library. Check the installation package and device architecture.</string>
     <string name="draft_empty">The grid has no digits yet. Add some givens before validating.</string>
     <string name="draft_map_first">The grid is empty, but the text field contains a puzzle string. Tap Load string into grid before validating.</string>
     <string name="stalled_logic_only">Auto-solving stopped because no available technique could make progress. The empty cell with the fewest candidates (%1$s) is selected so you can continue.</string>
     <string name="stalled">Auto-solving stopped because no available technique could make progress. The empty cell with the fewest candidates (%1$s) is selected. Continue on your own or tap Hint to see its solution digit.</string>
     <string name="clue_count">Cells: %1$d</string>
-    <string name="clue_explain">Keep %1$d givens. Choose between 17 and 45, then tap Apply to generate a new puzzle.</string>
+    <string name="clue_explain" tools:ignore="PluralsCandidate">Keep %1$d givens. Choose between 17 and 45, then tap Apply to generate a new puzzle.</string>
     <string name="custom">Custom</string>
     <string name="generate_question">Apply “%1$s” and generate a new puzzle?</string>
     <string name="guide_lobby">Choose a difficulty and generate a Sudoku to get started.</string>
@@ -13,14 +14,17 @@
     <string name="guide_play">Your new puzzle is ready.</string>
     <string name="guide_valid">Valid: exactly one solution. Givens: %1$d. A standard Sudoku needs at least 17 givens for a unique solution. This puzzle is ready to play.</string>
     <string name="guide_win">Every digit is correct. Puzzle complete! Time: %1$s. Cells filled by hints: %2$d.</string>
-    <string name="guide_multiple">The two solutions found differ in %2$d places, including %1$s. Try adding givens in those cells.</string>
+    <string name="guide_multiple" tools:ignore="PluralsCandidate">The two solutions found differ in %2$d places, including %1$s. Try adding givens in those cells.</string>
     <string name="guide_performance">Calculation time: %1$d ms</string>
-    <string name="guide_partial">Available techniques made %1$d steps of progress, but some cells remain empty. The full difficulty cannot be rated.</string>
+    <plurals name="guide_partial">
+        <item quantity="one">The available techniques completed %1$d step. Some cells remain empty, so the full difficulty cannot be rated.</item>
+        <item quantity="other">The available techniques completed %1$d steps. Some cells remain empty, so the full difficulty cannot be rated.</item>
+    </plurals>
     <string name="guide_naked_single">Look at %1$s. Exclude digits already in its row, column or box, then exclude any candidates you previously eliminated. Only one digit remains.\n\nTry checking each excluded digit to see which one is left.</string>
     <string name="guide_hidden_single">Look at the digits still missing from %1$s. Cell %2$s has several candidates, but one digit cannot go in any other empty cell in that unit. It must go in %2$s.</string>
     <string name="guide_locked">In %1$s, every possible position for digit %2$s is on %4$s (%3$s).\n\nSince %2$s must be in that intersection, no cell in %4$s outside %1$s can contain %2$s.</string>
-    <string name="guide_naked">In %1$s, the %3$d highlighted cells (%2$s) have only these candidates between them: %4$s.\n\nHowever the digits are arranged, each must appear once in these cells, so they can be eliminated from the other cells in %1$s.</string>
-    <string name="guide_hidden">In %1$s, the digits %2$s can occur only in %3$s.\n\nThose %4$d cells are just enough to hold them, so all other candidates in those cells can be eliminated.</string>
+    <string name="guide_naked" tools:ignore="PluralsCandidate">In %1$s, the %3$d highlighted cells (%2$s) have only these candidates between them: %4$s.\n\nHowever the digits are arranged, each must appear once in these cells, so they can be eliminated from the other cells in %1$s.</string>
+    <string name="guide_hidden" tools:ignore="PluralsCandidate">In %1$s, the digits %2$s can occur only in %3$s.\n\nThose %4$d cells are just enough to hold them, so all other candidates in those cells can be eliminated.</string>
     <string name="guide_pair">The givens have %1$s, including a pairing of digits. Since the solution is unique, the digit in %2$s determines the paired digit in its mirror cell %3$s.</string>
     <string name="guide_axis">The puzzle has %1$s. A cell that maps to itself can contain only a digit that also maps to itself. Eliminate candidates that map to a different digit.</string>
     <string name="guide_mirror">The puzzle has %1$s. Any highlighted candidate would require its paired digit in the mirror cell. That cell already contains a different digit or no longer has the paired candidate, so the highlighted assumptions cannot hold.</string>
@@ -58,9 +62,9 @@
     <string name="guide_return">You are back to your own progress.</string>
     <string name="guide_takeover">You are back in control. Digits and candidates have been kept so you can continue.</string>
     <string name="guide_assessment">This rating solves from the original givens. Your current entries, notes and custom technique order do not affect it.</string>
-    <string name="guide_fish">Look for digit %1$d. In %2$s, its possible positions all fall within %3$s.\n\nEach base line needs the digit once. These placements must occupy all %4$d cover lines without repeats, so eliminate %1$d from the other positions on %3$s.</string>
-    <string name="guide_roofs">Digit %1$d has exactly two positions in each of %2$s and %3$s.\n\nThe bases at %4$s and %5$s share a line and cannot both be %1$d. At least one roof (%6$s or %7$s) must be %1$d, so eliminate %1$d from any cell that sees both roofs.</string>
-    <string name="guide_kite">Digit %1$d has exactly two positions in each of %2$s and %3$s.\n\nThe near ends (%4$s and %5$s) share a box and cannot both be %1$d. At least one of the far ends, %6$s or %7$s, must be %1$d. Eliminate %1$d from cells that see both far ends.</string>
+    <string name="guide_fish" tools:ignore="PluralsCandidate">Look for digit %1$d. In %2$s, its possible positions all fall within %3$s.\n\nEach base line needs the digit once. These placements must occupy all %4$d cover lines without repeats, so eliminate %1$d from the other positions on %3$s.</string>
+    <string name="guide_roofs" tools:ignore="PluralsCandidate">Digit %1$d has exactly two positions in each of %2$s and %3$s.\n\nThe bases at %4$s and %5$s share a line and cannot both be %1$d. At least one roof (%6$s or %7$s) must be %1$d, so eliminate %1$d from any cell that sees both roofs.</string>
+    <string name="guide_kite" tools:ignore="PluralsCandidate">Digit %1$d has exactly two positions in each of %2$s and %3$s.\n\nThe near ends (%4$s and %5$s) share a box and cannot both be %1$d. At least one of the far ends, %6$s or %7$s, must be %1$d. Eliminate %1$d from cells that see both far ends.</string>
     <string name="guide_advanced">No available technique can find the next step. Start with %1$s, one of the empty cells with the fewest candidates. Tap Reveal digit to see its solution digit.</string>
     <string name="no_choices">No hint applies to the current candidates.</string>
     <string name="guide_erased">Candidate %1$s was removed from the highlighted cells. Continue with the remaining possibilities.</string>

@@ -15,7 +15,11 @@
     <string name="guide_win">Tous les chiffres sont corrects. Sudoku terminé ! Temps : %1$s. Chiffres révélés par les indices : %2$d.</string>
     <string name="guide_multiple">Les deux solutions trouvées diffèrent dans %2$d cases, dont %1$s. Vous pouvez ajouter des chiffres donnés dans ces cases.</string>
     <string name="guide_performance">Calcul : %1$d ms</string>
-    <string name="guide_partial">Les techniques disponibles ont permis %1$d étapes, mais il reste des cases vides. Impossible d’évaluer la difficulté complète.</string>
+    <plurals name="guide_partial">
+        <item quantity="one">Les techniques disponibles ont permis %1$d étape, mais il reste des cases vides. Impossible d’évaluer la difficulté complète.</item>
+        <item quantity="many">Les techniques disponibles ont permis %1$d d’étapes, mais il reste des cases vides. Impossible d’évaluer la difficulté complète.</item>
+        <item quantity="other">Les techniques disponibles ont permis %1$d étapes, mais il reste des cases vides. Impossible d’évaluer la difficulté complète.</item>
+    </plurals>
     <string name="guide_naked_single">Observez %1$s. Écartez les chiffres déjà présents dans sa ligne, sa colonne et son bloc, ainsi que les candidats déjà éliminés. Il ne reste qu’un chiffre possible.\n\nPassez en revue les chiffres écartés pour trouver celui qui reste.</string>
     <string name="guide_hidden_single">Observez les chiffres manquants dans %1$s. La case %2$s a plusieurs candidats, mais l’un de ces chiffres n’est possible dans aucune autre case vide de cette zone : il doit être placé dans %2$s.</string>
     <string name="guide_locked">Dans %1$s, toutes les positions possibles pour le chiffre %2$s sont dans %4$s (%3$s).\n\nPuisque %2$s doit être placé dans cette intersection, éliminez %2$s des cases de %4$s situées en dehors de %1$s.</string>

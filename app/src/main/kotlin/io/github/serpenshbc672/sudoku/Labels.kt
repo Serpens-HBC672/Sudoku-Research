@@ -13,7 +13,36 @@ val Level.title
         }
 
 @androidx.compose.runtime.Composable
-fun techniqueName(key: String) =
+fun techniqueName(key: String, kind: String? = null): String {
+    val family = techniqueFamily(key)
+    return when (key) {
+        "fatRing" -> when (kind) {
+            "fitRing" -> stringResource(R.string.technique_fit_ring)
+            "fatRing" -> stringResource(R.string.technique_fat_ring_variant)
+            else -> family
+        }
+        "xyzRing" -> if (kind == "grouped") stringResource(R.string.technique_grouped_xyz_ring) else family
+        "fireworks" -> when (kind) {
+            "quadruple" -> stringResource(R.string.technique_fireworks_quadruple)
+            "triple" -> stringResource(R.string.technique_fireworks_triple)
+            "dual" -> stringResource(R.string.technique_fireworks_dual)
+            else -> family
+        }
+        "tripletOddagon" -> if (kind == "xz") stringResource(R.string.technique_oddagon_xz) else family
+        "uniqueMatrix", "brokenLoop", "reverseBug", "qiuDeadlyPattern" -> when (kind) {
+            "type1", "type2", "type3", "type4" ->
+                stringResource(R.string.technique_numbered, family, kind.last().digitToInt())
+            "externalType1", "externalType2" ->
+                stringResource(R.string.technique_external, family, kind.last().digitToInt())
+            "locked" -> stringResource(R.string.technique_qiu_locked)
+            else -> family
+        }
+        else -> family
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun techniqueFamily(key: String) =
     when (key) {
         "nakedSingle" -> stringResource(R.string.naked_single)
         "hiddenSingle" -> stringResource(R.string.hidden_single)
@@ -84,6 +113,13 @@ fun techniqueName(key: String) =
         "seniorExocet" -> stringResource(R.string.technique_senior_exocet)
         "weakExocet" -> stringResource(R.string.technique_weak_exocet)
         "tripletOddagon" -> stringResource(R.string.technique_triplet_oddagon)
+        "extendedSubsetPrinciple" -> stringResource(R.string.technique_esp)
+        "uniqueMatrix" -> stringResource(R.string.technique_unique_matrix)
+        "braidAnalysisLite" -> stringResource(R.string.technique_braid_lite)
+        "fatRing" -> stringResource(R.string.technique_fat_ring)
+        "qiuDeadlyPattern" -> stringResource(R.string.technique_qiu)
+        "brokenLoop" -> stringResource(R.string.technique_broken_loop)
+        "reverseBug" -> stringResource(R.string.technique_reverse_bug)
         "bruteForce" -> stringResource(R.string.technique_brute_force)
         "fix" -> stringResource(R.string.fix)
         "advanced" -> stringResource(R.string.advanced_reveal)

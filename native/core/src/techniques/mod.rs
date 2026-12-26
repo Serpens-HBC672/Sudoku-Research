@@ -518,6 +518,55 @@ const REGISTRY: &[Technique] = &[
         hodoku_base: 500,
         find: advanced::large_patterns::find::<69>,
     },
+    Technique {
+        key: "extendedSubsetPrinciple",
+        weight: 540,
+        yzf_base: 250,
+        hodoku_base: 250,
+        find: advanced::esp,
+    },
+    Technique {
+        key: "uniqueMatrix",
+        weight: 520,
+        yzf_base: 220,
+        hodoku_base: 220,
+        find: advanced::unique_matrix,
+    },
+    Technique {
+        key: "braidAnalysisLite",
+        weight: 590,
+        yzf_base: 300,
+        hodoku_base: 300,
+        find: advanced::braid_lite,
+    },
+    Technique {
+        key: "fatRing",
+        weight: 620,
+        yzf_base: 320,
+        hodoku_base: 320,
+        find: advanced::fat_ring,
+    },
+    Technique {
+        key: "qiuDeadlyPattern",
+        weight: 580,
+        yzf_base: 270,
+        hodoku_base: 270,
+        find: advanced::qiu,
+    },
+    Technique {
+        key: "brokenLoop",
+        weight: 640,
+        yzf_base: 280,
+        hodoku_base: 280,
+        find: advanced::broken_loop,
+    },
+    Technique {
+        key: "reverseBug",
+        weight: 600,
+        yzf_base: 265,
+        hodoku_base: 265,
+        find: advanced::reverse_bug,
+    },
 ];
 
 // Brute Force stays outside the logical registry. The project SE-style

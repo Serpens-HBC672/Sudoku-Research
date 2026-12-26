@@ -2,7 +2,11 @@
 //! These finders never inspect the answer. The dispatcher verifies uniqueness.
 use super::*;
 mod almost;
+mod braid_lite;
+mod broken_loop;
 mod chains;
+mod esp;
+mod fat_ring;
 pub(super) mod fish_blossom;
 pub(super) mod forcing;
 mod geometry;
@@ -12,15 +16,25 @@ pub(super) mod large_patterns;
 pub(super) mod links_als;
 mod msls;
 mod msls_nonrect;
+mod qiu;
+mod reverse_bug;
 #[cfg(test)]
 mod tests;
+mod unique_matrix;
 mod uniqueness;
 mod wings;
 
 pub(super) use almost::almost;
+pub(super) use braid_lite::braid_lite;
+pub(super) use broken_loop::broken_loop;
 pub(super) use chains::{broken, x_chain, xy_chain};
+pub(super) use esp::esp;
+pub(super) use fat_ring::fat_ring;
 pub(super) use geometry::{empty, finned};
 pub(super) use intersections::{fireworks, sue};
+pub(super) use qiu::qiu;
+pub(super) use reverse_bug::reverse_bug;
+pub(super) use unique_matrix::unique_matrix;
 pub(super) use uniqueness::{avoidable, bug, bug_one, extended, oddagon, rectangle, unique_loop};
 pub(super) use wings::{eri, w_wing, wxyz, xy, xyz, xyz_ring};
 
@@ -69,6 +83,48 @@ fn subsets(set: u128) -> impl Iterator<Item = u128> {
         (s != set).then(|| s.wrapping_sub(set) & set)
     })
     .skip(1)
+}
+
+// Studio visits smaller subsets first, breaking ties by descending
+// bitset. These zones have at most eight cells. Generate only the
+// requested sizes, without allocating and sorting all submasks.
+fn ordered_subsets(zone: u128, limit: u32) -> impl Iterator<Item = u128> {
+    let count = zone.count_ones();
+    (1..=limit.min(count)).flat_map(move |size| {
+        let mut first = zone;
+        for _ in size..count {
+            first &= first - 1;
+        }
+        std::iter::successors(Some(first), move |&current| {
+            // Move the lowest selected cell with a free position below
+            // it down one place, filling the suffix from the top.
+            let free = zone & !current;
+            let movable = current & !(free & free.wrapping_neg()).wrapping_sub(1);
+            if movable == 0 {
+                return None;
+            }
+            let mut next = (movable - 1) & zone;
+            for _ in size..next.count_ones() {
+                next &= next - 1;
+            }
+            Some(next)
+        })
+    })
+}
+
+#[test]
+fn studio_subset_order_matches_sorted_submasks() {
+    let cells = at(0) | at(1) | at(8) | at(9) | at(31) | at(63) | at(64) | at(80);
+    for zone in std::iter::once(0).chain(subsets(cells)) {
+        let mut expected: Vec<_> = subsets(zone).collect();
+        expected.sort_unstable_by_key(|&s| (s.count_ones(), !s));
+        for limit in 0..=8 {
+            assert!(ordered_subsets(zone, limit).eq(expected
+                .iter()
+                .copied()
+                .take_while(|s| s.count_ones() <= limit)));
+        }
+    }
 }
 
 fn common(set: u128) -> u128 {

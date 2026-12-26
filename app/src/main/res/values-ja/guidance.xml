@@ -15,7 +15,9 @@
     <string name="guide_win">すべて正解です。所要時間は %1$s、ヒントで入力したマスは %2$d 個です。</string>
     <string name="guide_multiple">見つかった2つの解には %2$d 箇所の違いがあり、%1$s もその一つです。違うマスに手がかりを追加できます。</string>
     <string name="guide_performance">計算時間：%1$d ミリ秒</string>
-    <string name="guide_partial">現在のテクニックで %1$d ステップ進みましたが、まだ空きマスがあるため、全体の難易度は評価できません。</string>
+    <plurals name="guide_partial">
+        <item quantity="other">現在のテクニックで %1$d ステップ進みましたが、まだ空きマスがあるため、全体の難易度は評価できません。</item>
+    </plurals>
     <string name="guide_naked_single">%1$s を見てください。この行・列・ブロックで使われている数字と、すでに除外した候補を取り除くと、このマスに入る数字は残り一つです。\n\n除外した数字を一つずつ確認して、残る数字を見つけましょう。</string>
     <string name="guide_hidden_single">%1$s にまだ入っていない数字に注目します。%2$s には複数の候補がありますが、そのうち一つはこの領域内のほかの空きマスに入らず、%2$s にしか置けません。</string>
     <string name="guide_locked">%1$s では、数字 %2$s の候補がすべて %4$s 上にあります（%3$s）。\n\n%2$s はこの交差部分に必ず入るため、%4$s のうち %1$s の外にあるマスには %2$s を置けません。</string>
