@@ -41,6 +41,7 @@ const STUDIO: &[&str] = &[
     "fatRing",
     "qiuDeadlyPattern",
     "brokenLoop",
+    "reverseBug",
 ];
 
 fn previous_order() -> Vec<String> {

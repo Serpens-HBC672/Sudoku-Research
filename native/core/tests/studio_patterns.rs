@@ -126,3 +126,24 @@ fn broken_loop_all_types_and_closed_paths() {
         assert_eq!((&first.cells, first.digit), (&last.cells, last.digit));
     }
 }
+
+#[test]
+fn reverse_bug_types_and_origins() {
+    let key = "reverseBug";
+    let original=".+7..4.+69.5+4+67+9.1...+8+91.6..48+2+4+519+367+93+74+6...1+6+15..7+4.+9.+986...4.7+6..8+49..+45.+9....6:816 828 329 538 577 579 283";
+    check(key, "type1", original, &[(42, 2)]);
+    check(key,"type2",".58...7..3.2.8.+56.+4+6+7+5+3918+2274+35+6+9+1+8..+5+9..37+6639.1.+2+4+5+5.+6+1.382.7.3.9.+65+1.21..+54..:416 919 856 794 999",&[(10,9),(62,9)]);
+    check(key,"type3","...6+7+9.1...7813....91+4+2+5.+7.84+6+9+5213+7.1..8..54+75.1.+42.....2.17..1..54...6....9..21:817 819 671 882 393",&[(78,3),(78,8)]);
+    check(key,"type4","+1.+6..5..4..+7...+56+15.+4+617.236+5+2+391..784+9+57+2+3163+7+146+8+2+9576.82.+1.9.1.+7.....4..1.....:812 222 922 325 926 386 486 887 888 392 892 396 897 898",&[(14,3)]);
+    // Same solution and candidates, but r1c3=2 outside the middle
+    // band must be swappable for the partial reverse rectangle.
+    let entered = snapshot(&original.replacen("+7..", "+7+2.", 1), false);
+    let clue = snapshot(&original.replacen("+7..", "+72.", 1), false);
+    assert_eq!(entered.grid(), clue.grid());
+    assert_eq!(entered.masks(), clue.masks());
+    assert_eq!(
+        find(key, &entered).unwrap().step.eliminations,
+        [Fact { cell: 42, digit: 2 }]
+    );
+    assert!(find(key, &clue).is_none());
+}
