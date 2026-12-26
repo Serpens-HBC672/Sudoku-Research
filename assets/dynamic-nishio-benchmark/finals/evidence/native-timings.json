@@ -1,0 +1,1814 @@
+[
+  {
+    "entrant": "Rust",
+    "tag": "fresh-1",
+    "seconds": [
+      0.033213504
+    ],
+    "wallProcessSeconds": 0.040661559000000125,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 1
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-1",
+    "seconds": [
+      0.032677476
+    ],
+    "wallProcessSeconds": 0.03914398100005201,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 1
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-1",
+    "seconds": [
+      0.065561313
+    ],
+    "wallProcessSeconds": 0.0692763009999453,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 1
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-1",
+    "seconds": [
+      0.033486575
+    ],
+    "wallProcessSeconds": 0.043744014000026255,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 1
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-2",
+    "seconds": [
+      0.034269456
+    ],
+    "wallProcessSeconds": 0.03832319400009965,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 2
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-2",
+    "seconds": [
+      0.051588075000000004
+    ],
+    "wallProcessSeconds": 0.05583791000003657,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 2
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-2",
+    "seconds": [
+      0.029705538
+    ],
+    "wallProcessSeconds": 0.03465803500000675,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 2
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-2",
+    "seconds": [
+      0.034069393
+    ],
+    "wallProcessSeconds": 0.040570225000010396,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 2
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-3",
+    "seconds": [
+      0.038470246
+    ],
+    "wallProcessSeconds": 0.04207915899996806,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 3
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-3",
+    "seconds": [
+      0.033461637
+    ],
+    "wallProcessSeconds": 0.03888478600003964,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 3
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-3",
+    "seconds": [
+      0.027832745
+    ],
+    "wallProcessSeconds": 0.032795383999996375,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 3
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-3",
+    "seconds": [
+      0.053407862
+    ],
+    "wallProcessSeconds": 0.05775946500000373,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 3
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-4",
+    "seconds": [
+      0.031616657
+    ],
+    "wallProcessSeconds": 0.036298506999969504,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 4
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-4",
+    "seconds": [
+      0.029713921
+    ],
+    "wallProcessSeconds": 0.03518858600000385,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 4
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-4",
+    "seconds": [
+      0.057121143
+    ],
+    "wallProcessSeconds": 0.060720963999983724,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 4
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-4",
+    "seconds": [
+      0.02761086
+    ],
+    "wallProcessSeconds": 0.03144118799991702,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 4
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-5",
+    "seconds": [
+      0.028933283
+    ],
+    "wallProcessSeconds": 0.03392787099994621,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 5
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-5",
+    "seconds": [
+      0.042223331
+    ],
+    "wallProcessSeconds": 0.04589406399998097,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 5
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-5",
+    "seconds": [
+      0.026940501
+    ],
+    "wallProcessSeconds": 0.03246861199988871,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 5
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-5",
+    "seconds": [
+      0.022859299
+    ],
+    "wallProcessSeconds": 0.026987866000013128,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 5
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-6",
+    "seconds": [
+      0.036834485
+    ],
+    "wallProcessSeconds": 0.04191202299989527,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 6
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-6",
+    "seconds": [
+      0.040193052
+    ],
+    "wallProcessSeconds": 0.043921871999941686,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 6
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-6",
+    "seconds": [
+      0.024428254
+    ],
+    "wallProcessSeconds": 0.02828757999998288,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 6
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-6",
+    "seconds": [
+      0.034205629
+    ],
+    "wallProcessSeconds": 0.039946084999996856,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 6
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-7",
+    "seconds": [
+      0.030366914
+    ],
+    "wallProcessSeconds": 0.03476130599995031,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 7
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-7",
+    "seconds": [
+      0.026300667
+    ],
+    "wallProcessSeconds": 0.031805647000055615,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 7
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-7",
+    "seconds": [
+      0.04805478
+    ],
+    "wallProcessSeconds": 0.05252125599997726,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 7
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-7",
+    "seconds": [
+      0.031462505
+    ],
+    "wallProcessSeconds": 0.03725343200005682,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 7
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-8",
+    "seconds": [
+      0.049197861
+    ],
+    "wallProcessSeconds": 0.05343052600005649,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 8
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-8",
+    "seconds": [
+      0.028383125
+    ],
+    "wallProcessSeconds": 0.033635679999974855,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 8
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-8",
+    "seconds": [
+      0.030981631
+    ],
+    "wallProcessSeconds": 0.035107364000054986,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 8
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-8",
+    "seconds": [
+      0.024776108
+    ],
+    "wallProcessSeconds": 0.029686027000025206,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 8
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-9",
+    "seconds": [
+      0.025349533
+    ],
+    "wallProcessSeconds": 0.03027011799997581,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 9
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-9",
+    "seconds": [
+      0.028014524
+    ],
+    "wallProcessSeconds": 0.03194477200008805,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 9
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-9",
+    "seconds": [
+      0.028977179
+    ],
+    "wallProcessSeconds": 0.033751563999999235,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 9
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-9",
+    "seconds": [
+      0.044631937999999996
+    ],
+    "wallProcessSeconds": 0.05106834799994431,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 9
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-10",
+    "seconds": [
+      0.041960555999999996
+    ],
+    "wallProcessSeconds": 0.04622510199999397,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 10
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-10",
+    "seconds": [
+      0.030676811
+    ],
+    "wallProcessSeconds": 0.036553517000015745,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 10
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-10",
+    "seconds": [
+      0.026655431
+    ],
+    "wallProcessSeconds": 0.030772355000067364,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 10
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-10",
+    "seconds": [
+      0.024163544
+    ],
+    "wallProcessSeconds": 0.02883059900000262,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 10
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-11",
+    "seconds": [
+      0.045373155
+    ],
+    "wallProcessSeconds": 0.04905491399995299,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 11
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-11",
+    "seconds": [
+      0.026918659
+    ],
+    "wallProcessSeconds": 0.03255148400000962,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 11
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-11",
+    "seconds": [
+      0.041211334
+    ],
+    "wallProcessSeconds": 0.0474522369999022,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 11
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-11",
+    "seconds": [
+      0.024806865
+    ],
+    "wallProcessSeconds": 0.0289217130000452,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 11
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-12",
+    "seconds": [
+      0.042137871
+    ],
+    "wallProcessSeconds": 0.04638055600003099,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 12
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-12",
+    "seconds": [
+      0.02392783
+    ],
+    "wallProcessSeconds": 0.02860637300000235,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 12
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-12",
+    "seconds": [
+      0.027875191
+    ],
+    "wallProcessSeconds": 0.031571292000080575,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 12
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-12",
+    "seconds": [
+      0.02782805
+    ],
+    "wallProcessSeconds": 0.03341835799994897,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 12
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-13",
+    "seconds": [
+      0.028386251
+    ],
+    "wallProcessSeconds": 0.03202415399994152,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 13
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-13",
+    "seconds": [
+      0.036735883
+    ],
+    "wallProcessSeconds": 0.041718795000065256,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 13
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-13",
+    "seconds": [
+      0.025345017
+    ],
+    "wallProcessSeconds": 0.030158396999922843,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 13
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-13",
+    "seconds": [
+      0.043855490000000004
+    ],
+    "wallProcessSeconds": 0.04804293200004395,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 13
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-14",
+    "seconds": [
+      0.035595909
+    ],
+    "wallProcessSeconds": 0.04066929800001162,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 14
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-14",
+    "seconds": [
+      0.028763459
+    ],
+    "wallProcessSeconds": 0.03266597200001797,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 14
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-14",
+    "seconds": [
+      0.026160096
+    ],
+    "wallProcessSeconds": 0.030281182999942757,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 14
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-14",
+    "seconds": [
+      0.041641232
+    ],
+    "wallProcessSeconds": 0.04553148600007262,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 14
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-15",
+    "seconds": [
+      0.024536788
+    ],
+    "wallProcessSeconds": 0.02861452999991343,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 15
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-15",
+    "seconds": [
+      0.027233764
+    ],
+    "wallProcessSeconds": 0.031049004999999852,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 15
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-15",
+    "seconds": [
+      0.051687252
+    ],
+    "wallProcessSeconds": 0.056186419000027854,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 15
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-15",
+    "seconds": [
+      0.031478282
+    ],
+    "wallProcessSeconds": 0.039207594000004065,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 15
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-16",
+    "seconds": [
+      0.031193714
+    ],
+    "wallProcessSeconds": 0.036737721000008605,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 16
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-16",
+    "seconds": [
+      0.02932115
+    ],
+    "wallProcessSeconds": 0.032917731000111417,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 16
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-16",
+    "seconds": [
+      0.04442644
+    ],
+    "wallProcessSeconds": 0.04817568300006769,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 16
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-16",
+    "seconds": [
+      0.024298249
+    ],
+    "wallProcessSeconds": 0.028907617999948343,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 16
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-17",
+    "seconds": [
+      0.050928550999999996
+    ],
+    "wallProcessSeconds": 0.05623084499995912,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 17
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-17",
+    "seconds": [
+      0.030519918
+    ],
+    "wallProcessSeconds": 0.03409292399999231,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 17
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-17",
+    "seconds": [
+      0.026564659
+    ],
+    "wallProcessSeconds": 0.03162629499990999,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 17
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-17",
+    "seconds": [
+      0.027844645
+    ],
+    "wallProcessSeconds": 0.032944752999924276,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 17
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-18",
+    "seconds": [
+      0.029556951
+    ],
+    "wallProcessSeconds": 0.03451147500004481,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 18
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-18",
+    "seconds": [
+      0.042030459
+    ],
+    "wallProcessSeconds": 0.04595433800000137,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 18
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-18",
+    "seconds": [
+      0.029986764
+    ],
+    "wallProcessSeconds": 0.03433770199990249,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 18
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-18",
+    "seconds": [
+      0.024003845
+    ],
+    "wallProcessSeconds": 0.0300875669998959,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 18
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-19",
+    "seconds": [
+      0.027688069
+    ],
+    "wallProcessSeconds": 0.03191905599999245,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 19
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-19",
+    "seconds": [
+      0.028694867
+    ],
+    "wallProcessSeconds": 0.03408289899994088,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 19
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-19",
+    "seconds": [
+      0.045693660999999997
+    ],
+    "wallProcessSeconds": 0.04947915799994007,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 19
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-19",
+    "seconds": [
+      0.025511908
+    ],
+    "wallProcessSeconds": 0.030421558000057303,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 19
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-20",
+    "seconds": [
+      0.025419899
+    ],
+    "wallProcessSeconds": 0.03025063199993383,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 20
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-20",
+    "seconds": [
+      0.043582539
+    ],
+    "wallProcessSeconds": 0.047396157999969546,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 20
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-20",
+    "seconds": [
+      0.031399123
+    ],
+    "wallProcessSeconds": 0.036238087000015184,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 20
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-20",
+    "seconds": [
+      0.035453405
+    ],
+    "wallProcessSeconds": 0.039568583000004764,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 20
+  },
+  {
+    "entrant": "C",
+    "tag": "fresh-21",
+    "seconds": [
+      0.02813376
+    ],
+    "wallProcessSeconds": 0.03231424699993113,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 21
+  },
+  {
+    "entrant": "Rust",
+    "tag": "fresh-21",
+    "seconds": [
+      0.033166808
+    ],
+    "wallProcessSeconds": 0.03744743099991865,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 21
+  },
+  {
+    "entrant": "ASM",
+    "tag": "fresh-21",
+    "seconds": [
+      0.04591912
+    ],
+    "wallProcessSeconds": 0.05156139099995016,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 21
+  },
+  {
+    "entrant": "C++",
+    "tag": "fresh-21",
+    "seconds": [
+      0.031316183
+    ],
+    "wallProcessSeconds": 0.03876953400003913,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "fresh",
+    "round": 21
+  },
+  {
+    "entrant": "Rust",
+    "tag": "warm-1",
+    "seconds": [
+      0.034094861,
+      0.030055664,
+      0.039012564,
+      0.033144014,
+      0.029185605,
+      0.031465853,
+      0.051485432,
+      0.027026841,
+      0.029564118,
+      0.028284658,
+      0.030913536,
+      0.030708371,
+      0.028999856,
+      0.028181062,
+      0.028545581,
+      0.033894468,
+      0.029290705,
+      0.033017202,
+      0.029836466,
+      0.032335234,
+      0.035129061,
+      0.037249647,
+      0.027680858,
+      0.027407195,
+      0.028453382,
+      0.028001571,
+      0.028953677,
+      0.030989666,
+      0.03030262,
+      0.033250924,
+      0.052059387
+    ],
+    "wallProcessSeconds": 1.0054139400000395,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "warm",
+    "round": 1,
+    "warmupDiscarded": 1
+  },
+  {
+    "entrant": "C++",
+    "tag": "warm-1",
+    "seconds": [
+      0.029129271,
+      0.030331143,
+      0.02960581,
+      0.030935364,
+      0.031118499,
+      0.033393569,
+      0.029595755,
+      0.030931868,
+      0.030423862,
+      0.040207386,
+      0.027801059,
+      0.028999886,
+      0.028469396,
+      0.029081249,
+      0.029310584,
+      0.030230661,
+      0.031336749,
+      0.030105042,
+      0.030704705,
+      0.030001806,
+      0.032141948,
+      0.03622056,
+      0.034532647,
+      0.032449496,
+      0.029647792,
+      0.029101319,
+      0.031778155,
+      0.033976057,
+      0.027388627,
+      0.027140533,
+      0.02707908
+    ],
+    "wallProcessSeconds": 0.9596577189998925,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "warm",
+    "round": 1,
+    "warmupDiscarded": 1
+  },
+  {
+    "entrant": "ASM",
+    "tag": "warm-1",
+    "seconds": [
+      0.041432247,
+      0.040622886999999996,
+      0.043403639,
+      0.04364925,
+      0.041741372,
+      0.045633940000000005,
+      0.04608458,
+      0.049604507,
+      0.045410654,
+      0.047845875999999996,
+      0.043565643,
+      0.044440332,
+      0.045780172,
+      0.044460742000000004,
+      0.04436518800000001,
+      0.043640346,
+      0.042421788999999994,
+      0.043760167,
+      0.044368643,
+      0.045203942,
+      0.051039805,
+      0.0495232,
+      0.050138697,
+      0.046769029000000004,
+      0.047815201,
+      0.051640686000000005,
+      0.048532807,
+      0.04822912,
+      0.054137554000000004,
+      0.047167249,
+      0.050353721
+    ],
+    "wallProcessSeconds": 1.438737921999973,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "warm",
+    "round": 1,
+    "warmupDiscarded": 1
+  },
+  {
+    "entrant": "C",
+    "tag": "warm-1",
+    "seconds": [
+      0.026282272,
+      0.023330503,
+      0.02601865,
+      0.031541383,
+      0.026445078,
+      0.026746221,
+      0.027005157,
+      0.026178716,
+      0.025262876,
+      0.023403171,
+      0.025100901,
+      0.023498537,
+      0.023082188,
+      0.028835946,
+      0.026761074,
+      0.026831499,
+      0.028869446,
+      0.028681527,
+      0.028070017,
+      0.024678094,
+      0.026568948,
+      0.032065017,
+      0.031342899,
+      0.030445541,
+      0.029543076,
+      0.025871423,
+      0.025794927,
+      0.025082023,
+      0.027579347,
+      0.029765541,
+      0.028739255
+    ],
+    "wallProcessSeconds": 0.84532022399992,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "warm",
+    "round": 1,
+    "warmupDiscarded": 1
+  },
+  {
+    "entrant": "ASM",
+    "tag": "warm-2",
+    "seconds": [
+      0.053876831,
+      0.045592616,
+      0.044858559,
+      0.043489015,
+      0.04597397,
+      0.044119926,
+      0.043833594,
+      0.044374189,
+      0.043992303999999996,
+      0.044771338,
+      0.042802171,
+      0.043398068000000005,
+      0.0437841,
+      0.047817298,
+      0.049335386,
+      0.050531039,
+      0.052850786,
+      0.049672865000000004,
+      0.049853197,
+      0.042743381999999996,
+      0.04813634,
+      0.047294641,
+      0.046966341,
+      0.049083677,
+      0.053036839999999995,
+      0.045353486,
+      0.044353777999999996,
+      0.044629945,
+      0.047118215,
+      0.046631893,
+      0.055139705
+    ],
+    "wallProcessSeconds": 1.4612816610000436,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "warm",
+    "round": 2,
+    "warmupDiscarded": 1
+  },
+  {
+    "entrant": "Rust",
+    "tag": "warm-2",
+    "seconds": [
+      0.03731505,
+      0.029204216,
+      0.030133261,
+      0.036388534,
+      0.031710083,
+      0.036865422,
+      0.034862634,
+      0.040170905,
+      0.030217333,
+      0.038354457,
+      0.030656865,
+      0.025426923,
+      0.026641192,
+      0.030309572,
+      0.038574378,
+      0.039204768,
+      0.043608666,
+      0.033907424,
+      0.031612455,
+      0.034818137,
+      0.032666073,
+      0.029247921,
+      0.027704186,
+      0.02916746,
+      0.032268033,
+      0.038014775,
+      0.042643811,
+      0.033510797,
+      0.029550277,
+      0.036922348,
+      0.037351655
+    ],
+    "wallProcessSeconds": 1.0549039869999888,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "warm",
+    "round": 2,
+    "warmupDiscarded": 1
+  },
+  {
+    "entrant": "C++",
+    "tag": "warm-2",
+    "seconds": [
+      0.054236553,
+      0.044722755,
+      0.03568303,
+      0.035454607,
+      0.034584574,
+      0.034493107,
+      0.034228488,
+      0.03358545,
+      0.031201696,
+      0.034766787,
+      0.041651926,
+      0.036293028,
+      0.029914944,
+      0.031595949,
+      0.033947723,
+      0.04210542,
+      0.034427346,
+      0.043407875,
+      0.035868172,
+      0.033972,
+      0.043818873,
+      0.028454673,
+      0.028077915,
+      0.03533226,
+      0.042261735,
+      0.039309046,
+      0.039727725,
+      0.027901599,
+      0.027886497,
+      0.028984382,
+      0.028311777
+    ],
+    "wallProcessSeconds": 1.1192595879999772,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "warm",
+    "round": 2,
+    "warmupDiscarded": 1
+  },
+  {
+    "entrant": "C",
+    "tag": "warm-2",
+    "seconds": [
+      0.027836402,
+      0.02595873,
+      0.032016532,
+      0.024523557,
+      0.023806436,
+      0.024323826,
+      0.026267606,
+      0.023565964,
+      0.024866734,
+      0.024544048,
+      0.025468932,
+      0.028941111,
+      0.025603054,
+      0.025808494,
+      0.031979616,
+      0.027029063,
+      0.026445694,
+      0.026105452,
+      0.026764786,
+      0.028501433,
+      0.027958991,
+      0.027041683,
+      0.029207568,
+      0.031649198,
+      0.025033295,
+      0.028750529,
+      0.02724613,
+      0.030033072,
+      0.028066738,
+      0.023202546,
+      0.024059027
+    ],
+    "wallProcessSeconds": 0.839351603999944,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "warm",
+    "round": 2,
+    "warmupDiscarded": 1
+  },
+  {
+    "entrant": "C++",
+    "tag": "warm-3",
+    "seconds": [
+      0.039139284,
+      0.032391067,
+      0.032692692,
+      0.036100468,
+      0.028052016,
+      0.028359479,
+      0.031133792,
+      0.028341974,
+      0.027913867,
+      0.028066418,
+      0.037018041,
+      0.027441776,
+      0.026744415,
+      0.027588778,
+      0.027615529,
+      0.027181163,
+      0.027634837,
+      0.027674667,
+      0.027465542,
+      0.032496715,
+      0.030364142,
+      0.027620295,
+      0.027895681,
+      0.031740766,
+      0.035850206,
+      0.026870736,
+      0.028460502,
+      0.030983495,
+      0.027815309,
+      0.029291574,
+      0.029409042
+    ],
+    "wallProcessSeconds": 0.9382950759999176,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "warm",
+    "round": 3,
+    "warmupDiscarded": 1
+  },
+  {
+    "entrant": "ASM",
+    "tag": "warm-3",
+    "seconds": [
+      0.044563105,
+      0.043977783,
+      0.043516506999999996,
+      0.047658621,
+      0.048945652,
+      0.045882144,
+      0.044453629,
+      0.042741709,
+      0.043324518,
+      0.044172005,
+      0.052389873999999996,
+      0.05925471,
+      0.052084978999999997,
+      0.045540979999999995,
+      0.043870179999999995,
+      0.04246317,
+      0.042470611,
+      0.045471795,
+      0.043308653999999995,
+      0.043891162000000004,
+      0.044235631,
+      0.050724252,
+      0.041063279,
+      0.042504322000000004,
+      0.043846995,
+      0.044080776,
+      0.046335705,
+      0.042235594,
+      0.045567928,
+      0.040166465000000005,
+      0.043522544
+    ],
+    "wallProcessSeconds": 1.4096015110000053,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "warm",
+    "round": 3,
+    "warmupDiscarded": 1
+  },
+  {
+    "entrant": "C",
+    "tag": "warm-3",
+    "seconds": [
+      0.033743529,
+      0.031061621,
+      0.033027379,
+      0.024268,
+      0.024962537,
+      0.024786162,
+      0.02568026,
+      0.025436222,
+      0.024451217,
+      0.025051541,
+      0.026618474,
+      0.027086831,
+      0.031490027,
+      0.028643316,
+      0.03122352,
+      0.024687272,
+      0.026285872,
+      0.028971391,
+      0.025231403,
+      0.024202963,
+      0.024551879,
+      0.024616205,
+      0.024733753,
+      0.02561361,
+      0.029801923,
+      0.029288769,
+      0.028689806,
+      0.026443109,
+      0.026814694,
+      0.024607633,
+      0.025048156
+    ],
+    "wallProcessSeconds": 0.8431185719999803,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "warm",
+    "round": 3,
+    "warmupDiscarded": 1
+  },
+  {
+    "entrant": "Rust",
+    "tag": "warm-3",
+    "seconds": [
+      0.02970104,
+      0.029310422,
+      0.027327102,
+      0.026730984,
+      0.028121258,
+      0.028237624,
+      0.02846006,
+      0.03038367,
+      0.029228047,
+      0.026443179,
+      0.027030194,
+      0.030729891,
+      0.027742559,
+      0.02785668,
+      0.028717347,
+      0.028969117,
+      0.02641074,
+      0.027667205,
+      0.028640592,
+      0.032908065,
+      0.03319731,
+      0.032025684,
+      0.03794678,
+      0.029208227,
+      0.026088304,
+      0.026567868,
+      0.027285569,
+      0.027660915,
+      0.029042066,
+      0.028671067,
+      0.029646739
+    ],
+    "wallProcessSeconds": 0.9028349149999713,
+    "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+    "traceMatch": true,
+    "callsEach": 45312,
+    "peakEach": 6783,
+    "stepsEach": 257,
+    "phase": "warm",
+    "round": 3,
+    "warmupDiscarded": 1
+  }
+]

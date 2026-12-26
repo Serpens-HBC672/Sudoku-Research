@@ -22,3 +22,9 @@ experiments/optimized-final.mjs
 extra/swift/nishio-swift
 extra/measurements/
 extra/*.tsv
+finals/ports/c/nishio
+finals/ports/cpp/nishio-cpp
+finals/ports/rust/nishio-rust
+finals/ports/asm/nishio-asm
+finals/measurements/
+finals/*.tsv

@@ -1,0 +1,28 @@
+{
+  "canonicalSha256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+  "sourceSHA256": {
+    "ports/asm/core.S": "8b2b4c9a9ecc85dd8150aec4af3512ac5287a730560e2a8be14651d933ccab9d",
+    "ports/asm/wrapper.c": "42dabb21b25853312c6462576231d966131ffb72915075f2f78a5030306cf743",
+    "ports/cpp/nishio.cpp": "fde38a7c1be7cf1ce7ff493ae38efc5cebf009a3ba3b0923a6d0d3e79952ec38",
+    "ports/c/nishio.c": "3b15cab098d30f88d576ee9f2fdd500d259f5ed11c5ebcc6ed6b61e9d37047c3",
+    "ports/rust/optimized.rs": "68b6699d8628a6efbb5ab25ab114bb2620e01e6eb818662b0c8c33a50152006e"
+  },
+  "diagnostics": {
+    "C": {
+      "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+      "exact": true
+    },
+    "C++": {
+      "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+      "exact": true
+    },
+    "Rust": {
+      "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+      "exact": true
+    },
+    "ASM": {
+      "traceSHA256": "c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd",
+      "exact": true
+    }
+  }
+}

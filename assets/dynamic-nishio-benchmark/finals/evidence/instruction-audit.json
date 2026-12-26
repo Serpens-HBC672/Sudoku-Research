@@ -1,0 +1,57 @@
+{
+  "C": {
+    "shlx": 221,
+    "blsr": 217,
+    "tzcnt": 66,
+    "andn": 334,
+    "popcnt": 7,
+    "vptestmw": 11,
+    "vpopcntw": 20,
+    "pext": 5
+  },
+  "C++": {
+    "pext": 12,
+    "shlx": 123,
+    "tzcnt": 51,
+    "blsr": 132,
+    "popcnt": 8,
+    "andn": 159,
+    "vptestnmw": 9,
+    "vpopcntw": 13
+  },
+  "Rust": {
+    "tzcnt": 94,
+    "shlx": 200,
+    "blsr": 55,
+    "andn": 25,
+    "vpopcntw": 47,
+    "pext": 12,
+    "popcnt": 19,
+    "vptestnmw": 21,
+    "vptestmd": 1
+  },
+  "ASM": {
+    "tzcnt": 23,
+    "blsr": 24,
+    "vptestmd": 2,
+    "vptestnmd": 9,
+    "popcnt": 12,
+    "andn": 4,
+    "shlx": 15
+  },
+  "ASM unresolved object symbols (geometry data only)": [
+    "cclass",
+    "cells",
+    "claim_outside",
+    "claim_target",
+    "col_outside",
+    "col_target",
+    "combos2",
+    "combos3",
+    "gclass",
+    "ids",
+    "pos",
+    "row_outside",
+    "row_target"
+  ]
+}

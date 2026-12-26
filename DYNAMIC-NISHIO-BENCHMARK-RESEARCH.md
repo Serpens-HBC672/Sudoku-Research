@@ -332,3 +332,96 @@ python3 verify-trace.py ps-full.tsv
 The Bash timeout command is expected to return status 124 under the documented bounded conditions (the code may be faster or slower in a different environment); keep its progress log. LuaJIT's source can be regenerated via `python3 lua/make_luajit.py`. The portable measurement harness assumes compiler/runtimes on PATH. The actual tests used locally installed official SDK/package distributions. None of the additions changes any production native technique, Android code, JNI, release configuration or existing benchmark history.
 
 Research and standalone language ports were prepared with OpenAI Dot assistance. The purpose is to test the workload, not to mock a language or declare a universal winner.
+
+## 11. Native finals: C, C++, Rust, and genuinely handwritten x86-64 Assembly
+
+**26 December 2026 · Open-optimization competition with a fixed search contract.** The maintainer asked the three native-language contestants and a handwritten assembly contestant to use their best practical implementation techniques. This follows the earlier conservative ports and the aggressive JavaScript-only extension. The other language measurements and the optimized JS results in earlier sections remain untouched; we do not erase them or recategorize the existing Android solver.
+
+### 11.1 Rules and validation
+
+The same original 21-clue Platinum Blonde puzzle, nine candidate bits, exact technique sequence, row-major/ascending-digit enumeration, first-match semantics, stable MRV nested order, 200-round propagation guard, and shared 6,790-call per-finder ceiling are mandatory. The outer loop first removes 197 candidates with Dynamic Nishio and only then fills the 60 Naked Singles. All four finalists complete 257 actions, 45,312 propagation-core entries, and a peak of 6,783. No unrelated solver technique, brute fallback, solution lookup, actual branch-result memoization, precomputed puzzle-dependent result or replay of the oracle is used. Precomputation of puzzle-independent geometry, bit-mask classifications and combination tables is permitted. Each entrant uses one solving worker.
+
+Data layouts, register and memory widths, generated instruction selection, SIMD eligibility scans, incremental indexes, branch copying, compilation flags, inlining and other performance optimizations are open. Different operations within a propagation call are intentionally encouraged as long as they preserve the defined search semantics. Thus the competition is between four **optimized implementations** of the same search contract, not an experiment that isolates a language's inherent speed. The initial benchmark's simpler C/C++ shared implementation and the new independently optimized C++ implementation are distinct.
+
+Full cold-process output is checked against the archive's byte-identical canonical TSV for every timed solve. Aggregate call, placement, elimination and peak counts are checked for every warm solve, with an entire canonical trace checked from the designated first or final solve of each repeated-process block (depending on entrant). The unchanged reference SHA-256 is `c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd`. This is a fixed-workload correctness study, not a proof of universal logical equivalence on all Sudoku grids.
+
+### 11.2 What the finalists actually do
+
+The new compact variants take the JS experiment's principal lesson: derived unit/position masks can be retained and copied into the next hypothetical branch, instead of re-scanning the board and constructing candidate-object lists repeatedly. Each entry is separately authored and has its own layout choices:
+
+| Contestant | Selected final design |
+| --- | --- |
+| C | Compact incrementally maintained board; first-single bitsets; precomputed geometry, confinement and subset tables; stable MRV buckets; explicit AVX-512 confinement scans, vector 16-bit VPOPCNTW for subset/MRV eligibility, BMI2 PEXT unit projections, scalar POPCNT/TZCNT; build selects all three SIMD paths and a 512-bit vector preference. |
+| C++ | Independent C++20 implementation using compact copied derived state, indexed singleton masks, compile-time/static versus dynamic paths, actual candidate-position masks for peer updates, const geometry, explicit AVX-512BITALG word popcount and shared pair/triple eligibility maps, BMI2 PEXT, masked confinement prefilter. |
+| Rust | Compact u16 masks, geometric bound-justified unchecked indexing in release mode, cached immutable ordered combinations, first-single indexes, selective peer updates, stable MRV buckets, direct branch clone, explicit AVX512BW lane confinement, AVX512BITALG 16-bit VPOPCNTW and BMI2 PEXT, native optimized LTO code. |
+| Handwritten x86-64 ASM | **1,342 lines of manually authored GAS Intel-syntax assembly** implementing all solving logic: initialization of the solve, outer Dynamic Nishio, inner/outer propagation, all nine base subrules, nested stable MRV, candidate changes, contradiction checks, and final Naked Singles. Reuses branch-derived state, incremental singleton index and monotone exhaustion transitions. Explicit AVX-512F 16-lane 32-bit confinement prefilter, BMI/POPCNT/TZCNT, unrolled three-unit position updates. |
+
+The assembly contestant's 59-line C wrapper only prepares immutable geometry tables, calls the assembly solver, takes timestamps, checks post-run summary/answer/canaries and prints results. It does **not** solve any step. The independently assembled final object has undefined references only to geometric data symbols (`cells`, `ids`, `pos`, combinations and confinement/target/outside tables); no C/C++ solver callback. The assembly is not a compiler's generated `.s` listing relabeled as handwritten. All actual solver paths are written in assembly and form a distinct entrant.
+
+In C's final `NO_FACT_HISTORY` variant, removing redundant fact history is confined to the specified finder contract: a fill selects a currently unfilled cell with a present candidate, and removals target only current unfilled candidates; all repeated removals are idempotent and all placements clear peer candidates. Within these invariants the explicit old true/false fact-history sets provide only an extra guard against malformed actions not produced by these finders. The remaining incremental masks and contradiction checks retain their semantics. It is not a license to remove that protection if other techniques or stale-action interfaces are introduced.
+
+Disassembly was examined rather than assuming a CPU flag meant SIMD was used. The C/Rust/C++ binaries contain actual VPOPCNTW, mask tests, PEXT, TZCNT and bit-clearing operations. The handwritten assembly contains its explicit `vptestmd/vptestnmd` ZMM confinement operations and scalar POPCNT/TZCNT/BMI instructions. See the [instruction audit](assets/dynamic-nishio-benchmark/finals/evidence/instruction-audit.json); counts are static disassembled instruction occurrences, not dynamic instruction-retirement measures.
+
+### 11.3 Diagnostic safety checks
+
+- Optimized C and C++ each passed separate AddressSanitizer + UndefinedBehaviorSanitizer diagnostic builds and produced the exact canonical trace (leak checking disabled in the restricted runtime; no absence of all future bugs is implied).
+- Rust's checked-index diagnostic build passed exact parity. The fixed geometric bounds, nonzero-mask bit-scan conditions, and index ranges justify the release's unchecked access; direct mask-classification and eligibility truth tables over 0..511 and PEXT projection tests were also exercised.
+- Handwritten assembly's separate ABI-probe run checked SysV callee-saved GPRs, stack pointer preservation, and stack/workspace/action/control/result guard canaries. Its full canonical trace passed. The ABI probe is disabled in final timed runs. The wrapper's result guard and verification still operate outside the solve timer. Handwritten assembly does not receive ordinary C compiler sanitizer instrumentation; the canary/ABI checks establish the narrower stated guarantee.
+
+See [source and diagnostic hashes](assets/dynamic-nishio-benchmark/finals/evidence/source-and-diagnostic-hashes.json). We make no claim of general unsafe-code proof or full arbitrary-input conformance.
+
+### 11.4 Matched measurement protocol
+
+- Same reported AMD EPYC 9V74 cloud CPU model, Linux x86-64; AVX-512F/BW/VL/BITALG, BMI1/2, POPCNT visible to the process. All official trials were pinned to available logical CPU 3 using `taskset -c 3`, serially, with one solver worker. The virtual machine can still vary physical scheduling, clocks and cache contention; no frequency lock, energy or memory benchmark is asserted.
+- 21 fresh-process rounds with four contestants in seed-6790 shuffled order (84 complete solve trials). The timer is the contestant's in-process solve timer including trace snapshots, not process startup or trace file serialization; some initialization boundaries differ slightly as described. All 84 traces verified byte-for-byte, with identical per-step call counts.
+- Three repeated-process blocks per entrant, each with 31 solves of a freshly reset board; discard the first sample in each block and retain the remaining 90 samples. Immutable geometry may already be available; no branch outcomes are cached across iterations. Every run's counts and each block's designated complete trace are checked. As above, some native implementations include initial-board setup inside the stopwatch; all snapshot formatting and external output is outside the timer.
+- Build variants were independently explored during preparation, including PGO and alternative vector widths. The published finalists use **no PGO**; their final build commands are given below. Exploratory concurrent runs, sanitizer runs and a short reproduction smoke test are excluded from these official scores.
+
+| Compiler / language | Final release build flags |
+| --- | --- |
+| C, GCC 14.2.0 | `-O3 -march=native -mprefer-vector-width=512 -flto -std=c17 -DLOCK_SIMD -DSUBSET_SIMD -DNESTED_SIMD -DNO_FACT_HISTORY` |
+| C++, G++ 14.2.0 | `-std=c++20 -O3 -march=znver4 -flto -DNDEBUG` |
+| Rust, rustc 1.101.0 | `--edition 2021 -O -C target-cpu=native -C lto=fat -C codegen-units=1 -C panic=abort` |
+| Handwritten ASM | GNU as 2.44 via GCC 14.2.0, `-O2 -Wall -Wextra -no-pie` for assembly and the C wrapper. The handwritten core is not generated by GCC optimization. |
+
+### 11.5 Results — C wins the measured finals
+
+Times are in **milliseconds**. Median ranks use the fresh-process timing. Per-round first place refers to the fastest in-process solving time of those four matched sequential trials.
+
+| Rank | Contestant | Fresh median (ms, 21 runs) | Fresh min–max (ms) | Warm median (ms, 90 retained runs) | Warm min–max (ms) | Fresh rounds won |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | C | 25.350 | 22.859–33.487 | 26.444 | 23.082–33.027 | 19/21 |
+| 2 | Rust | 29.321 | 26.655–38.470 | 29.946 | 25.427–52.059 | 1/21 |
+| 3 | C++ | 31.316 | 27.828–41.211 | 30.564 | 26.744–44.723 | 1/21 |
+| 4 | ASM | 45.373 | 40.193–65.561 | 45.279 | 40.166–59.255 | 0/21 |
+
+C's lead is not just a single lucky minimum: it won 19 of the 21 complete rounds and had the best median in all three warm blocks. Rust and C++ are close, with overlapping ranges and a less convincing difference; the exact ordering of those two is not universal. The best actual fresh C sample was 22.859 ms. All finalists are much faster than their baseline or previous archive comparisons under the different implementation protocol.
+
+| Warm block | C (ms) | Rust (ms) | C++ (ms) | ASM (ms) |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 26.754 | 30.179 | 30.281 | 45.707 |
+| 2 | 26.357 | 33.088 | 34.539 | 45.783 |
+| 3 | 25.647 | 28.550 | 28.204 | 44.029 |
+
+At the C fresh median, the workload runs at roughly 1,787,489 propagation-core entries per second. It is about 35.3× faster than the original C port median from Section 6. The optimized Rust and independently authored C++ entrants are approximately 44.2× and 23.7× faster than their original baseline port medians. Those earlier comparisons are contextual only; implementations, timer details, affinity and environment scheduling were not identical. The previous extreme JS cold median was 193.281 ms, compared with 25.350 ms here; JS was not rerun or optimized again in this native competition.
+
+The manually authored ASM path also substantially improved during development when derived state copying, incremental singleton indexes and explicit AVX-512 confinement checks replaced slower reconstruction/scalar scans. It ultimately takes 45.373 ms median in the fresh final trial. However, the fact that its programmer specified instructions directly does not make it faster than C/Rust/C++ by definition. It still has different state representation, vector width (16 dword versus other finalists' 32 word lanes), branch structure and handwritten register-allocation choices. Modern optimizers exploit those details, and all four binaries are executed as native machine instructions. We do not claim that any specific one of those factors alone caused the measured rank without a dedicated ablation.
+
+**The champion of this four-implementation challenge is C.** That does not establish a universal "fastest language" title. It establishes a clear result under this fixed Sudoku workload, the four selected implementations and the stated measurement protocol. The large gains obtained in both JS and native code reinforce the same conclusion: high-level design, representation, search scope and implementation choices must be measured, not inferred from a language label.
+
+### 11.6 Reproduction
+
+The [native finals directory](assets/dynamic-nishio-benchmark/finals/) contains the four final sources (including the genuinely handwritten [assembly core](assets/dynamic-nishio-benchmark/finals/ports/asm/core.S)), the [timing runner](assets/dynamic-nishio-benchmark/finals/measure-native.py), [all raw fresh and repeated-process measurements](assets/dynamic-nishio-benchmark/finals/evidence/native-timings.json), verification and diagnostic evidence. No SDK, executable, profile database, private tool or generated assembly dump is included. Build from `assets/dynamic-nishio-benchmark/finals` on an x86-64 CPU exposing the specified instruction features:
+
+```sh
+gcc -O3 -march=native -mprefer-vector-width=512 -flto -std=c17 -Wall -Wextra -Wpedantic -DLOCK_SIMD -DSUBSET_SIMD -DNESTED_SIMD -DNO_FACT_HISTORY ports/c/nishio.c -o ports/c/nishio
+g++ -std=c++20 -O3 -march=znver4 -flto -DNDEBUG ports/cpp/nishio.cpp -o ports/cpp/nishio-cpp
+rustc --edition 2021 -O -C target-cpu=native -C lto=fat -C codegen-units=1 -C panic=abort ports/rust/optimized.rs -o ports/rust/nishio-rust
+gcc -O2 -Wall -Wextra -no-pie ports/asm/wrapper.c ports/asm/core.S -o ports/asm/nishio-asm
+python3 measure-native.py --cpu 3
+# ABI/guard diagnostic, outside final timing:
+ports/asm/nishio-asm 1 --abi-probe --trace > asm-diagnostic.tsv
+python3 verify.py asm-diagnostic.tsv
+```
+
+On a different CPU, select an available logical CPU for `--cpu` and do not run the explicitly AVX-512-targeted builds on hardware without those instruction extensions. These are isolated, architecture-specific research executables, not new production Android compatibility requirements. On the fixed benchmark all four preserve the canonical sequence; the Android, Rust production engine, JNI, release workflows and historical artifacts remain unchanged.
