@@ -28,7 +28,7 @@ def records(path, expected):
 def main():
     membership = {}
     for entry in (ROOT / "SHA256SUMS").read_text().splitlines():
-        expected, name = entry.split()
+        expected, name = entry.split(maxsplit=1)
         path = ROOT / name
         index = 2 if path.name == "puzzles.txt" else int(path.name[7])
         bit = 1 << index
