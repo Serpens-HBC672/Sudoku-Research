@@ -1,5 +1,7 @@
 # Sudoku · Android 原生数独求解工具
 
+> **Research report:** [One Puzzle, Ten Implementations — A Fixed-Trace Dynamic Nishio Performance Study](DYNAMIC-NISHIO-BENCHMARK-RESEARCH.md) — a 257-step exact-match benchmark, 45,312 propagation calls, ten implementations, and reproducible timing data.
+
 > **Research report:** [Five Extreme Sudoku Puzzles, Sudoku Studio, and the Limits of Forcing-Chain Claims](SUDOKU-SOLVER-RESEARCH.md) — reproducible solver comparisons, technique-definition boundaries, and the rationale for this project's AI-assisted research standards.
 
 > **Research report:** [Seventeen Clues, 49,158 Puzzles, and the Cost of Logical Deduction](assets/sudoku17-49158/RESEARCH.md) — complete-corpus ratings, zero fallback placements, and single-worker throughput.

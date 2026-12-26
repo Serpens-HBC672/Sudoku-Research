@@ -1,0 +1,395 @@
+[
+  {
+    "round": 1,
+    "language": "C++",
+    "seconds": 0.7446282,
+    "externalSeconds": 0.7621472690000246,
+    "traceMatch": true,
+    "command": [
+      "ports/cpp/nishio",
+      "--trace"
+    ],
+    "cwd": ".",
+    "output": "result\tsolved\t744.628200\t197\t60\t45312\t6783\t257\t839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 1,
+    "language": "Java",
+    "seconds": 1.941206534,
+    "externalSeconds": 2.126798411999971,
+    "traceMatch": true,
+    "command": [
+      "java",
+      "-XX:ActiveProcessorCount=1",
+      "-Xms128m",
+      "-Xmx1g",
+      "Nishio",
+      "../../measurements/1-Java.tsv"
+    ],
+    "cwd": "ports/java",
+    "output": "elapsed_s=1.941206534 dynamic=197 naked=60 calls=45312 peak=6783 grid=839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 1,
+    "language": "Kotlin",
+    "seconds": 1.729866577,
+    "externalSeconds": 1.870283384000004,
+    "traceMatch": true,
+    "command": [
+      "java",
+      "-XX:ActiveProcessorCount=1",
+      "-Xms128m",
+      "-Xmx1g",
+      "-jar",
+      "nishio.jar",
+      "../../measurements/1-Kotlin.tsv"
+    ],
+    "cwd": "ports/kotlin",
+    "output": "elapsed_s=1.729866577 dynamic=197 naked=60 calls=45312 peak=6783 grid=839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 1,
+    "language": "WASM",
+    "seconds": 2.147731527,
+    "externalSeconds": 2.2454370570000037,
+    "traceMatch": true,
+    "command": [
+      "node",
+      "ports/wasm/bench.mjs"
+    ],
+    "cwd": ".",
+    "output": "{\"status\":\"solved\",\"seconds\":2.147731527,\"eliminations\":197,\"fills\":60,\"totalCalls\":45312,\"peak\":6783,\"solution\":\"839465712146782953752391486391824675564173829287659341628537194913248567475916238\"}\n"
+  },
+  {
+    "round": 1,
+    "language": "Go",
+    "seconds": 2.251801351,
+    "externalSeconds": 2.266877414000021,
+    "traceMatch": true,
+    "command": [
+      "ports/go/nishio-go",
+      "-trace",
+      "measurements/1-Go.tsv"
+    ],
+    "cwd": ".",
+    "output": "{\"ElapsedMs\":2251.801351,\"Dynamic\":197,\"Naked\":60,\"Calls\":45312,\"Peak\":6783,\"Steps\":257,\"Grid\":\"839465712146782953752391486391824675564173829287659341628537194913248567475916238\",\"Status\":\"solved\"}"
+  },
+  {
+    "round": 1,
+    "language": "C",
+    "seconds": 0.9488450749999999,
+    "externalSeconds": 0.9578644939999776,
+    "traceMatch": true,
+    "command": [
+      "ports/c/nishio",
+      "--trace"
+    ],
+    "cwd": ".",
+    "output": "result\tsolved\t948.845075\t197\t60\t45312\t6783\t257\t839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 1,
+    "language": "C#",
+    "seconds": 6.8931629999999995,
+    "externalSeconds": 6.953865320000034,
+    "traceMatch": true,
+    "command": [
+      "dotnet",
+      "bin/Release/net11.0/Benchmark.dll",
+      "../../measurements/1-Csharp.tsv"
+    ],
+    "cwd": "ports/csharp",
+    "output": "status=solved eliminations=197 fills=60 calls=45312 peak=6783 elapsed_ms=6893.163 solution=839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 1,
+    "language": "Python",
+    "seconds": 29.278298852999967,
+    "externalSeconds": 29.355416219999995,
+    "traceMatch": true,
+    "command": [
+      "python3",
+      "ports/python/bench.py",
+      "--verify",
+      "deferred.jsonl",
+      "--trace",
+      "measurements/1-Python.tsv"
+    ],
+    "cwd": ".",
+    "output": "{\"seconds\": 29.278298852999967, \"dynamic\": 197, \"naked\": 60, \"calls\": 45312, \"peak\": 6783, \"grid\": \"839465712146782953752391486391824675564173829287659341628537194913248567475916238\"}"
+  },
+  {
+    "round": 1,
+    "language": "Rust",
+    "seconds": 1.515260793,
+    "externalSeconds": 1.523323965999964,
+    "traceMatch": true,
+    "command": [
+      "ports/rust/nishio-rust"
+    ],
+    "cwd": ".",
+    "output": "seconds=1.515260793 eliminations=197 fills=60 calls=45312 peak=6783 final=839465712146782953752391486391824675564173829287659341628537194913248567475916238\n"
+  },
+  {
+    "round": 2,
+    "language": "Rust",
+    "seconds": 1.295385642,
+    "externalSeconds": 1.3007030790000158,
+    "traceMatch": true,
+    "command": [
+      "ports/rust/nishio-rust"
+    ],
+    "cwd": ".",
+    "output": "seconds=1.295385642 eliminations=197 fills=60 calls=45312 peak=6783 final=839465712146782953752391486391824675564173829287659341628537194913248567475916238\n"
+  },
+  {
+    "round": 2,
+    "language": "Python",
+    "seconds": 29.422277107000014,
+    "externalSeconds": 29.516904656999998,
+    "traceMatch": true,
+    "command": [
+      "python3",
+      "ports/python/bench.py",
+      "--verify",
+      "deferred.jsonl",
+      "--trace",
+      "measurements/2-Python.tsv"
+    ],
+    "cwd": ".",
+    "output": "{\"seconds\": 29.422277107000014, \"dynamic\": 197, \"naked\": 60, \"calls\": 45312, \"peak\": 6783, \"grid\": \"839465712146782953752391486391824675564173829287659341628537194913248567475916238\"}"
+  },
+  {
+    "round": 2,
+    "language": "Go",
+    "seconds": 2.300729101,
+    "externalSeconds": 2.311820357999977,
+    "traceMatch": true,
+    "command": [
+      "ports/go/nishio-go",
+      "-trace",
+      "measurements/2-Go.tsv"
+    ],
+    "cwd": ".",
+    "output": "{\"ElapsedMs\":2300.729101,\"Dynamic\":197,\"Naked\":60,\"Calls\":45312,\"Peak\":6783,\"Steps\":257,\"Grid\":\"839465712146782953752391486391824675564173829287659341628537194913248567475916238\",\"Status\":\"solved\"}"
+  },
+  {
+    "round": 2,
+    "language": "WASM",
+    "seconds": 2.2736768,
+    "externalSeconds": 2.4039353809999966,
+    "traceMatch": true,
+    "command": [
+      "node",
+      "ports/wasm/bench.mjs"
+    ],
+    "cwd": ".",
+    "output": "{\"status\":\"solved\",\"seconds\":2.2736768,\"eliminations\":197,\"fills\":60,\"totalCalls\":45312,\"peak\":6783,\"solution\":\"839465712146782953752391486391824675564173829287659341628537194913248567475916238\"}\n"
+  },
+  {
+    "round": 2,
+    "language": "Kotlin",
+    "seconds": 1.674298378,
+    "externalSeconds": 1.8515679580000324,
+    "traceMatch": true,
+    "command": [
+      "java",
+      "-XX:ActiveProcessorCount=1",
+      "-Xms128m",
+      "-Xmx1g",
+      "-jar",
+      "nishio.jar",
+      "../../measurements/2-Kotlin.tsv"
+    ],
+    "cwd": "ports/kotlin",
+    "output": "elapsed_s=1.674298378 dynamic=197 naked=60 calls=45312 peak=6783 grid=839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 2,
+    "language": "C#",
+    "seconds": 6.253946,
+    "externalSeconds": 6.296599557000036,
+    "traceMatch": true,
+    "command": [
+      "dotnet",
+      "bin/Release/net11.0/Benchmark.dll",
+      "../../measurements/2-Csharp.tsv"
+    ],
+    "cwd": "ports/csharp",
+    "output": "status=solved eliminations=197 fills=60 calls=45312 peak=6783 elapsed_ms=6253.946 solution=839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 2,
+    "language": "C",
+    "seconds": 0.894243054,
+    "externalSeconds": 0.9121534799999722,
+    "traceMatch": true,
+    "command": [
+      "ports/c/nishio",
+      "--trace"
+    ],
+    "cwd": ".",
+    "output": "result\tsolved\t894.243054\t197\t60\t45312\t6783\t257\t839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 2,
+    "language": "Java",
+    "seconds": 1.816668707,
+    "externalSeconds": 1.9650256689999992,
+    "traceMatch": true,
+    "command": [
+      "java",
+      "-XX:ActiveProcessorCount=1",
+      "-Xms128m",
+      "-Xmx1g",
+      "Nishio",
+      "../../measurements/2-Java.tsv"
+    ],
+    "cwd": "ports/java",
+    "output": "elapsed_s=1.816668707 dynamic=197 naked=60 calls=45312 peak=6783 grid=839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 2,
+    "language": "C++",
+    "seconds": 0.706210284,
+    "externalSeconds": 0.7129837570000177,
+    "traceMatch": true,
+    "command": [
+      "ports/cpp/nishio",
+      "--trace"
+    ],
+    "cwd": ".",
+    "output": "result\tsolved\t706.210284\t197\t60\t45312\t6783\t257\t839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 3,
+    "language": "C#",
+    "seconds": 5.8992830000000005,
+    "externalSeconds": 5.939070826000034,
+    "traceMatch": true,
+    "command": [
+      "dotnet",
+      "bin/Release/net11.0/Benchmark.dll",
+      "../../measurements/3-Csharp.tsv"
+    ],
+    "cwd": "ports/csharp",
+    "output": "status=solved eliminations=197 fills=60 calls=45312 peak=6783 elapsed_ms=5899.283 solution=839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 3,
+    "language": "Kotlin",
+    "seconds": 1.719997227,
+    "externalSeconds": 1.8709837179999909,
+    "traceMatch": true,
+    "command": [
+      "java",
+      "-XX:ActiveProcessorCount=1",
+      "-Xms128m",
+      "-Xmx1g",
+      "-jar",
+      "nishio.jar",
+      "../../measurements/3-Kotlin.tsv"
+    ],
+    "cwd": "ports/kotlin",
+    "output": "elapsed_s=1.719997227 dynamic=197 naked=60 calls=45312 peak=6783 grid=839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 3,
+    "language": "Go",
+    "seconds": 2.156631596,
+    "externalSeconds": 2.167318295999962,
+    "traceMatch": true,
+    "command": [
+      "ports/go/nishio-go",
+      "-trace",
+      "measurements/3-Go.tsv"
+    ],
+    "cwd": ".",
+    "output": "{\"ElapsedMs\":2156.631596,\"Dynamic\":197,\"Naked\":60,\"Calls\":45312,\"Peak\":6783,\"Steps\":257,\"Grid\":\"839465712146782953752391486391824675564173829287659341628537194913248567475916238\",\"Status\":\"solved\"}"
+  },
+  {
+    "round": 3,
+    "language": "Rust",
+    "seconds": 1.09007838,
+    "externalSeconds": 1.093223834000014,
+    "traceMatch": true,
+    "command": [
+      "ports/rust/nishio-rust"
+    ],
+    "cwd": ".",
+    "output": "seconds=1.090078380 eliminations=197 fills=60 calls=45312 peak=6783 final=839465712146782953752391486391824675564173829287659341628537194913248567475916238\n"
+  },
+  {
+    "round": 3,
+    "language": "C",
+    "seconds": 0.7124478209999999,
+    "externalSeconds": 0.7169216089999964,
+    "traceMatch": true,
+    "command": [
+      "ports/c/nishio",
+      "--trace"
+    ],
+    "cwd": ".",
+    "output": "result\tsolved\t712.447821\t197\t60\t45312\t6783\t257\t839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 3,
+    "language": "Java",
+    "seconds": 1.659018396,
+    "externalSeconds": 1.7860228060000054,
+    "traceMatch": true,
+    "command": [
+      "java",
+      "-XX:ActiveProcessorCount=1",
+      "-Xms128m",
+      "-Xmx1g",
+      "Nishio",
+      "../../measurements/3-Java.tsv"
+    ],
+    "cwd": "ports/java",
+    "output": "elapsed_s=1.659018396 dynamic=197 naked=60 calls=45312 peak=6783 grid=839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 3,
+    "language": "WASM",
+    "seconds": 2.017929528,
+    "externalSeconds": 2.1009124259999794,
+    "traceMatch": true,
+    "command": [
+      "node",
+      "ports/wasm/bench.mjs"
+    ],
+    "cwd": ".",
+    "output": "{\"status\":\"solved\",\"seconds\":2.017929528,\"eliminations\":197,\"fills\":60,\"totalCalls\":45312,\"peak\":6783,\"solution\":\"839465712146782953752391486391824675564173829287659341628537194913248567475916238\"}\n"
+  },
+  {
+    "round": 3,
+    "language": "C++",
+    "seconds": 0.743744553,
+    "externalSeconds": 0.7541955529999882,
+    "traceMatch": true,
+    "command": [
+      "ports/cpp/nishio",
+      "--trace"
+    ],
+    "cwd": ".",
+    "output": "result\tsolved\t743.744553\t197\t60\t45312\t6783\t257\t839465712146782953752391486391824675564173829287659341628537194913248567475916238"
+  },
+  {
+    "round": 3,
+    "language": "Python",
+    "seconds": 28.18895175199998,
+    "externalSeconds": 28.246651408000048,
+    "traceMatch": true,
+    "command": [
+      "python3",
+      "ports/python/bench.py",
+      "--verify",
+      "deferred.jsonl",
+      "--trace",
+      "measurements/3-Python.tsv"
+    ],
+    "cwd": ".",
+    "output": "{\"seconds\": 28.18895175199998, \"dynamic\": 197, \"naked\": 60, \"calls\": 45312, \"peak\": 6783, \"grid\": \"839465712146782953752391486391824675564173829287659341628537194913248567475916238\"}"
+  }
+]
