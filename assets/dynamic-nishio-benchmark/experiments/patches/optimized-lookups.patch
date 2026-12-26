@@ -1,0 +1,159 @@
+--- optimized.mjs
++++ optimized-lookups.mjs
+@@ -25,6 +25,18 @@
+  if(p!==(i+1)*20)throw Error('geometry');
+ }
+ const GROUP=new Uint16Array([7,56,448]), BOXCOL=new Uint16Array([73,146,292]);
++// Precompute every possible 9-bit confinement classification (not a puzzle cache).
++// 255 denotes no eligible group (including single positions).
++const GCLASS=new Uint8Array(512).fill(255),CCLASS=new Uint8Array(512).fill(255);
++for(let m=1;m<=FULL;m++)if(POP[m]>=2)for(let q=0;q<3;q++){
++ if(!(m&~GROUP[q]))GCLASS[m]=q;
++ if(!(m&~BOXCOL[q]))CCLASS[m]=q;
++}
++const PR=new Uint8Array(27),PC=new Uint8Array(27),CL=new Uint8Array(54);
++for(let b=0;b<9;b++)for(let q=0;q<3;q++){PR[b*3+q]=(b/3|0)*3+q;PC[b*3+q]=9+(b%3)*3+q;}
++for(let u=0;u<18;u++)for(let q=0;q<3;q++)CL[u*3+q]=18+(u<9?(u/3|0)*3+q:q*3+((u-9)/3|0));
++const BUCKET=new Uint8Array(810),LENGTH=new Uint8Array(10);
++
+ // All subsets precomputed in the archived lexicographic combination order.
+ // Combinations are geometry only; no puzzle-dependent deductions are cached.
+ const PAIR=new Array(512),TRIPLE=new Array(512);
+@@ -40,11 +52,11 @@
+  constructor(){
+   this.g=new Uint8Array(81);this.m=new Uint16Array(81);
+   this.u=new Uint16Array(243);this.p=new Uint16Array(27);
+-  this.t=new Uint16Array(81);this.f=new Uint16Array(81);this.bad=false;
++  this.t=new Uint16Array(81);this.f=new Uint16Array(81);this.ns=new Uint32Array(3);this.hs=new Uint32Array(8);this.bad=false;
+  }
+  // Build unit positions exactly once from a fresh real-grid position.
+  rebuild(g,m){
+-  this.g.set(g);this.m.set(m);this.u.fill(0);this.p.fill(0);this.t.fill(0);this.f.fill(0);this.bad=false;
++  this.g.set(g);this.m.set(m);this.u.fill(0);this.p.fill(0);this.t.fill(0);this.f.fill(0);this.ns.fill(0);this.hs.fill(0);this.bad=false;
+   for(let i=0;i<81;i++)if(g[i]){
+    let bit=BIT[g[i]-1];this.p[R[i]]|=bit;this.p[9+C[i]]|=bit;this.p[18+B[i]]|=bit;
+   }
+@@ -52,27 +64,34 @@
+    let x=this.m[i]&~(this.p[R[i]]|this.p[9+C[i]]|this.p[18+B[i]]);
+    this.m[i]=x;
+    if(!x)this.bad=true;
++   if(POP[x]===1)this.ns[i>>>5]|=1<<(i&31);
+    while(x){let d=FIRST[x];x&=x-1;this.u[U0[i]+d]|=P0[i];this.u[U1[i]+d]|=P1[i];this.u[U2[i]+d]|=P2[i];}
+   }
+-  for(let u=0;u<27;u++)for(let d=0;d<9;d++)if(!(this.p[u]&BIT[d])&&!this.u[u*9+d])this.bad=true;
++  for(let u=0;u<27;u++)for(let d=0;d<9;d++)if(!(this.p[u]&BIT[d])){let q=u*9+d,x=this.u[q];if(!x)this.bad=true;else if(POP[x]===1)this.hs[q>>>5]|=1<<(q&31);}
+  }
+  // Branch-copy is native bulk TypedArray.set of derived state; all masks are
+  // already consistent with the parent. Reset local fact history each branch.
+  cloneFrom(s){
+   this.g.set(s.g);this.m.set(s.m);this.u.set(s.u);this.p.set(s.p);
+-  this.t.fill(0);this.f.fill(0);this.bad=s.bad;
++  this.t.fill(0);this.f.fill(0);this.ns.set(s.ns);this.hs.set(s.hs);this.bad=s.bad;
+  }
+  clearUnit(i,d){
+   const u=this.u,p=this.p,bit=BIT[d];
+   let a=U0[i]+d,b=U1[i]+d,c=U2[i]+d;
+   const x=u[a]&~P0[i],y=u[b]&~P1[i],z=u[c]&~P2[i];
+   u[a]=x;u[b]=y;u[c]=z;
+-  if((!x&&!(p[R[i]]&bit))||(!y&&!(p[9+C[i]]&bit))||(!z&&!(p[18+B[i]]&bit)))this.bad=true;
++  const hs=this.hs,pa=p[R[i]]&bit,pb=p[9+C[i]]&bit,pc=p[18+B[i]]&bit;
++  const aa=1<<(a&31),bb=1<<(b&31),cc=1<<(c&31);
++  if(!pa&&POP[x]===1)hs[a>>>5]|=aa;else hs[a>>>5]&=~aa;
++  if(!pb&&POP[y]===1)hs[b>>>5]|=bb;else hs[b>>>5]&=~bb;
++  if(!pc&&POP[z]===1)hs[c>>>5]|=cc;else hs[c>>>5]&=~cc;
++  if((!x&&!pa)||(!y&&!pb)||(!z&&!pc))this.bad=true;
+  }
+  clear(i,d){
+   const bit=BIT[d],m=this.m[i];
+   if(!(m&bit))return;
+   this.m[i]=m&~bit;
++  if(POP[this.m[i]]===1)this.ns[i>>>5]|=1<<(i&31);else this.ns[i>>>5]&=~(1<<(i&31));
+   if(!this.m[i])this.bad=true;
+   this.clearUnit(i,d);
+  }
+@@ -80,7 +99,7 @@
+   const bit=BIT[d],old=this.m[i];
+   this.p[R[i]]|=bit;this.p[9+C[i]]|=bit;this.p[18+B[i]]|=bit;
+   let m=old;while(m){const dd=FIRST[m];m&=m-1;this.clearUnit(i,dd);}
+-  this.m[i]=0;this.g[i]=d+1;
++  this.m[i]=0;this.g[i]=d+1;this.ns[i>>>5]&=~(1<<(i&31));
+   for(let j=i*20,end=j+20;j<end;j++){let p=PEER[j];if(!this.g[p])this.clear(p,d);}
+  }
+  markTrue(i,d){
+@@ -112,30 +131,31 @@
+  while(pos){let j=FIRST[pos];pos&=pos-1;if(!s.markFalse(CELLS[u*9+j],d))return -1;}return 1;
+ }
+ function naked(s){
+- const m=s.m,g=s.g;
+- for(let i=0;i<81;i++){let x=m[i];if(!g[i]&&x&&!(x&(x-1)))return s.markTrue(i,FIRST[x])?1:-1;}
++ const ns=s.ns;
++ for(let j=0;j<3;j++){let x=ns[j];if(x){let i=(j<<5)+31-Math.clz32(x&-x);return s.markTrue(i,FIRST[s.m[i]])?1:-1;}}
+  return 0;
+ }
+ function hidden(s){
+- const ud=s.u,p=s.p;
+- for(let u=0;u<27;u++)for(let d=0;d<9;d++)if(!(p[u]&BIT[d])){
+-  let x=ud[u*9+d];if(x&&!(x&(x-1)))return s.markTrue(CELLS[u*9+FIRST[x]],d)?1:-1;
+- }
++ const hs=s.hs;
++ for(let j=0;j<8;j++){let x=hs[j];if(x){let q=(j<<5)+31-Math.clz32(x&-x),u=q/9|0,d=q%9;return s.markTrue(CELLS[u*9+FIRST[s.u[q]]],d)?1:-1;}}
+  return 0;
+ }
+ function locked(s){
+  const ud=s.u;
+- for(let b=0;b<9;b++)for(let d=0;d<9;d++){
+-  const pos=ud[(18+b)*9+d];if(POP[pos]<2)continue;
+-  const i=CELLS[(18+b)*9+FIRST[pos]],r=R[i],c=C[i];
+-  if(!(pos&~GROUP[r%3])){const targets=ud[r*9+d]&~GROUP[b%3];if(targets)return removePositions(s,r,targets,d);}
+-  if(!(pos&~BOXCOL[c%3])){const targets=ud[(9+c)*9+d]&~GROUP[b/3|0];if(targets)return removePositions(s,9+c,targets,d);}
+- }
+- for(let u=0;u<18;u++)for(let d=0;d<9;d++){
+-  const pos=ud[u*9+d];if(POP[pos]<2)continue;
+-  if(pos&~GROUP[FIRST[pos]/3|0])continue;
+-  const i=CELLS[u*9+FIRST[pos]],b=B[i],outside=u<9?~GROUP[R[i]%3]:~BOXCOL[C[i]%3];
+-  const targets=ud[(18+b)*9+d]&outside;if(targets)return removePositions(s,18+b,targets,d);
++ for(let b=0;b<9;b++){
++  const base=(18+b)*9, rowOutside=FULL^GROUP[b%3], colOutside=FULL^GROUP[b/3|0];
++  for(let d=0;d<9;d++){
++   const pos=ud[base+d],rg=GCLASS[pos],cg=CCLASS[pos];
++   if(rg!==255){const u=PR[b*3+rg],targets=ud[u*9+d]&rowOutside;if(targets)return removePositions(s,u,targets,d);}
++   if(cg!==255){const u=PC[b*3+cg],targets=ud[u*9+d]&colOutside;if(targets)return removePositions(s,u,targets,d);}
++  }
++ }
++ for(let u=0;u<18;u++){
++  const outside=FULL^(u<9?GROUP[u%3]:BOXCOL[u%3]),base=u*9;
++  for(let d=0;d<9;d++){
++   const q=GCLASS[ud[base+d]];
++   if(q!==255){const b=CL[u*3+q],targets=ud[b*9+d]&outside;if(targets)return removePositions(s,b,targets,d);}
++  }
+  }
+  return 0;
+ }
+@@ -201,11 +221,11 @@
+  return 0;
+ }
+ function nested(s){
+- // Stable counting sort implicit enumeration: ascending cardinality then
+- // row-major cell/digit, mathematically identical to the oracle's stable sort.
+  if(calls>LIMIT)return 0;
+- for(let n=1;n<=9;n++)for(let i=0;i<81;i++)if(!s.g[i]&&POP[s.m[i]]===n){
+-  let m=s.m[i];
++ LENGTH.fill(0);
++ for(let i=0;i<81;i++)if(!s.g[i]){let n=POP[s.m[i]];if(n)BUCKET[n*81+LENGTH[n]++]=i;}
++ for(let n=1;n<=9;n++)for(let j=0;j<LENGTH[n];j++){
++  let i=BUCKET[n*81+j],m=s.m[i];
+   while(m){let d=FIRST[m];m&=m-1;if(calls>LIMIT)return 0;
+    if(propagate(s,inner,i,d,false))return s.markFalse(i,d)?1:-1;
+   }
+@@ -259,8 +279,8 @@
+  const result=trace.map(t=>[...t.slice(0,5),t[5].join(''),t[6].join(',')].join('\t')).join('\n')+'\n';
+  if(result!==reference){
+   const actual=result.split('\n'),expected=reference.split('\n');let i=0;while(i<actual.length&&actual[i]===expected[i])i++;
+-  writeFileSync(new URL('experiments/optimized-fail.tsv',baseURL),result);throw Error('trace mismatch step '+(i+1)+' actual '+actual[i]+' expected '+expected[i]);
+- }
+- if(x===0)writeFileSync(new URL('experiments/optimized.tsv',baseURL),result);
++  writeFileSync(new URL('experiments/optimized-lookups-fail.tsv',baseURL),result);throw Error('trace mismatch step '+(i+1)+' actual '+actual[i]+' expected '+expected[i]);
++ }
++ if(x===0)writeFileSync(new URL('experiments/optimized-lookups.tsv',baseURL),result);
+  console.log(JSON.stringify({...r,run:x+1,traceMatch:true}));
+ }

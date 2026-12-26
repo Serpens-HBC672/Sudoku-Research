@@ -1,0 +1,20 @@
+[
+  {
+    "mode": "arrayMask",
+    "seconds": 58.26374049300001,
+    "elim": 197,
+    "fill": 60,
+    "counts": 45312,
+    "peak": 6783,
+    "traceMatch": true
+  },
+  {
+    "mode": "directMask",
+    "seconds": 55.56998361,
+    "elim": 197,
+    "fill": 60,
+    "counts": 45312,
+    "peak": 6783,
+    "traceMatch": true
+  }
+]

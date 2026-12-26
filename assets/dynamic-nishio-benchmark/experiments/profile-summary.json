@@ -1,0 +1,252 @@
+{
+  "optimized": {
+    "totalSampleMicros": 2474963,
+    "hotspots": [
+      {
+        "function": "hidden",
+        "line": 119,
+        "sampleMicros": 619868,
+        "percent": 25.045546135437178
+      },
+      {
+        "function": "locked",
+        "line": 126,
+        "sampleMicros": 605373,
+        "percent": 24.45988081437985
+      },
+      {
+        "function": "place",
+        "line": 79,
+        "sampleMicros": 344453,
+        "percent": 13.917500988903672
+      },
+      {
+        "function": "nested",
+        "line": 203,
+        "sampleMicros": 250382,
+        "percent": 10.116595682440504
+      },
+      {
+        "function": "dynamicNishio",
+        "line": 227,
+        "sampleMicros": 131191,
+        "percent": 5.300725707818662
+      },
+      {
+        "function": "cloneFrom",
+        "line": 61,
+        "sampleMicros": 75885,
+        "percent": 3.0661064428033873
+      },
+      {
+        "function": "hiddenSubset",
+        "line": 161,
+        "sampleMicros": 71149,
+        "percent": 2.874750046768376
+      },
+      {
+        "function": "nakedSubset",
+        "line": 142,
+        "sampleMicros": 70752,
+        "percent": 2.8587094029284477
+      },
+      {
+        "function": "propagate",
+        "line": 215,
+        "sampleMicros": 56868,
+        "percent": 2.2977313196197278
+      },
+      {
+        "function": "fish",
+        "line": 181,
+        "sampleMicros": 45117,
+        "percent": 1.8229363428867422
+      },
+      {
+        "function": "clearUnit",
+        "line": 65,
+        "sampleMicros": 33222,
+        "percent": 1.3423230973553948
+      },
+      {
+        "function": "compileForInternalLoader",
+        "line": 383,
+        "sampleMicros": 30011,
+        "percent": 1.2125837840808125
+      },
+      {
+        "function": "(program)",
+        "line": 0,
+        "sampleMicros": 26602,
+        "percent": 1.0748443512084827
+      },
+      {
+        "function": "solve",
+        "line": 240,
+        "sampleMicros": 19467,
+        "percent": 0.7865572131785404
+      },
+      {
+        "function": "",
+        "line": 259,
+        "sampleMicros": 12896,
+        "percent": 0.5210582946088487
+      },
+      {
+        "function": "",
+        "line": 1,
+        "sampleMicros": 12265,
+        "percent": 0.4955629639715826
+      },
+      {
+        "function": "__require",
+        "line": 5,
+        "sampleMicros": 8913,
+        "percent": 0.3601265958319377
+      },
+      {
+        "function": "(garbage collector)",
+        "line": 0,
+        "sampleMicros": 7755,
+        "percent": 0.3133380175784446
+      },
+      {
+        "function": "removePositions",
+        "line": 111,
+        "sampleMicros": 6181,
+        "percent": 0.24974110724079512
+      },
+      {
+        "function": "clear",
+        "line": 72,
+        "sampleMicros": 4754,
+        "percent": 0.19208367963480666
+      }
+    ]
+  },
+  "lookups": {
+    "totalSampleMicros": 3066422,
+    "hotspots": [
+      {
+        "function": "clearUnit",
+        "line": 78,
+        "sampleMicros": 573252,
+        "percent": 18.694491495299733
+      },
+      {
+        "function": "locked",
+        "line": 143,
+        "sampleMicros": 561530,
+        "percent": 18.312221866396733
+      },
+      {
+        "function": "place",
+        "line": 98,
+        "sampleMicros": 395851,
+        "percent": 12.909214713434746
+      },
+      {
+        "function": "markTrue",
+        "line": 105,
+        "sampleMicros": 350430,
+        "percent": 11.427976971206181
+      },
+      {
+        "function": "nakedSubset",
+        "line": 162,
+        "sampleMicros": 168276,
+        "percent": 5.487698692482639
+      },
+      {
+        "function": "hidden",
+        "line": 138,
+        "sampleMicros": 162722,
+        "percent": 5.306575546353372
+      },
+      {
+        "function": "cloneFrom",
+        "line": 74,
+        "sampleMicros": 141389,
+        "percent": 4.610878737499275
+      },
+      {
+        "function": "hiddenSubset",
+        "line": 181,
+        "sampleMicros": 139298,
+        "percent": 4.5426885144967
+      },
+      {
+        "function": "propagate",
+        "line": 235,
+        "sampleMicros": 117824,
+        "percent": 3.8423935126998177
+      },
+      {
+        "function": "nested",
+        "line": 223,
+        "sampleMicros": 111572,
+        "percent": 3.638507680938892
+      },
+      {
+        "function": "fish",
+        "line": 201,
+        "sampleMicros": 105726,
+        "percent": 3.44786203594939
+      },
+      {
+        "function": "(program)",
+        "line": 0,
+        "sampleMicros": 34131,
+        "percent": 1.1130561938311165
+      },
+      {
+        "function": "(garbage collector)",
+        "line": 0,
+        "sampleMicros": 28482,
+        "percent": 0.9288349744425262
+      },
+      {
+        "function": "solve",
+        "line": 260,
+        "sampleMicros": 28413,
+        "percent": 0.9265847949173336
+      },
+      {
+        "function": "",
+        "line": 1,
+        "sampleMicros": 25413,
+        "percent": 0.8287509025176574
+      },
+      {
+        "function": "compileForInternalLoader",
+        "line": 383,
+        "sampleMicros": 24988,
+        "percent": 0.8148911010943699
+      },
+      {
+        "function": "",
+        "line": 279,
+        "sampleMicros": 23077,
+        "percent": 0.7525709116357762
+      },
+      {
+        "function": "removePositions",
+        "line": 130,
+        "sampleMicros": 21603,
+        "percent": 0.7045018591700686
+      },
+      {
+        "function": "__require",
+        "line": 5,
+        "sampleMicros": 13743,
+        "percent": 0.44817706108291683
+      },
+      {
+        "function": "dynamicNishio",
+        "line": 247,
+        "sampleMicros": 4505,
+        "percent": 0.14691389508684716
+      }
+    ]
+  }
+}

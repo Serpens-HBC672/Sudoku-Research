@@ -1,0 +1,39 @@
+--- optimized.mjs
++++ optimized-packed.mjs
+@@ -38,9 +38,11 @@
+ }
+ class State{
+  constructor(){
+-  this.g=new Uint8Array(81);this.m=new Uint16Array(81);
+-  this.u=new Uint16Array(243);this.p=new Uint16Array(27);
+-  this.t=new Uint16Array(81);this.f=new Uint16Array(81);this.bad=false;
++  // One 864-byte state block allows a single bulk branch copy.
++  this.storage=new Uint16Array(432);
++  this.g=this.storage.subarray(0,81);this.m=this.storage.subarray(81,162);
++  this.u=this.storage.subarray(162,405);this.p=this.storage.subarray(405,432);
++  this.facts=new Uint16Array(162);this.t=this.facts.subarray(0,81);this.f=this.facts.subarray(81);this.bad=false;
+  }
+  // Build unit positions exactly once from a fresh real-grid position.
+  rebuild(g,m){
+@@ -59,8 +61,7 @@
+  // Branch-copy is native bulk TypedArray.set of derived state; all masks are
+  // already consistent with the parent. Reset local fact history each branch.
+  cloneFrom(s){
+-  this.g.set(s.g);this.m.set(s.m);this.u.set(s.u);this.p.set(s.p);
+-  this.t.fill(0);this.f.fill(0);this.bad=s.bad;
++  this.storage.set(s.storage);this.facts.fill(0);this.bad=s.bad;
+  }
+  clearUnit(i,d){
+   const u=this.u,p=this.p,bit=BIT[d];
+@@ -259,8 +260,8 @@
+  const result=trace.map(t=>[...t.slice(0,5),t[5].join(''),t[6].join(',')].join('\t')).join('\n')+'\n';
+  if(result!==reference){
+   const actual=result.split('\n'),expected=reference.split('\n');let i=0;while(i<actual.length&&actual[i]===expected[i])i++;
+-  writeFileSync(new URL('experiments/optimized-fail.tsv',baseURL),result);throw Error('trace mismatch step '+(i+1)+' actual '+actual[i]+' expected '+expected[i]);
+- }
+- if(x===0)writeFileSync(new URL('experiments/optimized.tsv',baseURL),result);
++  writeFileSync(new URL('experiments/optimized-packed-fail.tsv',baseURL),result);throw Error('trace mismatch step '+(i+1)+' actual '+actual[i]+' expected '+expected[i]);
++ }
++ if(x===0)writeFileSync(new URL('experiments/optimized-packed.tsv',baseURL),result);
+  console.log(JSON.stringify({...r,run:x+1,traceMatch:true}));
+ }

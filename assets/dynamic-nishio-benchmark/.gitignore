@@ -13,3 +13,9 @@ interleaved.*
 deferred.json
 *.log
 wasm-trace.tsv
+experiments/*.tsv
+experiments/*.cpuprofile
+experiments/optimized-indexed.mjs
+experiments/optimized-packed.mjs
+experiments/optimized-lookups.mjs
+experiments/optimized-final.mjs

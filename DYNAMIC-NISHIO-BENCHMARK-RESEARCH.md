@@ -160,3 +160,91 @@ The isolated experimental ports and verification were produced with OpenAI Dot-a
 ## 8. Reproduction
 
 See [build and execution commands, source files, exact trace, runtime metadata and raw samples](assets/dynamic-nishio-benchmark/README.md). The root project does not build these research programs, and releases are not triggered by this experiment. No executable files, SDK archives, private datasets or signing material are committed.
+
+## 9. Follow-up experiment: how fast can pure JavaScript go?
+
+**26 December 2026 · JS-only optimization extension.** The original table in Section 6 is intentionally unchanged. The maintainer asked whether the old JS implementation was fundamentally slow, or whether the same restricted search could compete once the historical interface and representation overhead were removed. The other nine implementations were not changed or rerun.
+
+The new pure JavaScript engine achieves a median **193.281 ms** across seven fresh Node processes and **131.391 ms** in ten successive solves after one discarded in-process warm-up. Relative to the historical JS wall sample of 59.684 seconds, this is **308.79×** and **454.24×**, respectively. Every measured run still executes all 197 Dynamic Nishio removals, followed by 60 Naked Single placements, with 45,312 propagation calls and the exact 6,783 peak. Every run matches all 257 canonical TSV rows byte-for-byte; no trace replay, answer use, precomputed candidate decisions, native addon, WASM, or change in the search budget is allowed.
+
+This is an observed performance envelope on one fixed test, **not a mathematical lower bound** on JS performance. A hypothetical lower bound would depend on processor, runtime, engine state and optimization rules.
+
+### 9.1 What the historic interface was doing
+
+The archive already maintains bitmaps for each cell, each unit/digit and placed digits (source [L4153–4246](https://github.com/Serpens-HBC672/Sudoku-Research/blob/1338524a448dc6d6a3b6d662061b262bb806572e/wasm-migration/oracle/sudoku.html#L4153-L4246)). But the propagation-local `getCands` accessor [L4254–4261](https://github.com/Serpens-HBC672/Sudoku-Research/blob/1338524a448dc6d6a3b6d662061b262bb806572e/wasm-migration/oracle/sudoku.html#L4254-L4261) reconstructs a fresh array of digits and does not attach the `.mask` field that [`candMaskAt` L6613–6619](https://github.com/Serpens-HBC672/Sudoku-Research/blob/1338524a448dc6d6a3b6d662061b262bb806572e/wasm-migration/oracle/sudoku.html#L6613-L6619) would read directly. Thus hot-path reads often convert mask → candidate array → mask. Even after this round-trip is removed, substantial ordinary-array allocation, cloning, Set/Map membership, sorted touched sets, intermediate objects and proof/fact packaging remain.
+
+The maintainer recalls starting the project as a small web toy (fill, show answer, import) and only moving urgently toward bit operations once the solver had grown beyond roughly 30 techniques. This is a recollection of development, not an inference that Claude failed to optimize all prior versions. The archived source itself records a previous substantial reduction in propagation cost.
+
+Two local patches tested the suspected interface issue without changing any registered deduction function or the original archive. Both use the same archived VM loader approach, with in-memory trace snapshots and output after the timer. The older original sample had in-loop logging/validation, so these one-off measurements are approximate comparisons.
+
+| Variant | Change | Seconds | Exact trace |
+| --- | --- | ---: | --- |
+| Archived historical JS | Original timing | 59.684 | 257/257 |
+| arrayMask | Add only `.mask` to returned hypothetical candidate arrays | 58.264 | 257/257 |
+| directMask | Direct `.maskAt` return path; base cache stores masks rather than candidate arrays | 55.570 | 257/257 |
+
+The modest improvement means the conversion defect was real but **not sufficient to explain the entire 60-second cost**. It would be misleading to attribute the later hundreds-fold acceleration to that one line. The larger gain comes from reengineering the restricted search path.
+
+### 9.2 The compact pure-JS engine
+
+Unlike the general-purpose historic UI-facing solver, the standalone engine can discard interfaces and proof output that the performance study never consumes. It uses ordinary ECMAScript and standard Node.js without invoking compiled WebAssembly or another language. The following optimizations preserve the search rules, first-match ordering, call counts and candidate state, while deliberately reducing computational work *within* a propagation call:
+
+- Uint8 grid/geometry arrays and Uint16 digit masks (9 effective bits); 27×9 unit-digit position masks plus placed-digit masks. In the packed variants all core state is in a contiguous typed buffer, with 16-bit grid storage there.
+- Precomputed cell/unit/position/peer geometry, popcount and first-set-bit lookups for all 512 possible 9-bit masks. Lexicographic pairs and triples are precomputed over all possible eligible position masks. These tables contain no puzzle answers, outcomes, or decision traces.
+- Reusable root, outer and inner working states. Hypothetical branches clone the already-consistent masks/position tables using TypedArray.set, then apply the assumption and reset only local fact history. This avoids reconstructing the geometry and candidates in every nested call. Two propagation workspaces suffice because the historical nesting is limited to one level.
+- Hidden Singles, locked candidates, hidden subsets and fish inspect the maintained unit-digit position masks directly instead of generating temporary arrays to rediscover those positions. Rules return status codes or update the selected action in place. UI and unconsumed string-set/proof metadata are not emitted.
+- One variant maintains fixed 32-bit bitsets for the first available Naked/Hidden Single, with ascending index lookup reproducing original first-match order. Confinement-class tables recognize box rows/columns and line segments without repeated set construction. Nested MRV is stable cardinality buckets (cell/digit order inside a bucket), matching the archived sort.
+- Monotone empty-cell/unit exhaustion is tracked when masks change and checked only after a selected action, rather than repeatedly materializing and sorting touched-object sets. The placed-digit masks are set before removing a filled cell's positions, avoiding transient false unit-exhaustion states. The transition-only variant updates single indexes only when a unit position mask moves to one position or zero.
+- Fixed-capacity candidate workspaces, compact truth/false masks, no growing heap objects in the inner propagation loop, and no search parallelism. Snapshots and formatting are still retained for verification before/after the solve, but not constructed as UI findings in the hot path.
+
+The derived masks are equivalent for the tested sequence, and the complete outer trace/call parity provides a strong fixed-workload test. This experiment does not assert universal internal substep parity or general soundness outside the tested states; the original solver's technique-definition caveats still apply.
+
+A diagnostic V8 sampling profile of the unindexed compact variant (10 solves; profiler overhead excluded from the final timing comparison) attributed approximately 25.05% of sampled time to hidden-single scanning, 24.46% to locked-candidate scanning, 13.92% to hypothetical placement, and 10.12% to nested candidate enumeration. This motivated indexed singles, confinement classification and bucketing. After those changes, the hottest sampled functions shifted to incremental updates and locked-candidate scans. Profiles are observational, not controlled causal attribution.
+
+### 9.3 Six compact implementations: fresh-process results
+
+Same reported AMD EPYC 9V74 cloud CPU model, Node v24.24.0, single solver worker. Seven fresh-process runs per variant, one at a time in seeded shuffled order. Timers exclude one-time geometry table creation, V8 module startup, TSV serialization and reference lookup, but include the complete solve loop and in-memory trace copies. All 42 runs were accepted only after byte-for-byte comparison with the canonical JS trace.
+
+| Variant | Distinct optimization | Seven solve samples (ms, round order) | Median (ms) | Min–max (ms) |
+| --- | --- | --- | ---: | ---: |
+| `optimized` | Direct typed masks + reusable branch workspaces | 314.9 / 425.6 / 369.2 / 354.7 / 349.4 / 276.6 / 282.4 | 349.435 | 276.583–425.620 |
+| `optimized-indexed` | Add incremental naked/hidden-single bitsets | 368.2 / 281.3 / 245.0 / 251.4 / 191.5 / 216.0 / 201.1 | 244.955 | 191.526–368.220 |
+| `optimized-packed` | Base variant with packed branch-state copying | 496.9 / 362.1 / 345.4 / 409.2 / 288.9 / 277.0 / 298.1 | 345.428 | 276.957–496.884 |
+| `optimized-lookups` | Indexed singles + confinement lookup + MRV buckets | 255.2 / 260.6 / 264.6 / 245.5 / 163.4 / 159.0 / 158.7 | 245.541 | 158.733–264.636 |
+| `optimized-final` | Lookups + packed state/indexes + transition-only updates | 243.8 / 221.3 / 265.3 / 193.0 / 197.7 / 152.6 / 152.5 | 197.725 | 152.488–265.343 |
+| `optimized-transition` | Lookups + transition-only index updates, separate state arrays | 263.9 / 246.4 / 193.3 / 254.7 / 140.6 / 151.0 / 154.1 | 193.281 | 140.603–263.889 |
+
+The `optimized-transition` variant achieved the best fresh-process median in this sample. The packed-state alternatives are useful negative results: more compact data placement did not automatically yield the fastest runtime in this V8 implementation. Single-run differences and the relatively wide cold ranges reinforce that a virtualized machine and optimizing JIT do not guarantee fixed runtimes.
+
+### 9.4 Warm repeats and observed practical limit
+
+In separate runs of the three most aggressive variants, one full solve was discarded for warm-up and ten full solves were measured in the same process, resetting all puzzle state and budgets each time. The geometry tables are constant, and no puzzle-specific outcomes are reused. The warm state is a separate protocol, not a replacement for the fresh-process table.
+
+| Variant | Warm median (ms, 10 samples) | Min–max (ms) |
+| --- | ---: | ---: |
+| `optimized-lookups` | 135.676 | 128.579–153.426 |
+| `optimized-transition` | 131.391 | 119.465–148.129 |
+| `optimized-final` | 133.404 | 124.411–167.579 |
+
+A reasonable **observed** envelope for this optimized JS workload in the tested environment is roughly **0.12–0.20 seconds** for the better variants (median differs between warm and fresh-process modes). The fastest warm sample of the winning variant was 119.465 ms, but its median, 131.391 ms, is a more useful characterization. Using the old JS cumulative finder-time sample (59.155 s) instead of wall time would still give approximately 306.06× fresh and 450.22× warm; neither is a perfectly controlled pure-language speedup comparison.
+
+The fresh JS median is lower than every previously published implementation time in Section 6, including the then-fastest C++ build (~0.744 s). This is **not** evidence that JS is inherently faster than Rust or C++. The JS-only optimization extension deliberately uses additional representation and per-call improvements (unit-position indexing, direct bitset access, lookup tables, branch-state bulk copies, reusable state) that the other ports did not necessarily implement. Search trace parity is maintained, but equal high-level search paths are not equal executed machine operations. If the same optimizations were ported to the other languages, their relative positions could change again. No such retest was performed.
+
+### 9.5 Reproducibility
+
+The [experiment directory](assets/dynamic-nishio-benchmark/experiments/) contains the local legacy-variant loader, the compact baseline, [the winning optimized JavaScript source](assets/dynamic-nishio-benchmark/experiments/optimized-transition.mjs), patch files for four intermediate variants, a hash-checking derivation script, fresh and warm timing data, and summarized diagnostic profiles. All solver inputs are the original board, and the canonical trace is loaded only for output comparison, never for deciding any solver step.
+
+From `assets/dynamic-nishio-benchmark` (see Section 8 for the archived download helper):
+
+```sh
+python3 experiments/derive-variants.py
+node experiments/optimized-transition.mjs 1
+node experiments/optimized-transition.mjs 11
+python3 experiments/measure-optimized.py
+# Optional: reproduce the slower, isolated archive patches:
+python3 prepare-legacy.py
+node experiments/legacy-variants.mjs arrayMask
+node experiments/legacy-variants.mjs directMask
+```
+
+All variants emit a canonical trace with SHA-256 `c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd`. The new appendix and independent research scripts do not modify the historical archive, existing ten-language benchmark samples, Android app, JNI bridge, Rust solver or any registered technique. The results are a reminder that a benchmark measures actual code, not a language's reputation.
