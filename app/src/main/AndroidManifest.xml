@@ -1,5 +1,8 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:tools="http://schemas.android.com/tools"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android 13+ reads localeConfig. AppLanguage handles the selector on API 24–32. -->
     <application
+        tools:targetApi="33"
         android:localeConfig="@xml/locales_config"
         android:label="@string/launcher_name"
         android:icon="@drawable/ic_sudoku"

@@ -20,6 +20,8 @@ android {
         versionName = providers.environmentVariable("APP_VERSION_NAME").orElse("4.0.0-dev").get()
     }
     buildTypes { debug { applicationIdSuffix = ".nativepreview" } }
+    // Every language in the in-app selector must work offline on first launch.
+    bundle { language { enableSplit = false } }
     buildFeatures { compose = true }
     testOptions.unitTests.isIncludeAndroidResources = true
     compileOptions {
