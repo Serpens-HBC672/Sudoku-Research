@@ -52,7 +52,7 @@ fn family(key: &str) -> Option<&'static str> {
         | "deathBlossom"
         | "blossomLoop" => "sets",
         "xChain" | "xyChain" | "aic" | "groupedAic" | "complexAic" | "cellRegionFC" | "whip"
-        | "gWhip" | "dynamicChain" | "braid" | "gBraid" => "chains",
+        | "gWhip" | "dynamicChain" | "brokenLoop" | "braid" | "gBraid" => "chains",
         "skLoop" | "msls" => "rank",
         "xWing"
         | "swordfish"

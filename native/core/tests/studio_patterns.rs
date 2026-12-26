@@ -82,3 +82,47 @@ fn qiu_case_one() {
     let invalid=".+9.5+17...51.9+4.+7.....38.+59124+5+7+6+1+839.....+9.+5.96...+5.1773..54.......+93.75.+5.2+78...:411 611 413 417 353 853 173 873 883 687";
     assert!(find(key, &snapshot(invalid, false)).is_none());
 }
+
+#[test]
+fn broken_loop_all_types_and_closed_paths() {
+    let key = "brokenLoop";
+    let one="+89.57....64.1...+8...1+8....9+16..8..23..8.+1.4..73..5..9.2....+59..+4....1.37....48.5.:117 418 219 619 523 537 744 446 654 754 656 466 667 669 772 678 179 679 199";
+    for transpose in [false, true] {
+        let s = find(key, &snapshot(one, transpose)).unwrap().step;
+        assert_eq!(s.kind, Some("type1"));
+        assert_eq!(
+            s.fill,
+            Some(Fact {
+                cell: index(25, transpose),
+                digit: 6
+            })
+        );
+        assert!(s.eliminations.is_empty());
+    }
+    // A different first loop can be found after transposing.
+    let two="4+268+1+5+39+7+3+712+6+9+4+5+8+9+5+8.3.+126.+1+4.8.9..237+1+96+584.8+9....7+18+6.+9.17..192.+7....+7+4.6...+1+9:344 346 464 265 296";
+    let four="6+9..18725..+5+2.+9..+88..75+6..9.5.+894+13..8......2.1..72.8.5..98...3..+8....+9.9...23851:421 322 432 351 353 453 753 554 457 657 658 463 364 467 667 772 473 673 773 481 781 482 782 484 684 186 689 693";
+    for (input, tr, kind, actions) in [
+        (two, false, "type2", &[(70, 3), (71, 3)][..]),
+        (two, true, "type3", &[(70, 3)][..]),
+        (four, false, "type4", &[(9, 7), (20, 2)][..]),
+        (four, true, "type3", &[(7, 3)][..]),
+    ] {
+        let s = find(key, &snapshot(input, tr)).unwrap().step;
+        assert_eq!(s.kind, Some(kind));
+        assert_eq!(
+            s.eliminations,
+            actions
+                .iter()
+                .map(|&(cell, digit)| Fact { cell, digit })
+                .collect::<Vec<_>>()
+        );
+        let proof = s.proof.unwrap();
+        let path = &proof.paths[0];
+        assert_eq!(path.links.len() % 2, 1);
+        assert_eq!(path.nodes.len(), path.links.len() + 1);
+        let first = &path.nodes[0];
+        let last = path.nodes.last().unwrap();
+        assert_eq!((&first.cells, first.digit), (&last.cells, last.digit));
+    }
+}

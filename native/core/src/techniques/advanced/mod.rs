@@ -3,6 +3,7 @@
 use super::*;
 mod almost;
 mod braid_lite;
+mod broken_loop;
 mod chains;
 mod esp;
 mod fat_ring;
@@ -24,6 +25,7 @@ mod wings;
 
 pub(super) use almost::almost;
 pub(super) use braid_lite::braid_lite;
+pub(super) use broken_loop::broken_loop;
 pub(super) use chains::{broken, x_chain, xy_chain};
 pub(super) use esp::esp;
 pub(super) use fat_ring::fat_ring;

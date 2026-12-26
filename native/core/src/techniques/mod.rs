@@ -553,6 +553,13 @@ const REGISTRY: &[Technique] = &[
         hodoku_base: 270,
         find: advanced::qiu,
     },
+    Technique {
+        key: "brokenLoop",
+        weight: 640,
+        yzf_base: 280,
+        hodoku_base: 280,
+        find: advanced::broken_loop,
+    },
 ];
 
 // Brute Force stays outside the logical registry. The project SE-style
