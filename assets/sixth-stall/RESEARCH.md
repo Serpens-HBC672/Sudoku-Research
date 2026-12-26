@@ -64,7 +64,7 @@ We used [the native core at 0e91b5d](https://github.com/Serpens-HBC672/Sudoku-Re
 | ALS-XZ | 1 | | |
 | SK Loop | 1 | | |
 
-On the first route ALS-XZ alone cut the count from 230 to 217. On the second, the two MSLS steps took it from 236 to 217 and then to 214. [The replay log](replay.txt) records every step. Counting technique invocations would obscure how much work one invocation did.
+On the first route ALS-XZ alone cut the count from 230 to 217. On the second, the two MSLS steps took it from 233 to 217 and then to 214. [The replay log](replay.txt) records every step. Counting technique invocations would obscure how much work one invocation did.
 
 ### HoDoKu exposed a consequential setting
 
@@ -130,9 +130,41 @@ We then tried all 28 pairs. None led to a solution. Of the 56 triples, exactly t
 
 The first row also gives a concrete challenge. Can one argument explain why r4c2 and r6c8 both lose 2, and why r8c3 loses 6? Those three conclusions would suffice to hand the rest of the puzzle back to the existing engine.
 
-## 5. What can one puzzle tell us about human logic?
+## 5. Comparing the routes to 214
 
-For this grid, a newer native solver and a long-established Java solver reached exactly the same limit by different routes. That gives us a useful comparison on one unusually difficult case. It tells us little about their relative coverage on a representative collection. Even within HoDoKu, one option mattered more here than enabling dozens of techniques.
+### Beyond completion rates: evaluating deductive efficiency
+
+**How many separate chain arguments does one solver need to establish what another can explain with a single pattern?** A completion rate cannot answer that question. Every unaided run here left 61 empty cells, yet the traces differ even when the final candidates agree.
+
+For runs that went from 255 to 214 candidates without placing a digit, divide 41 by the number of reported steps. This measures how many eliminations the solver presented together on average. We exclude the assisted continuations and HoDoKu's earlier stop at 245.
+
+| Unaided route | Steps | Eliminations per step | Evidence for the endpoint |
+| --- | ---: | ---: | --- |
+| Sudoku Studio 3.5.0, either profile | 11 | 3.73 | Reported count |
+| Sudoku Studio 3.4.2, either profile | 15 | 2.73 | Reported count |
+| Rust, catalog order | 22 | 1.86 | Matched all 81 cells |
+| Rust, descending registry weight | 24 | 1.71 | Matched all 81 cells |
+| HoDoKu 2.3.0, three runs with ALS in tabling chains | 30 | 1.37 | Matched all 81 cells |
+
+Rust's catalog route used eight fewer steps than HoDoKu's 30-step route. Studio 3.5.0 reported half as many steps as Rust's catalog route. We would need Studio's masks to establish that it removed the same 41 candidates. With a fixed numerator, the average simply restates the step count. Neither measure tells us how long a proof took to find or how easy it was to follow.
+
+The clearest caution comes from [Rust's own traces](replay.txt). In weight order, each of the first 22 Dynamic Chains removed one candidate. Two MSLS steps then removed 16 and 3. In catalog order, a single ALS-XZ removed 13. Both orders had access to the same 76 techniques. Changing which proof the engine accepted first changed the opportunities available later.
+
+A run of single-elimination chains can point to a missing structural technique or an unsupported variant. It can also arise because earlier moves broke up the pattern, or because one engine reports several consequences of a proof separately. To distinguish these explanations, give both engines the same intermediate candidate grid and ask for every consequence of the proposed pattern before applying any move.
+
+### Reputation, historical legacy, and empirical evidence
+
+HoDoKu's published techniques helped shape this project's [own scoring references](../../THIRD_PARTY_NOTICES.md). That influence deserves credit. Whether HoDoKu can take a particular position further is a question we can test. On this grid, changing one setting moved its stopping point from 245 to 214 candidates. A review that omitted that setting could easily understate HoDoKu's reach.
+
+The same standard applies to AI-assisted reviews. A claim that either solver is stronger should identify the versions, puzzles, settings and observed differences that support it. If the reviewer has only read a technique list, the reader should know that. Familiarity with a project's name cannot establish what its current implementation will find.
+
+### The maintainer's assessment and future research direction
+
+**The maintainer's assessment** is that Sudoku-Research has surpassed HoDoKu in overall logical solving strength and still trails Sudoku Studio. Studio is therefore the project's main reference for further improvements. The shorter Rust route relative to HoDoKu and the shorter reported Studio route are consistent with that assessment on this puzzle. A general ranking remains an open empirical question.
+
+The next comparison should start with Studio's 11 steps. At each step, save the incoming candidates, the proof and its eliminations. Replay that position in Rust and HoDoKu. Can each engine find the same structure, recover the same eliminations through several proofs, or make a different deduction? Repeat across a varied corpus, publishing cases where each solver leads. For the project, the most useful result would be a specific pattern that Rust repeatedly misses and a test case that demonstrates why.
+
+## 6. What can one puzzle tell us about human logic?
 
 The puzzle also illustrates why a solver's failure cannot establish a limit on human reasoning. A person can check the two branches above. A person might reasonably decline to call an automated scan of 214 starting assumptions and their possible follow-up splits a human solving technique. Both observations can hold at once. The proof is valid, and the cost of discovering it deserves a separate accounting.
 
