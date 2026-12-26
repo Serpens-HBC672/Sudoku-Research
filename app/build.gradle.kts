@@ -117,10 +117,22 @@ val rustBuilds =
 
 tasks.named("preBuild") { dependsOn(rustBuilds) }
 
+// Robolectric 4.14.1 runs our API 24 and 34 tests with API 35 framework resources.
+// Resolve each version separately so Gradle caches all three without version conflict resolution.
+val robolectricSdkDir = layout.buildDirectory.dir("robolectric-sdks")
+val prepareRobolectricSdks = tasks.register<Sync>("prepareRobolectricSdks") {
+    into(robolectricSdkDir)
+    for (version in listOf("7.0.0_r1-robolectric-r1-i7", "14-robolectric-10818077-i7", "15-robolectric-12650502-i7")) {
+        val sdk = dependencies.create("org.robolectric:android-all-instrumented:$version@jar")
+        from(configurations.detachedConfiguration(sdk))
+    }
+}
+
 tasks.withType<Test>().configureEach {
-    dependsOn(":engine:buildHost")
+    dependsOn(":engine:buildHost", prepareRobolectricSdks)
     val hostLibs = rootProject.file("native/target/debug")
     inputs.file(hostLibs.resolve(System.mapLibraryName("sudoku_jni")))
     systemProperty("java.library.path", hostLibs)
-    systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+    inputs.dir(robolectricSdkDir)
+    systemProperty("robolectric.dependency.dir", robolectricSdkDir.get().asFile.absolutePath)
 }
