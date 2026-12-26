@@ -11,7 +11,7 @@ parser.add_argument('--warm-solves',type=int,default=31)
 parser.add_argument('--entrants',nargs='+',default=['C','C++','Rust','ASM'])
 args=parser.parse_args()
 out=base/'measurements';out.mkdir(exist_ok=True)
-reference=(base.parent/'canonical.tsv').read_text();ref_hash=hashlib.sha256(reference.encode()).hexdigest()
+reference=(base.parents[1]/'verification/canonical.tsv').read_text();ref_hash=hashlib.sha256(reference.encode()).hexdigest()
 answer=reference.splitlines()[-1].split('\t')[5]
 rng=random.Random(6790);results=[]
 def run(name,count,tag):

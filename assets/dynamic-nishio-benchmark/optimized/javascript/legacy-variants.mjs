@@ -1,7 +1,7 @@
 import vm from 'node:vm';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {performance} from 'node:perf_hooks';
-const base=new URL('../',import.meta.url);
+const base=new URL('../../baseline/',import.meta.url);
 const mode=process.argv[2]||'directMask';
 if(!['arrayMask','directMask'].includes(mode)) throw new Error('arrayMask or directMask');
 const html=readFileSync(new URL('wasm-migration/oracle/sudoku.html',base),'utf8');
@@ -35,7 +35,7 @@ while(grid.flat().includes(0)){
 }
 const seconds=(performance.now()-t0)/1000;
 const result=trace.map(t=>[...t.slice(0,5),t[5].join(''),t[6].join(',')].join('\t')).join('\n')+'\n';
-const reference=readFileSync(new URL('canonical.tsv',base),'utf8');
+const reference=readFileSync(new URL('../verification/canonical.tsv',base),'utf8');
 if(result!==reference)throw Error('trace mismatch');
-writeFileSync(new URL('experiments/'+mode+'.tsv',base),result);
+writeFileSync(new URL(mode+'.tsv',import.meta.url),result);
 console.log(JSON.stringify({mode,seconds,elim,fill,counts,peak,traceMatch:true}));

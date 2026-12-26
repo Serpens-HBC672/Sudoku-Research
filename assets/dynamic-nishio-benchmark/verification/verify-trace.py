@@ -1,7 +1,7 @@
 """Verify a complete trace or explicitly seeded suffix against the canonical TSV."""
 import argparse,hashlib
 from pathlib import Path
-base=Path(__file__).parent.parent
+base=Path(__file__).parent
 reference=[x.split('\t') for x in (base/'canonical.tsv').read_text().splitlines()]
 p=argparse.ArgumentParser()
 p.add_argument('paths',nargs='+')

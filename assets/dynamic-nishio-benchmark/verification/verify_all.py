@@ -8,7 +8,7 @@ for r in records:
  expected.append((r['step'],k,a['r']*9+a['c'],a['digit'],r['calls'],r['afterGrid'],','.join(map(str,r['afterMasks']))))
 assert len(expected)==257
 canonical=''.join('\t'.join(map(str,x))+'\n' for x in expected)
-(base/'canonical.tsv').write_text(canonical)
+assert (base/'canonical.tsv').read_text() == canonical, 'stored reference mismatch'
 print('canonical_sha256',hashlib.sha256(canonical.encode()).hexdigest())
 for name in sys.argv[1:]:
  rows=[] 

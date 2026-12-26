@@ -2,7 +2,7 @@
 import argparse,hashlib
 from pathlib import Path
 base=Path(__file__).parent
-ref=(base.parent/'canonical.tsv').read_text()
+ref=(base/'canonical.tsv').read_text()
 a=argparse.ArgumentParser();a.add_argument('traces',nargs='+')
 for name in a.parse_args().traces:
  rows=[]

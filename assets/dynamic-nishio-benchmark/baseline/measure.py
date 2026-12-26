@@ -2,7 +2,7 @@ import os,sys,subprocess,json,time,re,random,statistics
 from pathlib import Path
 base=Path(__file__).resolve().parent
 out=base/'measurements';out.mkdir(exist_ok=True)
-canon=(base/'canonical.tsv').read_text()
+canon=(base.parent/'verification/canonical.tsv').read_text()
 expected=[tuple(x.split('\t')) for x in canon.splitlines()]
 solution=expected[-1][5]
 names=['WASM','Rust','C','C++','C#','Java','Kotlin','Go','Python']
@@ -24,7 +24,7 @@ for round in range(1,4):
   elif name=='Java':cwd=base/'ports/java';cmd=['java','-XX:ActiveProcessorCount=1','-Xms128m','-Xmx1g','Nishio',str(path)]
   elif name=='Kotlin':cwd=base/'ports/kotlin';cmd=['java','-XX:ActiveProcessorCount=1','-Xms128m','-Xmx1g','-jar','nishio.jar',str(path)]
   elif name=='Go':cmd=['ports/go/nishio-go','-trace',str(path)]
-  else:cmd=['python3','ports/python/bench.py','--verify','deferred.jsonl','--trace',str(path)]
+  else:cmd=['python3','ports/python/bench.py','--verify','../verification/deferred.jsonl','--trace',str(path)]
   t=time.monotonic();p=subprocess.run(cmd,cwd=cwd,env=env,capture_output=True,text=True,check=True,timeout=300);external=time.monotonic()-t
   stdout.write_text(p.stdout);stderr.write_text(p.stderr)
   if name in ['WASM','Rust','C','C++']:path.write_text(p.stdout)

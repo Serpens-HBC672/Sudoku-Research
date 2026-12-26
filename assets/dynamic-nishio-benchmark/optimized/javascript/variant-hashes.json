@@ -1,0 +1,8 @@
+{
+  "optimized": "063dbc274a96f7e1f0b5b2bc480198a6a6751ab6aa8e8cc88cf61636e5edc105",
+  "optimized-indexed": "897f537dc8d6ba2c6b382840d6bafbe2344182989ead1dfa3feb359e3241f469",
+  "optimized-packed": "0b4709b4ffbba2350d650b819054a33a607d9b2558c814a65388c82a013077c0",
+  "optimized-lookups": "a4c05940a9962d12e257e1e358c47f32751dc2edb047858211a765dad942af4f",
+  "optimized-final": "680a84deb93126caa420bc1e6f4d27b10af7abf25602701fb8e79429a187950f",
+  "optimized-transition": "28c68bc829f451a296f752864a1f29fb8d02be6b4bfdb575ce81d9c20b21a529"
+}

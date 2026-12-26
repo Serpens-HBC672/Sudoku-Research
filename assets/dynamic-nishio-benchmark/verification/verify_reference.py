@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 base=Path(__file__).parent
-baseline=json.loads((base/'js-baseline.json').read_text())
+baseline=json.loads((base.parent/'results/baseline/js-baseline.json').read_text())
 puzzle=baseline['puzzle']
 g=list(map(int,puzzle)); row=[0]*9; col=[0]*9; box=[0]*9; sol=[]; nodes=0
 def b(i): return i//27*3+(i%9)//3

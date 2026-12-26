@@ -157,11 +157,11 @@
   const result=trace.map(t=>[...t.slice(0,5),t[5].join(''),t[6].join(',')].join('\t')).join('\n')+'\n';
   if(result!==reference){
    const actual=result.split('\n'),expected=reference.split('\n');let i=0;while(i<actual.length&&actual[i]===expected[i])i++;
--  writeFileSync(new URL('experiments/optimized-fail.tsv',baseURL),result);throw Error('trace mismatch step '+(i+1)+' actual '+actual[i]+' expected '+expected[i]);
+-  writeFileSync(new URL('optimized-fail.tsv',baseURL),result);throw Error('trace mismatch step '+(i+1)+' actual '+actual[i]+' expected '+expected[i]);
 - }
-- if(x===0)writeFileSync(new URL('experiments/optimized.tsv',baseURL),result);
-+  writeFileSync(new URL('experiments/optimized-final-fail.tsv',baseURL),result);throw Error('trace mismatch step '+(i+1)+' actual '+actual[i]+' expected '+expected[i]);
+- if(x===0)writeFileSync(new URL('optimized.tsv',baseURL),result);
++  writeFileSync(new URL('optimized-final-fail.tsv',baseURL),result);throw Error('trace mismatch step '+(i+1)+' actual '+actual[i]+' expected '+expected[i]);
 + }
-+ if(x===0)writeFileSync(new URL('experiments/optimized-final.tsv',baseURL),result);
++ if(x===0)writeFileSync(new URL('optimized-final.tsv',baseURL),result);
   console.log(JSON.stringify({...r,run:x+1,traceMatch:true}));
  }

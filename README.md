@@ -2,7 +2,7 @@
 
 > **Research report:** [Six Extreme Sudoku Puzzles and the 42nd Elimination](assets/sixth-stall/RESEARCH.md) — a shared 214-candidate stall and three ways to get Rust moving again.
 
-> **Research report:** [One Puzzle, Ten Implementations — A Fixed-Trace Dynamic Nishio Performance Study](DYNAMIC-NISHIO-BENCHMARK-RESEARCH.md) — a 257-step exact-match benchmark, 45,312 propagation calls, ten implementations, and reproducible timing data.
+> **Research report:** [One Puzzle, Many Languages — A Fixed-Trace Dynamic Nishio Performance Study](DYNAMIC-NISHIO-BENCHMARK-RESEARCH.md) — a 257-step exact-match benchmark, 45,312 propagation calls, a unified leaderboard, optimized implementations, and reproducible timing data.
 
 > **Research report:** [Five Extreme Sudoku Puzzles, Sudoku Studio, and the Limits of Forcing-Chain Claims](SUDOKU-SOLVER-RESEARCH.md) — reproducible solver comparisons, technique-definition boundaries, and the rationale for this project's AI-assisted research standards.
 
