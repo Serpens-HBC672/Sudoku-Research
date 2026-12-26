@@ -4,5 +4,6 @@
     <string name="launcher_debug_name">Sudoku · Test</string>
     <string name="settings_language">Langue</string>
     <string name="language_follow_system">Suivre la langue du système</string>
+    <string name="language_layout_note">La disposition et les retours à la ligne s’adaptent à la longueur du texte et aux conventions de chaque langue. Les commandes fonctionnent de la même façon et les consignes et indices gardent le même sens.</string>
     <string name="cell_description">%1$s, %2$s</string>
 </resources>

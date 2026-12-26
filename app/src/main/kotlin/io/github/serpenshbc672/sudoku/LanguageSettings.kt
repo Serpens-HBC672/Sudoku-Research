@@ -73,5 +73,11 @@ internal fun LanguageSettings(
                 }
             }
         }
+        Text(
+            stringResource(R.string.language_layout_note),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+            color = colors.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }

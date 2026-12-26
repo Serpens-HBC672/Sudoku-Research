@@ -82,6 +82,19 @@ class GameScreenTest {
     }
 
     @Test
+    fun layoutNoteAppearsOnlyOnLanguagePage() {
+        press("设置")
+        val note = ui.activity.getString(R.string.language_layout_note)
+        ui.onNodeWithText(note).assertDoesNotExist()
+        press(ui.activity.getString(R.string.settings_language))
+        ui.onNodeWithText(note).performScrollTo().assertIsDisplayed()
+        for (option in LanguageOption.entries) {
+            val name = option.nativeName ?: ui.activity.getString(R.string.language_follow_system)
+            ui.onNodeWithText(name).assertHasClickAction()
+        }
+    }
+
+    @Test
     @Config(qualifiers = "zh-rCN-w390dp-h850dp-night-xhdpi")
     fun appearancePersistsUntilAnotherChoiceEvenOnKeyReset() {
         press("设置")

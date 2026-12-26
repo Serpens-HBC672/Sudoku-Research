@@ -4,6 +4,7 @@
     <string name="launcher_debug_name">数独·测试</string>
     <string name="settings_language">语言</string>
     <string name="language_follow_system">跟随系统语言</string>
+    <string name="language_layout_note">为适应不同语言的文字长度和排版习惯，界面会自动调整换行和布局。这些调整不会改变操作方式，也不会影响您理解提示或使用各项功能。</string>
     <string name="cell_description">%1$s %2$s</string>
     <style name="Base.Sudoku" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
