@@ -1,0 +1,15 @@
+progress step=1 inflight_calls=100 elapsed_s=9
+progress step=1 inflight_calls=200 elapsed_s=17
+progress step=1 inflight_calls=300 elapsed_s=24
+progress step=1 inflight_calls=400 elapsed_s=34
+progress step=1 inflight_calls=500 elapsed_s=42
+progress step=1 inflight_calls=600 elapsed_s=50
+progress step=1 inflight_calls=700 elapsed_s=58
+progress step=1 inflight_calls=800 elapsed_s=66
+progress step=1 inflight_calls=900 elapsed_s=73
+progress step=1 inflight_calls=1000 elapsed_s=81
+progress step=1 inflight_calls=1100 elapsed_s=89
+progress step=1 inflight_calls=1200 elapsed_s=97
+progress step=1 inflight_calls=1300 elapsed_s=106
+progress step=1 inflight_calls=1400 elapsed_s=114
+TIMEOUT completed=0 dynamic=0 naked=0 completed_calls=0 peak=0 inflight_calls=1485 elapsed_s=120

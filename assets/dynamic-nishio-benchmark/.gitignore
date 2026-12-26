@@ -19,3 +19,6 @@ experiments/optimized-indexed.mjs
 experiments/optimized-packed.mjs
 experiments/optimized-lookups.mjs
 experiments/optimized-final.mjs
+extra/swift/nishio-swift
+extra/measurements/
+extra/*.tsv

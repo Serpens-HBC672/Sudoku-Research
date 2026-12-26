@@ -248,3 +248,87 @@ node experiments/legacy-variants.mjs directMask
 ```
 
 All variants emit a canonical trace with SHA-256 `c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd`. The new appendix and independent research scripts do not modify the historical archive, existing ten-language benchmark samples, Android app, JNI bridge, Rust solver or any registered technique. The results are a reminder that a benchmark measures actual code, not a language's reputation.
+
+## 10. Additional mainstream runtimes and the shell-language challenge
+
+**26 December 2026 · Extension of the original fixed-trace benchmark.** The maintainer asked whether other widely used languages, including shell languages, can run this deliberately expensive logic workload. This section extends the initial language comparison rather than modifying either Section 6's historical results or the aggressive JS-only optimization in Section 9.
+
+We added standalone Swift, PHP, Ruby, Lua and PowerShell programs. Lua was tested with both the reference PUC Lua interpreter and LuaJIT; this is one language with two runtime implementations, not two distinct programming languages. GNU Bash was also implemented as a bounded experiment. These ports follow the baseline search contract, not the highly optimized JS-only lookups/indexed state of Section 9. Native array representation and library primitives differ and are disclosed. SQL is a specialized query language, TypeScript normally emits JavaScript, and hand-written assembly requires a specific ISA/ABI; none is silently counted as an independently measured entrant.
+
+### 10.1 Full-board results
+
+All six additional completed runtime entries reproduce the canonical **257/257 ordered actions**, including the exact 197 Dynamic Nishio removals followed by 60 Naked Singles, 45,312 propagation calls, peak 6,783, final grid and all 81 candidate masks at every step. SHA-256 of every normalized full trace is the same `c4681f38f96af815aca9d6505eedb43db92de227e6e379d91df218a6a6f997dd`. No answer lookup, external solving helper, unrestricted backtracking, additional techniques, or puzzle-specific lookup cache participates in search.
+
+The host reports Linux x86-64 on AMD EPYC 9V74, consistent with the earlier experiments; same cloud computer class, not proof of pinned physical-core identity. All new full measurements are sequential and use a single solver worker. Swift was measured in three fresh processes; the slower additional runtimes have one sequential sample to keep the extension bounded. They are illustrative timings, not estimates of variance. The partial shell trials are separately labeled concurrent correctness diagnostics and excluded from the full-run ranking. No earlier language benchmark was rerun.
+
+| Additional implementation | Samples | Sample(s), seconds | Median / single sample (s) | Timer |
+| --- | ---: | --- | ---: | --- |
+| Swift | 3 | 2.060 / 1.619 / 1.569 | 1.619 | monotonic in-process solve timer |
+| LuaJIT | 1 | 18.834 | 18.834 | external wall; CPU 18.735s |
+| PHP | 1 | 21.863 | 21.863 | monotonic in-process solve timer |
+| Lua | 1 | 38.352 | 38.352 | external wall; CPU 38.235s |
+| Ruby | 1 | 64.809 | 64.809 | monotonic in-process solve timer |
+| PowerShell | 1 | 133.574 | 133.574 | stopwatch including trace flushes |
+| GNU Bash | 0 complete | >120 s (bounded attempt) | — | no completed full solve |
+
+PUC Lua and LuaJIT expose process CPU time via `os.clock()`; external wall time is provided here so the figures can be read in seconds alongside other implementations. It includes process startup and final trace writing. Internal CPU time is also preserved. PowerShell's Stopwatch measurement enables per-action trace flushing (needed for the capped diagnostic), so it includes output overhead. Swift/PHP/Ruby store in-memory traces and serialize outside the core timer. These small timer differences and implementation differences are not controlled away. PHP and Ruby are their ordinary CLI/interpreted configurations, not the most aggressively tuned available modes.
+
+The Swift median falls between the previously measured Rust and Kotlin/JVM medians in Section 6. LuaJIT's externally measured wall time is roughly 2.04× lower than PUC Lua on this syntax-adapted port. PHP and LuaJIT are ahead of the earlier CPython sample in this specific workload, and PUC Lua and Ruby are slower than it. Ruby's single sample is slightly slower than the historical unoptimized JS sample. These placements do not compare against the extreme JS-only engine as if the same internal optimizations had been applied.
+
+### 10.2 Versions and candidate representations
+
+| Runtime | Version, configuration | Candidate-mask representation |
+| --- | --- | --- |
+| Swift | Swift 6.2.3 release for Ubuntu 24.04, x86_64-unknown-linux-gnu, exercised on Debian 13; `swiftc -O` | UInt32 masks / ordinary Swift arrays |
+| Lua | official PUC Lua 5.4.8, built with `make linux` | Native signed 64-bit Lua integers, ordinary tables |
+| LuaJIT | 2.1.1795877850, source commit `b82d612fe6d4d9901e63cb9fb9d7ddd201b03180` | 32-bit `bit.*` operators, ordinary tables |
+| PHP | 8.4.28 CLI NTS, Debian 13 packages, default OPcache CLI disabled / no JIT | Signed native 64-bit integers, arrays |
+| Ruby | MRI 3.3.14, Debian 13 packages, `--disable-gems`, YJIT not present, JIT not enabled | Tagged Integer representation, arrays and Hash-backed sets |
+| PowerShell | PowerShell Core 7.5.4, official Linux x64 package | Int32 masks, PowerShell language classes, arrays and .NET builtin collections/bit operations |
+| GNU Bash | GNU Bash 5.2.37(1)-release, x86_64 Linux | Native signed 64-bit shell arithmetic, indexed shell arrays |
+
+Exactly nine bits are meaningful for candidate digits in all instances. A native integer or tagged numeric representation is not the same as the number of logical digits. LuaJIT uses a generated syntax adapter for the same Lua program (bit library calls, integer-floor conversion and equivalent table copying). Trace parity verifies that the adaptation did not change this workload. No compiled native numerical addon was used to offload a shell or interpreted port.
+
+### 10.3 The PowerShell challenge: a real full solve
+
+The first, concurrent correctness trial was stopped by an internal 120-second limit:
+
+- elapsed: **120.013550 s**;
+- 10 completed Dynamic Nishio eliminations; zero outer fills;
+- 30,969 propagation entries in completed searches, peak 6,783;
+- 3,103 entries already entered in the eleventh unfinished search;
+- all ten emitted rows agree exactly with the corresponding canonical prefix.
+
+That was not a solve. A later fresh-process, uncontended trial increased the cap to 300 seconds; it completed in **133.574215 seconds** and preserved the full canonical trace. It crosses the threshold from a bounded partial observation to a valid complete measurement. The PowerShell solver itself is written as PowerShell classes and functions and uses the platform's standard arrays, collections and bit operations; it contains no custom C# `Add-Type` program, P/Invoke, or external numerical solver. It can therefore be described as a genuine shell-language implementation. The runtime itself is implemented on .NET; that does not make the user program C#.
+
+### 10.4 The GNU Bash challenge: bounded non-completion, not a fictional ranking
+
+GNU Bash also supports integer arithmetic, bit operators, indexed arrays and functions. A pure Bash port was constructed with the original first-match rules, propagation cap and nested MRV order; the timed core invokes no external executable, no Python/awk program, and no compiled solver. The external `timeout` utility only bounds the trial.
+
+The initial original-board trial reached **1,485 propagation entries in the first search at a 120-second timeout (exit 124)**, before completing even the first elimination. The reference first action requires 1,528 entries. Thus the observed count is an in-flight work counter, not a verified action and not an indication of the complete solve's time. A subsequent action-application arithmetic syntax defect, which the first run never reached, was corrected during the following diagnostic. The corrected final source has syntax validation and seeded-state evidence; an original-board completed run has not been verified. We deliberately do not extrapolate a complete solve time from 1,485 entries: branch sizes and rule work per propagation entry are highly nonuniform.
+
+To establish that the Bash code was not merely counting iterations, we then independently supplied **the exact candidate state after step 193** from the canonical trace and let the corrected Bash program search/infer all remaining steps itself. It computed four further Dynamic Nishio removals and all sixty Naked Single placements: **64/64 ordered suffix rows matched** the canonical reference, including 241 propagation entries (peak 61), full board/masks and the unique final answer. Elapsed wall time was 22.659445 seconds. The seeded input is a diagnostic state, not the original puzzle and not a full-board timing. It reads no later action when solving; its output is compared separately.
+
+Therefore the defensible conclusion is: Bash is expressive enough to implement the rules, and the same algorithm has verified late-state behavior, but the original-board Bash trial is unfinished and cannot be assigned a real full-completion ranking. This is precisely why shells are useful as orchestration tools rather than the typical choice for repeated CPU-intensive numerical search. The PowerShell completion, by contrast, has a measured complete time.
+
+### 10.5 Reproduction and evidence
+
+The additional standalone sources, runtime descriptions, exact partial/suffix evidence and sequential samples are in [the extra benchmark directory](assets/dynamic-nishio-benchmark/extra/). The original ten-way table and JS optimization results were preserved. Build/install the identified language runtimes separately; no toolchains, binaries or private data are committed. The archived canonical trace remains the only comparison output and is never read by the full-board solver to decide a step.
+
+From `assets/dynamic-nishio-benchmark/extra`:
+
+```sh
+swiftc -O swift/main.swift -o swift/nishio-swift
+python3 measure-extra.py
+# Full or bounded shell challenge (run independently; do not time concurrently):
+pwsh -NoLogo -NoProfile -File powershell/benchmark.ps1 -LimitSeconds 300 -Trace ps-full.tsv
+timeout --signal=TERM --kill-after=5s 120s bash bash/nishio.sh > bash-limited.tsv 2> bash-limited.log
+# Seeded suffix diagnostic, intentionally NOT an original-board benchmark:
+bash bash/nishio.sh --seed-after 193 ../canonical.tsv > bash-seed.tsv
+python3 verify-trace.py --offset 193 bash-seed.tsv
+python3 verify-trace.py ps-full.tsv
+```
+
+The Bash timeout command is expected to return status 124 under the documented bounded conditions (the code may be faster or slower in a different environment); keep its progress log. LuaJIT's source can be regenerated via `python3 lua/make_luajit.py`. The portable measurement harness assumes compiler/runtimes on PATH. The actual tests used locally installed official SDK/package distributions. None of the additions changes any production native technique, Android code, JNI, release configuration or existing benchmark history.
+
+Research and standalone language ports were prepared with OpenAI Dot assistance. The purpose is to test the workload, not to mock a language or declare a universal winner.

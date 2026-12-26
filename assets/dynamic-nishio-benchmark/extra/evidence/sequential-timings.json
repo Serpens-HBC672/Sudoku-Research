@@ -1,0 +1,65 @@
+[
+  {
+    "language": "Swift",
+    "run": 1,
+    "internalSeconds": 2.06001691,
+    "externalSeconds": 2.088761758999965,
+    "internalClock": "monotonic wall",
+    "traceMatch": true,
+    "output": "seconds=2.06001691 eliminations=197 fills=60 calls=45312 peak=6783 final=839465712146782953752391486391824675564173829287659341628537194913248567475916238\n"
+  },
+  {
+    "language": "LuaJIT",
+    "run": 1,
+    "internalSeconds": 18.734919,
+    "externalSeconds": 18.83357254499998,
+    "internalClock": "process CPU",
+    "traceMatch": true,
+    "output": "{\"cpu_seconds\":18.734919000,\"dynamic\":197,\"naked\":60,\"calls\":45312,\"peak\":6783,\"grid\":\"839465712146782953752391486391824675564173829287659341628537194913248567475916238\"}\n"
+  },
+  {
+    "language": "PHP",
+    "run": 1,
+    "internalSeconds": 21.863329074,
+    "externalSeconds": 21.90922538799998,
+    "internalClock": "monotonic wall",
+    "traceMatch": true,
+    "output": "{\"seconds\":21.863329074,\"dynamic\":197,\"naked\":60,\"calls\":45312,\"peak\":6783,\"grid\":\"839465712146782953752391486391824675564173829287659341628537194913248567475916238\"}\n"
+  },
+  {
+    "language": "Swift",
+    "run": 2,
+    "internalSeconds": 1.619307776,
+    "externalSeconds": 1.6296964959999514,
+    "internalClock": "monotonic wall",
+    "traceMatch": true,
+    "output": "seconds=1.619307776 eliminations=197 fills=60 calls=45312 peak=6783 final=839465712146782953752391486391824675564173829287659341628537194913248567475916238\n"
+  },
+  {
+    "language": "Ruby",
+    "run": 1,
+    "internalSeconds": 64.808601809,
+    "externalSeconds": 64.86724464899999,
+    "internalClock": "monotonic wall",
+    "traceMatch": true,
+    "output": "elapsed_s=64.808601809 dynamic=197 naked=60 calls=45312 peak=6783 grid=839465712146782953752391486391824675564173829287659341628537194913248567475916238\n"
+  },
+  {
+    "language": "Lua",
+    "run": 1,
+    "internalSeconds": 38.235336,
+    "externalSeconds": 38.35219881199998,
+    "internalClock": "process CPU",
+    "traceMatch": true,
+    "output": "{\"cpu_seconds\":38.235336000,\"dynamic\":197,\"naked\":60,\"calls\":45312,\"peak\":6783,\"grid\":\"839465712146782953752391486391824675564173829287659341628537194913248567475916238\"}\n"
+  },
+  {
+    "language": "Swift",
+    "run": 3,
+    "internalSeconds": 1.569140529,
+    "externalSeconds": 1.5801943930000562,
+    "internalClock": "monotonic wall",
+    "traceMatch": true,
+    "output": "seconds=1.569140529 eliminations=197 fills=60 calls=45312 peak=6783 final=839465712146782953752391486391824675564173829287659341628537194913248567475916238\n"
+  }
+]

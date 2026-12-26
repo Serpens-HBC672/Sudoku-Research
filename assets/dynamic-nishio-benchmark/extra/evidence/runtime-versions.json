@@ -1,0 +1,10 @@
+{
+  "host": "Linux x86_64 Debian 13 cloud environment, reported AMD EPYC 9V74 80-Core Processor",
+  "Swift": "Swift 6.2.3 release, x86_64-unknown-linux-gnu; Ubuntu 24.04 distribution on Debian 13, swiftc -O",
+  "Lua": "PUC Lua 5.4.8, official source compiled with make linux, native 64-bit lua_Integer",
+  "LuaJIT": "LuaJIT 2.1.1795877850, source commit b82d612fe6d4d9901e63cb9fb9d7ddd201b03180; 32-bit bit.* mask operands",
+  "PHP": "PHP 8.4.28 CLI NTS, Debian 13 official package, opcache.enable_cli=0, JIT not enabled",
+  "Ruby": "MRI Ruby 3.3.14, Debian 13 official package, --disable-gems, YJIT not compiled and no JIT enabled",
+  "Bash": "GNU bash 5.2.37(1)-release (x86_64-pc-linux-gnu), signed 64-bit shell arithmetic",
+  "PowerShell": "PowerShell Core 7.5.4 official Linux x64 package, pure PowerShell source, Int32 masks"
+}
