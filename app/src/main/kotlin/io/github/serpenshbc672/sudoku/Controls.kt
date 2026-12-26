@@ -1,5 +1,6 @@
 package io.github.serpenshbc672.sudoku
 
+import android.content.ClipData
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -9,16 +10,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.*
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 @Composable
 fun Controls(game: GameViewModel, messageMaxHeight: Dp, onBounds: (Rect) -> Unit) {
@@ -281,7 +283,8 @@ private fun StringPanel(game: GameViewModel, onBounds: (Rect) -> Unit) {
             copied = false
         }
     }
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     val text = if (game.creating) input else grid
     Section(
         if (game.creating) stringResource(R.string.draft_string)
@@ -333,8 +336,10 @@ private fun StringPanel(game: GameViewModel, onBounds: (Rect) -> Unit) {
             if (copied) Text(stringResource(R.string.copied))
             Spacer(Modifier.weight(1f))
             ToolIcon(Glyph.Copy, !lobby && text.isNotBlank()) {
-                clipboard.setText(AnnotatedString(text))
-                copied = true
+                scope.launch {
+                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, text)))
+                    copied = true
+                }
             }
             if (game.creating) ToolIcon(Glyph.Close, input.isNotEmpty()) { game.editText("") }
         }
