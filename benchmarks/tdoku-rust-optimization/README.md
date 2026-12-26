@@ -1,6 +1,6 @@
 # Tdoku Rust 移植性能优化
 
-[puzzles-1000.txt](puzzles-1000.txt) 是实际计时使用的原始输入。每行按行优先顺序编码一个 81 字符题面，点号表示空格。第 1–57 行来自 [项目基准题库](../../fixtures/benchmark.txt)。第 58–1000 行从 [Tdoku 的 5 号基准题库](../../assets/tdoku/data/puzzles5_forum_hardest_1905_11+%20%28SE%2011+%29) 去重、排序并过滤冲突后，用 Python `random.Random(42).sample` 抽取。两版对这 1,000 道题的唯一解判定一致。
+[puzzles-1000.txt](puzzles-1000.txt) 是实际计时使用的原始输入。每行按行优先顺序编码一个 81 字符题面，点号表示空格。第 1–57 行来自 [项目基准题库](../../fixtures/benchmark.txt)。第 58–1000 行从 [Tdoku 去重前的 5 号基准题库](https://github.com/Serpens-HBC672/Sudoku-Research/blob/009e7cdb8d069afd7073e057449ac6af5fc9958a/assets/tdoku/data/puzzles5_forum_hardest_1905_11+%20%28SE%2011+%29) 去重、排序并过滤冲突后，用 Python `random.Random(42).sample` 抽取。两版对这 1,000 道题的唯一解判定一致。
 
 同一台 x86-64 Cloud 主机（AMD EPYC 9V45）单线程运行优化构建。C++ 是 [Tdoku 上游 af42618](https://github.com/t-dillon/tdoku/tree/af426180dc53aef89b82868e7b3fdfcf42165654)，使用 `-O3 -msse4.2`。Rust 使用 1.88 release（LTO 关闭），调用 `BruteForceSolver::Tdoku.check`。原版计数上限为 2，Rust 同样找到第二个解就停止。每轮重复同一批题 20 遍，取 5 轮的中位数并折算为每批耗时，读盘和解析在计时之外。
 
