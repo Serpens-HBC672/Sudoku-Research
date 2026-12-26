@@ -197,3 +197,46 @@ fn verify_loop(b: &Board, proof: &Proof) {
     }
     assert!(covers.next().is_none());
 }
+
+// kyoyama-kazusa/Sudoku #824. Swap only the digits, keeping the cell order.
+#[test]
+fn xz_keeps_the_solution_digit_after_relabeling() {
+    check("tripletOddagon","xz","0000000010000023400+46013502000+470035000089400004500000012600050403100620650000100:511 711 811 911 712 812 912 915 616 716 816 721 821 921 925 665 668 779 879 979 794 894 994 799 899 999",&[(4,5),(5,5),(9,5),(11,5)]);
+}
+
+// #825. The public finder returns an earlier Type 4 in each orientation.
+#[test]
+fn broken_loop_row_column_snapshot() {
+    let input="..5+9+74..3..4..579.73+9..+8.45+4.+6.+5+31.+9..+1.49+3..39+8.6145..1+75.28.+4.42.+86...8.3+4.+7...:212 218 618 621 124 224 125 229 629 234 744 258 259 297 697 198";
+    for (tr, cell, digit) in [(false, 0, 2), (true, 10, 6)] {
+        let b = snapshot(input, tr);
+        let s = find("brokenLoop", &b).unwrap().step;
+        assert_eq!(s.kind, Some("type4"));
+        assert_eq!(s.eliminations, [Fact { cell, digit }]);
+        verify_loop(&b, s.proof.as_ref().unwrap());
+    }
+}
+
+// #826. Second Fat Ring example, with two distinct elimination digits.
+#[test]
+fn fat_ring_keeps_both_eliminations() {
+    check("fatRing","fatRing","5....3..66.+3...2.8...16.37......6....97.4.68...+68......38.72.+6.4+65...+7.27..6..+8.3:112 212 412 213 414 914 915 524 526 428 545 147 148 448 548 948 549 151 554 565 566 167 168 468 568 968 569 179 579 185 985 596",&[(46,2),(31,9)]);
+}
+
+// #827. Restoring 8 at r6c7 changes a one-corner Type 1 to Type 2.
+#[test]
+fn qiu_shared_extra_at_both_corners() {
+    let restored="5....4+762..+4...5+9.....6.41.2.+7.5..34..6+48+32+7.43..7...9.72.9..+4...1.+4....84.3.+6..7:321 126 331 942 144 677 379 879 687 588 389 889";
+    check(
+        "qiuDeadlyPattern",
+        "type1",
+        &format!("{restored} 867"),
+        &[(33, 1), (33, 6)],
+    );
+    check(
+        "qiuDeadlyPattern",
+        "type2",
+        restored,
+        &[(52, 8), (60, 8), (69, 8)],
+    );
+}
