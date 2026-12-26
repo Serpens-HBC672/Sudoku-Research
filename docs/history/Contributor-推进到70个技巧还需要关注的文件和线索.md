@@ -1,6 +1,6 @@
 # Contributor：推进到 70 个数独技巧还需要关注的文件和线索
 
-> **历史记录。** 下文保留该批次的统计、行号与待办。合并后的 `main` 已补齐 #1、#14–18，现为 69 项逻辑与 1 项显式揭晓。Android 保留 14 项。最新实现和验证范围见 [Rust 技巧目录](NATIVE.md#rust-技巧目录) 与[逻辑基准](逻辑基准.md)。
+> **历史归档（非当前开发指令）。** 以下统计、源码行号、待办及验收建议仅适用于当时的分支与提交；该批迁移已经合并。后续 Rust 与 Android 均扩展到 76 项逻辑，另有显式揭晓。当前实践见 [NATIVE.md](../../NATIVE.md#rust-技巧目录) 与[逻辑基准](../../逻辑基准.md)。
 
 
 审计基线：`Codex-Kotlin/Native/Kotlin/Collaborator/yzf-21-40`，提交 [`9a4df32d`](https://github.com/Serpens-HBC672/Sudoku-Research/commit/9a4df32d4738a592b6258397c9810ebc8b662dfd)。原网页基线为 [`1338524a448d` 的可读 JS](https://github.com/Serpens-HBC672/Sudoku-Research/blob/1338524a448dc6d6a3b6d662061b262bb806572e/wasm-migration/oracle/sudoku.html#L7632-L7689)，另核对同提交的 [AssemblyScript finder](https://github.com/Serpens-HBC672/Sudoku-Research/blob/1338524a448dc6d6a3b6d662061b262bb806572e/wasm-migration/assembly/basic-finders.ts)。离线参照为私有 YZF-70 的 `tests/techniques.json`、`src/keys.hpp`、`INDEX.md`、各条目说明和调度分支。只记录名字、定位和核对结果，不提交附件、其源码、私有题面或逐格结果。
@@ -19,7 +19,7 @@
 
 计数复现：从 `REGISTRY` 常量范围只取 `key`，查重；再从 ZIP 的 `tests/techniques.json` 的 `techniques[].kind` 按源顺序取得编号。下表明确写出每个异名和历史顺序差异（例如 ZIP #7 和 #8 并不是 Rust 的 7 和 8 的同名顺序）。计算旧 JS 数量时只取 `TECHNIQUE_CHAIN`，不数权重表、说明表或揭示分支。将“在某一盘列出的可用手法”与“全注册目录”分开：前者只返回当前有动作的键，不能拿来计目录。
 
-## 真正需要关注的六项：文件、函数和判据
+## 当时尚缺的六项：文件、函数和判据
 
 以下 JS 路径均相对于 `1338524a448d`；Rust 行号按审计基线。全表按 ZIP 编号，不据旧 JS 的选步来判 Rust 真假。
 
@@ -27,33 +27,33 @@
 
 - **离线位置：** `notes/01_FullHouse.md:5–28` → `functions/F0362.dcmp:406`、`F0096.dcmp`；`readable/rebuilt.hpp::fullHouse`，以及有单独命中的 `tests/examples/FullHouse.json`。共同初盘的 `tests/reference.jsonl` #1 不命中，独立样例有命中，不矛盾。
 - **现状：** 旧 JS `findNakedSingle`／`findHiddenSingle`（`sudoku.html:2156/2173`）无 `fullHouse` 键。Rust `native/core/src/techniques/singles.rs:3–21` 扫单候选格及单元中某数的唯一位置；在合法、正解候选仍在的状态，某行/列/宫只空一格，其缺失数必被当前 Singles 推出。只是输出仍叫 Single，扫描可能先选到别处，也不要求模式单元恰好一空格。
-- **下一步最小验收：** 按缺一格、缺一数建独立 finder，带单元证据；行、列、宫各一例；两个空格即不命中，即使某一格本来已是 Naked Single；两处可命中按约定稳定选步。不得靠给所有单候选换名字凑一个标签。
+- **当时拟定的最小验收：** 按缺一格、缺一数建独立 finder，带单元证据；行、列、宫各一例；两个空格即不命中，即使某一格本来已是 Naked Single；两处可命中按约定稳定选步。不得靠给所有单候选换名字凑一个标签。
 
 ### #14 Jellyfish（普通四阶鱼）
 
 - **离线位置：** `notes/14_Jellyfish.md:5–23` → `functions/F0362.dcmp:1647–1648` 调 `F0335(...,4,0)`，另见 `F0335.dcmp`／`F0095.dcmp` 与相应 `src/translated/*.inc`。这是四条行对四条列（或转置），普通纯行列鱼。
 - **旧 JS 与 Rust：** `sudoku.html:2409` 的 `findFish(..., k)`、`TECHNIQUE_CHAIN:7648` 的 `jellyfish`；`assembly/basic-finders.ts:421` 的 `findFish`，第 1790 行挂 `findFish(4,15)`。Rust `native/core/src/techniques/fish.rs:5–45` 及 `combinations.rs:5–25` 已按 `N` 约束基线数、覆盖并集大小；`mod.rs:75–83` 只挂 2/3。带鳍四阶在 `advanced/geometry.rs::finned::<4>`，复杂四阶在 `advanced/fish_blossom.rs::complex_fish`，均不能替代普通键。
-- **实测与下一步：** 从同一私有初盘重建 81 个扁平候选掩码，不给 JS 解；旧 JS 和 ZIP 皆命中，首步的 3 个删除集合相同。该对照只说明这一盘，不当正确性 oracle。宜从 `fish::find::<4>` 起步，做转置、刚好四条覆盖、第五条覆盖或无外部目标的反例，并检查旧两阶/三阶排序不变。
+- **当时实测与拟定验收：** 从同一私有初盘重建 81 个扁平候选掩码，不给 JS 解；旧 JS 和 ZIP 皆命中，首步的 3 个删除集合相同。该对照只说明这一盘，不当正确性 oracle。宜从 `fish::find::<4>` 起步，做转置、刚好四条覆盖、第五条覆盖或无外部目标的反例，并检查旧两阶/三阶排序不变。
 
 ### #15 AlmostPair / #16 AlmostTriple（共享一套交叉区搜索）
 
 - **离线位置：** `notes/15_AlmostPair.md:5–23`、`notes/16_AlmostTriple.md:5–23` → `functions/F0362.dcmp:1652–1660`，分别传 `2`、`3` 给 `F0912`；主要搜索落在 `functions/F0576.dcmp`，该文件约第 192、234、275、317 行调用 `F0452`。从这三个函数与 `src/translated/F0912.inc`、`F0576.inc`、`F0452.inc` 追两侧候选条件与动作的落位，而不是抄反编译正文。
 - **为什么不算已迁移：** ZIP 的同名实例都含行/列与宫的交集证据及其两侧的 AHS、ALS，编号区分两数/三数。在旧 JS 的注册链和 AssemblyScript 搜索中无对应独立键；可研究 `sudoku.html:3469/3580/6962` 的 `findAlsXZ`、`findAhsXZ`、`findSueDeCoq`，但这些不是原样替代。Rust `advanced/links_als.rs:224/264/480/505` 的 `als_sets`、`als_xz`、`ahs_sets`、`ahs_xz` 为通用近集；`advanced/intersections.rs:7–58` 的 `sue` 要求交集及外围数字容量被锁满，不能代表 ZIP 两档全部分法。显/隐数组只在一个单元做子集，不满足交界证明。
-- **实测与下一步：** ZIP 共同初盘两项各有 1 个删除；旧 JS 同盘独立的三个近似 finder 也可分别命中，不能据此说 Almost Pair/Triple 已覆盖。先还原共享扫描器的交集形状、AHS/ALS 两侧的必要条件、各类可删位置；用独立构造的两档各一套正例、转置、掉一侧限制的反例。公开复现不使用附件样本。不要为每档写一套重复算法，也不要把普通数组或 Sue de Coq 改名。
+- **当时实测与拟定验收：** ZIP 共同初盘两项各有 1 个删除；旧 JS 同盘独立的三个近似 finder 也可分别命中，不能据此说 Almost Pair/Triple 已覆盖。先还原共享扫描器的交集形状、AHS/ALS 两侧的必要条件、各类可删位置；用独立构造的两档各一套正例、转置、掉一侧限制的反例。公开复现不使用附件样本。不要为每档写一套重复算法，也不要把普通数组或 Sue de Coq 改名。
 
 ### #17 BUGOne（BUG+1）
 
 - **离线位置：** `notes/17_BUGOne.md:5–28` → `functions/F0362.dcmp:1663` 起的内联分支（到下一入口附近），以及 `readable/rebuilt.hpp::bugOne`。除唯一一个三候选格外，其他空格均双值；试去三值格中的一位后，剩余双值骨架须总盘所有 27 单元逐数都为 0 或 2 次。唯一解前提下，该额外候选必真。
 - **旧 JS 对照与 Rust 缺口：** `sudoku.html:6634`／`assembly/basic-finders.ts:995` 的 `findBugPlusOne` 聚焦三值格的行、列、宫计数，有单处为奇数就返回，不能替代 ZIP 的 27 单元校验。Rust `advanced/uniqueness.rs:271–295` 的 `bug` 明写 `extra < 2` 拒绝 BUG+1；应复用同文件 `Counts/choose_pairs` 里的双值骨架校验，保留现有 `bugPlusN` 入口不变。两套工具在离线共同初盘均未命中，不能当成 #17 的负覆盖结论。
-- **下一步最小验收：** 完整合法正例，证明只可填唯一额外候选；再构造三值格附近看似通过旧奇偶检查但别处单元不满足 0/2 的反例，以及 0 或多于 1 个额外候选的反例。没有纯粹 BUG+1 证明则留给其他逻辑，不读取已知答案制造填数。
+- **当时拟定的最小验收：** 完整合法正例，证明只可填唯一额外候选；再构造三值格附近看似通过旧奇偶检查但别处单元不满足 0/2 的反例，以及 0 或多于 1 个额外候选的反例。没有纯粹 BUG+1 证明则留给其他逻辑，不读取已知答案制造填数。
 
 ### #18 AvoidableRectangle（可避免矩形）
 
 - **离线位置：** `notes/18_AvoidableRectangle.md:5–26` → `functions/F0362.dcmp:1840` 起的内联分支，及 `src/translated/F0362.inc` 同标签。包中记录是“已定位未命中”，只凭注释不能认定所有变体；先核对分支对原始给定、已填数、候选位置分别读哪些字段。
 - **旧 JS 与 Rust：** 旧链只有 `uniqueRectangleType1`、`uniqueRectangleType2`、`hiddenUniqueRectangle`（`sudoku.html:2752/2793/2850`），不是独立可避免矩形。Rust `advanced/uniqueness.rs:48–87` 的 `rectangle` 要四角都存在候选，两值掩码在四角参与；`board.rs:122–133` 对已填格返回 0 掩码，因此不会覆盖带后来填入角的可避免矩形。Rust 已有 `Board.givens()`、`Board.grid()`（`board.rs:157–161`），不需要扩 JNI 才能在 Rust 区分两者。
-- **下一步最小验收：** 枚举跨恰好两个宫的形状，验证若补某候选，交换两个数确会保留行、列、宫且不动 `givens`；后来填上的数字不能误当题面条件。正例附完整可满足见证；成对反例用同一当前盘和候选，但把一个被交换角从后填改为真正给定，应立即拒绝。再测跨四宫、数字不能成矩形、没可删候选。先落实能证明的基本型，其他分型写明未核。
+- **当时拟定的最小验收：** 枚举跨恰好两个宫的形状，验证若补某候选，交换两个数确会保留行、列、宫且不动 `givens`；后来填上的数字不能误当题面条件。正例附完整可满足见证；成对反例用同一当前盘和候选，但把一个被交换角从后填改为真正给定，应立即拒绝。再测跨四宫、数字不能成矩形、没可删候选。先落实能证明的基本型，其他分型写明未核。
 
-## 后续实施顺序与边界
+## 当时拟定的实施顺序与边界（已归档）
 
 1. **先做 #1 / #14**：独立小 finder 和泛型接线，首批就能测出排序与标签差异。以旧 Rust 63 键相对顺序及旧夹具不回退为前提；若打算改成逐项严格跟 ZIP 排名（例如 Naked / Hidden Single 的次序），单列兼容测试并明确授权，不静默重排用户自定义顺序。
 2. **再做 #17 / #18**：两项都是独立唯一性判据，优先沿用真实双值骨架、原始题面验证及公开正反例。

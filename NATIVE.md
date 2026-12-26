@@ -1,155 +1,134 @@
-# 数独 · Android 原生迁移
+# 数独 · Android 原生开发与验证
 
-常规改动可直接在最新 `main` 开发并验证。高风险、复杂改动可另开主题分支，合并请求的目标选 `main`。原生迁移起点保留在 `Codex-Kotlin/android-native`。旧版定格在 [legacy/web-final](https://github.com/Serpens-HBC672/Sudoku-Research/tree/legacy/web-final)（`1338524`），旧 APK 仍可从 [v3.23.3-rc.3](https://github.com/Serpens-HBC672/Sudoku-Research/releases/tag/v3.23.3-rc.3) 下载。
+这是当前原生架构、操作边界和复现入口。目录、分值、资源覆盖以实际源码为准。旧迁移的统计与指令仅见[历史协作记录](docs/history/README.md)。
 
 ## 运行与验证
 
-需要 JDK 21、Android SDK 36、Build Tools 35.0.0、Platform Tools、NDK 27.2.12479018、rustup 和本机 C 链接器。Android Studio 的 Gradle JDK 选 21，确保启动 IDE 的环境能找到 Cargo。通过 SDK Manager 安装对应组件，设置 `ANDROID_HOME` 或在未跟踪的 `local.properties` 配置 `sdk.dir`。
+构建要求以 [app/build.gradle.kts](app/build.gradle.kts)、[rust-toolchain.toml](rust-toolchain.toml) 和 [Android native CI](.github/workflows/android-native.yml) 为准。目前 Gradle 使用 JDK 21、Android SDK 36、Build Tools 35.0.0、Platform Tools、NDK 27.2.12479018，Rust 固定 1.88.0，目标为 aarch64-linux-android、x86_64-linux-android。Android Studio 设置 Gradle JDK 21，确保能找到 rustup/Cargo；用 Android SDK Manager 安装依赖，设置 `ANDROID_HOME` 或本地 `local.properties` 的 `sdk.dir`。
 
-在项目根目录执行下列命令。rustup 会按 `rust-toolchain.toml` 安装 Rust 1.88.0 和两个 Android 目标，Gradle Wrapper 会校验 Gradle 分发包并调用 Cargo。首次构建需要联网，应用离线运行。
+在仓库根执行：
 
 ```sh
 rustup show active-toolchain
-./gradlew :app:assembleDebug
 ./gradlew :engine:test :app:testDebugUnitTest :app:lintDebug
-cd native
-cargo fmt --all --check
-cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test --workspace --locked
+./gradlew :app:assembleDebug
+(cd native && cargo fmt --all --check)
+(cd native && cargo clippy --workspace --all-targets --locked -- -D warnings)
+(cd native && cargo test --workspace --locked)
 ```
 
-调试 APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。支持 Android 7.0 起的 arm64-v8a、x86_64 设备。调试包名为 `io.github.serpenshbc672.sudoku.nativepreview`，可与原版共存。在有设备的环境中执行 `./gradlew :app:installDebug`，或在 Android Studio 中运行 app。
+Android 构建时 Gradle 按 ABI 调 Rust Release，NDK 链接器生成 `libsudoku_jni.so`，启用 16 KiB 页对齐；不提交编译产物。首次依赖下载需要网络，应用运行可离线。Rust 核心无需 SDK 就能独立验证：
+
+```sh
+cd native
+cargo test --release --locked -p sudoku-core
+cargo run --release --locked -p sudoku-core --example logic_benchmark > /tmp/sudoku-logic.jsonl
+cargo run --release --locked -p sudoku-core --example hint_benchmark
+```
+
+[现行 57 题基准](逻辑基准.md#当前结果)给出按注册顺序的逐题回放和源码快照。单机测试、CI 与真实设备交互是不同证据。核心回归包含 [regression.rs](native/core/tests/regression.rs)、[Studio 技巧](native/core/tests/studio.rs)、[Studio 模式与转置](native/core/tests/studio_patterns.rs)、[Tdoku](native/core/tests/tdoku_optimized.rs) 和各 finder 单测；`engine` 测试通过宿主 JNI 动态库，`app` 的 Robolectric/Compose 测试覆盖 Android 状态与资源。例如 [用户界面单测](app/src/test/) 不能替代真机读屏、布局与流畅度。
 
 ## 获取安装包
 
-- [Android native](https://github.com/Serpens-HBC672/Sudoku-Research/actions/workflows/android-native.yml) 在 main、迁移分支的提交和指向它们的合并请求上运行。打开一次成功的运行，在 Artifacts 下载 `Sudoku-Android-Preview` 并解压，手机安装 `-android-test.apk`。GitHub 要求登录才能下载工作流产物，预览件保留 14 天。
-- 测试包可与旧版并排安装。不同运行可能使用不同的临时测试签名，无法覆盖安装时先导出测试盘面，再只卸载测试版。`unsigned-internal` 是短期签名输入，不能直接安装。
-- 正式签名包名仍为 `io.github.serpenshbc672.sudoku`。它会更新签名一致的旧版。**旧网页存档尚未迁移**，请先导出重要题面。Android 界面当前支持 69 种逻辑技巧，回退旧版本可能需要卸载。建议先试用独立测试版。
+- 本地调试 APK：`app/build/outputs/apk/debug/app-debug.apk`，有设备时 `./gradlew :app:installDebug`。最低 API 24，arm64-v8a 或 x86_64。
+- [Android native](https://github.com/Serpens-HBC672/Sudoku-Research/actions/workflows/android-native.yml) 对 main、`Codex-Kotlin/**` 的 push，以及指向 main 或 `Codex-Kotlin/android-native` 的 PR 运行；也可手动触发。成功运行的 `Sudoku-Android-Preview` 包含测试 APK/AAB 和 SHA-256，保留 14 天，登录后下载。不同测试签名可能无法覆盖安装，先导出重要题面，再只卸载测试版。
+- [Releases](https://github.com/Serpens-HBC672/Sudoku-Research/releases) 是公开发布的正式签名/预览包；未 publish 的签名构建只存在 Actions。未签名的 `unsigned-internal` 是短期签名输入，不可直接安装。旧网页存档尚未迁移。
 
 ### 真机并排对照
 
-| 桌面名称 | Android 应用 ID | 更新行为 |
+| 包 | 应用 ID | 更新行为 |
 | --- | --- | --- |
-| 数独·原生 | `io.github.serpenshbc672.sudoku` | 正式包沿用旧签名和包名，会覆盖最初的 3.x 正式版 |
-| 数独·测试 | `io.github.serpenshbc672.sudoku.nativepreview` | 单独的测试包，不同 CI 运行可能无法覆盖安装 |
-| 数独·经典 | `io.github.serpenshbc672.sudoku.classic` | 一次性对照包，取自 `1338524` 的 WASM 入口，独立签名，与原生版互不覆盖 |
+| 原生正式包 | `io.github.serpenshbc672.sudoku` | 沿用原 3.x 应用 ID 和证书，可覆盖签名一致的旧版 |
+| 测试包 | `io.github.serpenshbc672.sudoku.nativepreview` | 独立于正式包；不同 CI 的测试签名可能不同 |
+| 历史独立经典包（如已安装） | `io.github.serpenshbc672.sudoku.classic` | 一次性历史对照包，取自 `1338524` 的 WASM 入口 |
 
-原始 3.x Release 的两个 APK 均使用正式包名。需要并排对照时请保留独立的 `-classic.apk`。三者不共享存档，比较同一道题时复制 81 位题面到另一应用的自建页。不要为了对照卸载正式版或降级。
+[归档 v3.23.3-rc.3](https://github.com/Serpens-HBC672/Sudoku-Research/releases/tag/v3.23.3-rc.3) 的两个原 APK 都使用正式包名。三类包不共享存档；复制 81 位题面比较，不因对照卸载正式版或降级。历史 `-classic.apk` 不是当前 CI 的自动产物。
 
 ## 正式签名与发布
 
-在 [Android Release (Native)](https://github.com/Serpens-HBC672/Sudoku-Research/actions/workflows/native-release.yml) 点击 Run workflow，选择 **main**。输入新版本标签，例如 `v4.0.0-alpha.1`。
+[Android Release (Native)](https://github.com/Serpens-HBC672/Sudoku-Research/actions/workflows/native-release.yml) 所用源码为最新 main。手动 Run workflow 必须选择 **main**（脚本明确验证 ref 和 HEAD），输入符合版本格式的新标签，例如 `v4.0.0-alpha.9`，实际版本按发布决策选择。
 
-| 操作 | 结果 |
+| 输入 | 结果 |
 | --- | --- |
-| 保持 `publish` 关闭 | 构建并签名，生成有效期 30 天的 `Sudoku-Android-Signed`，不创建标签或公开版本 |
-| 勾选 `publish` 和 `prerelease` | 创建新标签并公开预发布版。带后缀的版本始终为预发布版 |
-| 勾选 `publish`，取消 `prerelease`，使用无后缀新版本 | 发布稳定版本 |
+| `publish=false` | 检查、构建、正式签名；`Sudoku-Android-Signed` 保留 30 天，不创建公开 Release/标签 |
+| `publish=true` + `prerelease=true` | 创建未使用的标签并公开预发布；带后缀的版本始终是预发布 |
+| `publish=true` + `prerelease=false` + 无后缀 | 公开稳定版 |
 
-也可以在已经验证的最新 main 提交上直接推送新的 `v4.0.0-alpha.1` 这类版本标签，**推送版本标签会触发公开发布**。禁止给历史提交打发布标签，GitHub 会加载该提交中的历史工作流。归档用不以 v 开头的标签。发布流程不移动已有标签、不覆盖已有 Release。不要并行发布多个不同版本。
+**推送 v* 版本标签也会触发发布**；流程要求标签指到当前 main，不重写既有标签或覆盖 Release。普通代码或文档提交不应推送发布标签。归档采用不以 v 起头的标识。发布时避免并行运行冲突的版本任务。
 
-- `versionName` 取去掉 v 的标签值。`versionCode` 为 1,000,000 加上 native-release.yml 的运行编号，高于归档版的 4。保留工作流路径和编号策略。更新版本应新建运行，避免重新发布历史运行或复用旧编号。
-- 构建阶段无签名密钥。独立签名作业只下载同次运行的产物，不检出仓库。沿用 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`。密钥缺失或证书不匹配即失败，禁止以测试包替代正式包。不要将密钥写入 Gradle、日志或仓库。
-- 签名使用 apksigner 和 jarsigner。原版证书的 SHA-256 为 `df8ca672b00d3a77fc45f5920b44a405aeec689ce6c187b7ae29693991c2afc6`。正式包与测试包各有 APK 和 AAB，AAB 用于分发平台。解压后运行 `sha256sum -c SHA256SUMS.txt` 检查内容。公开发布后工作流还会从 Releases 回下载核验。
-- 本机构建 `./gradlew :app:assembleRelease :app:bundleRelease` 生成未签名产物。正式密钥留在 GitHub 内。
+- `versionName` 取标签去掉 v；正式 `versionCode = 1,000,000 + GITHUB_RUN_NUMBER`。普通 main CI 则用 `4.0.0-dev.<run number>` 和 `10000 + run number`；本地默认 4.0.0-dev/5。两个口径不可混用。
+- 构建作业不接触签名密钥；独立签名 runner 不检出项目，只下载同次构建产物并检查元信息。由 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD` 提供正式签名。禁止泄露或替换正式签名。
+- APK/AAB 均核验原 v3.23.3-rc.3 证书 SHA-256 `df8ca672b00d3a77fc45f5920b44a405aeec689ce6c187b7ae29693991c2afc6`。用 `sha256sum -c SHA256SUMS.txt` 核对下载；公开发布后工作流回下载校验。AAB 用于分发平台，手机直接安装 APK。
+- `./gradlew :app:assembleRelease :app:bundleRelease` 是本地未签名构建。当前公开 Release 的历史说明可能滞后于代码；实际支持项以构建对应提交中的注册表和资源为准。
 
-## 如何分工
+## 原生架构与状态
 
-| 模块 | 责任与测试 |
+| 模块 | 责任 |
 | --- | --- |
-| `app/` | Compose 页面、棋盘绘制、辅助功能、主题与中文讲解。GameViewModel 管理生命周期、异步操作和存档。Robolectric 覆盖自建到做题的交互。 |
-| `engine/` | 纯 Kotlin/JVM 的 SudokuEngine 接口、不可变快照和 JNI 编解码。单测加载本机动态库，直接检查跨语言行为。 |
-| `native/core/` | 棋盘、不变量、候选掩码、生成、搜索和逻辑技巧。无需 Android 即可运行 Rust 测试。 |
-| `native/jni/` | 单一同步入口 NativeBridge.exchange，解析命令并映射结构化结果和错误码。 |
-| `fixtures/` | 原始 57 组基准题面和答案，以及 14 种技巧在初始盘面上的预期结果。只参与测试。 |
+| [app](app/) | Compose 界面、棋盘与候选绘制、消息/证明、无障碍、屏幕状态及本地化 |
+| [engine](engine/) | Kotlin/JVM `SudokuEngine`、不可变 `Board/Position`、模型及 NativeEngine 协议 |
+| [native/jni](native/jni/) | `NativeBridge.exchange` 主入口，接收序列化请求，返回结构化数据或错误 |
+| [native/core](native/core/) | 独立纯 Rust 数独模型、生成、校验、三套精确后端、逻辑查找及评分 |
+| [fixtures](fixtures/) 与 [benchmarks](benchmarks/) | 公开回归、基准、输入和证据；不作为运行时题库全部打包 |
 
-### 状态与内存
+### 候选系统、状态与内存
 
-- `givens` 是原始题面，`grid` 是当前填数。二者均按行编码为 81 位数字，空格为 0。导入也允许点号和空白分隔符。自建阶段的 givens 为空，校验唯一并开始挑战时才锁定已知数。
-- 格号 0 至 80。单元编号先行、再列、再宫，每类 9 个。数字 d 对应掩码的第 d−1 位。自动候选是行、列、宫的合法掩码减去 `excluded`（擦除墓碑）。`manual` 是手写笔记，单独存储。手动填数、提示与自动推理共用提交逻辑。填数清空本格笔记，并清除同行、列、宫内该数字的手写标记与墓碑。其他数字和不相关格的墓碑保留。清空单格只清已填数字，撤销恢复整份快照。
-- Kotlin 在后台调度 JNI，仅在主线程提交结果。切换页面取消旧请求，正在执行的同步 Rust 调用会运行到返回或搜索预算耗尽，取消后结果会被丢弃。JNI 不跨调用持有指针、全局盘面或 JVM 引用。Rust 通过所有权释放工作内存。
-- 做题和自建各保留最近 200 次变更，包括盘面和已删候选。撤销后有实际改动才清空前进记录。重置本题可以撤销，生成、导入或清空开始新的历史。本机保存当前题面、候选排除、计时与设置。进程重启后重新计算候选，历史、提示预览和自动推理状态不持久化。
+[board.rs](native/core/src/board.rs) 区分 `givens`（原始已知数）、`grid`（当前值）、`masks`（合法候选减去 `excluded`）和 `manual`（独立手写笔记）。以 81 位行优先数字串、0 为空表示；导入允许点号与空白。格号 0–80，单元先行、再列、再宫；候选数字 d 对应低九位的第 d−1 位。
 
-### 界面回归检查
+手写笔记可包含冲突数字，但不参与逻辑搜索；显示冲突标记不等于污染候选。关闭自动候选仍可保留手写标记。擦除候选是显式排除，切换显示不恢复；若误删正解，严格查找报告 `WrongExclusion`。交互提示只在自然推理涉及错填格时建议纠正，其他错误输入原样保留。填数清除本格标记和对应同伴的该数字笔记/墓碑，无关排除保留；撤销恢复快照。独立校验不允许通过参考解伪造 finder。
 
-- 冷启动显示空棋盘、开局消息、未启用的提示、查看答案、数字键和清除单格。暂时关闭「继续上局」，保留原存档。开屏点任一预设或做题时切换预设先确认，应用并成功出题才同步切换盘面和高亮。取消保留原题。进入题目后由玩家点「开始挑战」计时，查看答案时暂停，回到进度后恢复原计时状态。进入后台后暂停，回到应用需主动继续。
-- 自建时字符串和盘面独立编辑，点「字符串转为盘面」或「盘面转为字符串」才同步。清空输入框保留棋盘，清空盘面保留输入框。修改盘面后重新校验才能挑战。导入前的文字草稿仅在当前会话中保留。
-- 技巧排序从设置弹窗进入。手柄支持拖动或点按指定名次。复杂选项配套可展开的说明。新增技巧时检查中文名、较长名称换行、排序持久化和手动提示列表滚动。
-- `ContrastTest` 检查两种主题中正文、消息、数字、候选数及自动模式锁定的按钮对常用底色的对比度至少为 4.5∶1，网格线至少为 3∶1。它只覆盖指定颜色组合。真机仍要检查 TalkBack、焦点顺序、放大字体、触摸目标及横竖屏，不能据此声明完整符合 WCAG 2.2 AA。
+Kotlin 通过 `viewModelScope`、`Dispatchers.Default` 调后台 JNI，主线程提交不可变结果；切页、换题、暂停等取消请求，已在执行的同步 Rust 调用仍可能运行至返回或预算耗尽，过期结果不再提交。Busy 立即防重入，220 ms 后才显示持续计算反馈。JNI 不跨请求保留裸指针或 JVM 引用。做题/自建各保留最多 200 条撤销历史；新实际变更才截断前进栈。原生本地存档保存当前盘面、排除、笔记、计时及设置，但历史、提示预览和自动任务不持久化。启动页 `继续上局` 仍关闭；这与存在原生快照存储并不矛盾。旧 Web 存档没有迁移。
 
-### 交互与本地化
+### 用户界面与本地化
 
-- 对照归档的 WASM 集成版。自动推理每步 0.5 到 10 秒，推理展示与结果各占一半。结果展示期间预取下一步，最多一项在途。暂停保留当前预览，接手后可自行操作。校验和测难度始终使用原题，按评分权重从低到高回放，同分保持 Rust 注册顺序。
-- `GameViewModel` 通过 `viewModelScope` 与 `Dispatchers.Default` 调 JNI，主线程提交状态。忙碌期间立即阻止重复请求，持续 220 毫秒才显示计算反馈。切页取消任务。不要从计时器重建盘面或用短请求切换整排按钮颜色。
-- 关闭「自动候选数」仍显示手写笔记。铅笔只补不可见的数字，并撤销相应墓碑。与行、列、宫冲突的笔记标红加下划线，不参与求解。橡皮只擦可见的候选，切换显示开关不会复活它。擦掉正解会阻止推理并提示恢复。查看答案不改变存档。
-- 初次启动跟随系统。每次选择外观都会自动保存。Android 12 起同步系统启动模式。重置快捷键不影响外观。W、A、S、D 默认分别对应上、左、下、右，X 清除单格。可改键并选择是否记住。方向、数字、退格和删除键保留。文本框编辑时不截获按键。
-- 做题和自建的消息分别保存。消息以固定的 » 开头。计算、查看答案及提示预览临时接管显示，修改盘面后旧报告和预览失效。消息色分为普通、提示、错误、成功。自动推理时固定消息框高度，长说明可以单独滚动。
-- 翻译在 `app/src/main/res/values-语言代码/` 中提供同名资源，参照默认目录的字符串资源，技巧名在 `techniques.xml`，进阶讲解在 `proof.xml`。保留参数编号和类型。稳定键、JNI 枚举、存档字段和 81 位盘面不翻译。检查长文案、字号、RTL 与读屏。中文坐标采用「第1行第1列」格式。
-- `Finding` 的可选 `proof` 传输候选与格组角色、顺序明确的强弱链、强制分支及矛盾类型。`Reasoning.kt` 负责分段讲解，`Highlights.kt` 生成候选级图层，`ProofOverlay.kt` 绘制箭头，`MessagePanel.kt` 组织操作指引与展开明细。强制链的涉及格和依赖深度是分支摘要。
+当前三个主页面为做题、自建、设置。生成成功才提交新题与高亮；取消确认保留原题。开始挑战须明确启动计时。查看答案只显示原题唯一解，不污染实盘。自建字符串和盘面分别编辑，显式转换后同步；多解显示两个见证的差异，唯一性验证后进入挑战才锁定已知数。提示先预览，再应用；可展开证据与逐条查看分支/连线。自动推理每步 0.5–10 秒，预览和展示结果各占一半，下一步最多一项在途；找不到逻辑动作时停止并允许接手，不执行揭晓。
 
-### 与归档版逐项核对
+设置支持系统/浅色/深色外观、快捷键自定义（W/A/S/D、X 默认）、耗时显示、提示模式、技巧顺序、间隔、Brute Force 开关、精确后端和语言。普通提示、高阶优先、列出全部为互斥模式。
 
-行为基线是 [WASM 集成版](https://github.com/Serpens-HBC672/Sudoku-Research/blob/legacy/web-final/wasm-migration/oracle/sudoku.html)。改动交互时，用一份固定题面依次走完下面三条路径。核对棋盘上的值、按钮能否操作和消息，三者必须一致。
+简体中文、英语、日语、法语资源位于 [res](app/src/main/res/) 的 `values`、`values-en`、`values-ja`、`values-fr`；默认 `tools:locale="zh"`。语言入口见 `AppLanguage.kt`、`LanguageSettings.kt`，Android 13+ 采用系统 per-app locale，旧版保存选择并重建 Activity；不支持的系统语言回退简中。语言打包不拆分，可离线切换。2026-12-26 源码核对：77 个公共键均在 Labels.kt 中有名称映射，四语言对应字符串资源均存在；这只是源码覆盖检查。在新增文本时同步四语言资源，保持占位参数；不翻译稳定键、协议字段。长文本优先保证理解、操作和换行，不将轻微视觉差异作为立即整体改版的理由。[国际化历史截图](artifacts/i18n-screenshots/README.md)记录当时验证，并非当前每个设备的截图。
 
-| 页面 | 操作和预期 |
-| --- | --- |
-| 做题 | 冷启动看到 81 个空格。生成后选中已知数或已填数，开启候选时同数候选画实心圆。提示先解释依据，单击后续操作才提交。排除预览用带斜线的方块表示待删候选。自动推理暂停后接手，撤销应回到上一步。 |
-| 自建 | 用混合 0、点号和换行的题面导入。轻点空白应退出编辑，空盘不能转为字符串。多解时查看两个解的差异，唯一解进入挑战后原题的已知数应锁定。切回来仍可编辑草稿。 |
-| 设置 | 检查三种外观、五项默认键位及记忆、自动推理间隔、耗时、列出技巧和高级优先。最后两项互斥。技巧排序列表展示 SE 分值、项目基础分和 HoDoKu 分值。Brute Force 默认用于手动提示兜底和测难度补步，自动推理仍只用逻辑技巧。提示里可展开推理细节，多条连线或分支可以逐条查看。 |
-
-在真机上交叉检查系统浅色和深色、应用跟随系统和手动指定。手动选定外观后结束进程再启动，检查系统启动画面、首帧和状态栏。只有主动选择跟随系统才恢复跟随。检查快速填数、连续撤销、滚动和切页，留意按钮是否短暂变灰或显示上一页的盘面。
-
-做题页的答案和自动推理模式都保留操作区。「查看答案」原位变为「返回做题」，切换标签后保留答案视图。自动推理复用提示和自动推理两个按钮作为「暂停／继续」和「接手」，切出做题页或切到后台时交还棋盘。计时需手动开始，查看答案、测难度、自动推理、离开做题页和应用退到后台期间暂停，回到可做题状态时恢复已启动的计时。新题与重置清零。
+`Reasoning.kt`、`Highlights.kt`、`ProofOverlay.kt`、`MessagePanel.kt` 对结构化 `proof` 做讲解和绘图。验证建议覆盖导入 → 校验 → 挑战 → 提示 → 应用 → 撤销/重做，自动推理 → 暂停/接手，错填/误删候选，切后台、旋转、计时、大字号、四语言与横竖屏。颜色对比度测试覆盖指定文字和网格组合（4.5:1 / 3:1）；TalkBack、焦点、触控区域及完整 WCAG 合规仍需具体环境确认。
 
 ## Rust 技巧目录
 
-[注册表](native/core/src/techniques/mod.rs) 中有 69 个只读逻辑查找函数。`keys()` 和 `advanced_order()` 末尾另列 `bruteForce`，共 70 个独立键。原 63 项相对顺序不变。编号沿用 YZF 对照目录，查找与排序使用稳定键，尤其注意两种 Single 和显隐子集的历史次序。权重用于排序和内部评估，尚未完成 SE 校准。
+[REGISTRY](native/core/src/techniques/mod.rs) 为单一源码来源。当前 **76 个普通逻辑键**，`keys()` 另加 `bruteForce`（77 个公共键）。`android_catalog()` 提供全部 76 项逻辑，`android_ratings()` 包括单列的揭晓分值。原 YZF 69 个逻辑键保留稳定 ID 与注册相对顺序，随后增加以下七个技巧族；不把子型算成多个新增 ID。
 
-| 对照编号与键 | 判据和证据 | 实现 |
-| --- | --- | --- |
-| 1 · `fullHouse` | 行、列、宫依次扫描，恰好一空格且只有一个候选，返回所在单元 | [singles.rs](native/core/src/techniques/singles.rs) |
-| 14 · `jellyfish` | 四条基线的候选恰好落在四条覆盖线上，删除覆盖线中基线以外的同数 | [fish.rs](native/core/src/techniques/fish.rs) |
-| 15、16 · `almostPair`、`almostTriple` | 宫与行列交叉。N 个数在一侧被 N−1 格占用，在另一侧的交集外仅有 N−1 个位置。交集中必须且只能用一个，分别检查两侧可删候选 | [almost.rs](native/core/src/techniques/advanced/almost.rs) |
-| 17 · `bugOne` | 唯一三值格去掉额外候选后，每个空格双值，全部 27 个单元每个数出现 0 或 2 次。唯一解迫使额外候选为真 | [uniqueness.rs](native/core/src/techniques/advanced/uniqueness.rs) |
-| 18 · `avoidableRectangle` | 跨恰好两个宫，四角均非原始已知数。支持三角后填排除第四角的基本型，以及相邻两角后填、另两角仅有一个共同额外数的类型。其他变体待核 | [uniqueness.rs](native/core/src/techniques/advanced/uniqueness.rs) |
+| 新增键 | 实现 / 已有结构 |
+| --- | --- |
+| `extendedSubsetPrinciple` | [esp.rs](native/core/src/techniques/advanced/esp.rs) · ESP |
+| `uniqueMatrix` | [unique_matrix.rs](native/core/src/techniques/advanced/unique_matrix.rs) · Type 1–4 |
+| `braidAnalysisLite` | [braid_lite.rs](native/core/src/techniques/advanced/braid_lite.rs) · Braid Analysis Lite |
+| `fatRing` | [fat_ring.rs](native/core/src/techniques/advanced/fat_ring.rs) · Fat/Fit Ring；原 `xyzRing` 家族的普通与分组环共用相关几何 |
+| `qiuDeadlyPattern` | [qiu.rs](native/core/src/techniques/advanced/qiu.rs) · Case 1，Type 1–4 及外部规则 |
+| `brokenLoop` | [broken_loop.rs](native/core/src/techniques/advanced/broken_loop.rs) · Type 1–4 |
+| `reverseBug` | [reverse_bug.rs](native/core/src/techniques/advanced/reverse_bug.rs) · Type 1–4 |
 
-- 严格逻辑回放用 `search(..., false)`。混合目录跳过 `bruteForce`，只有单独请求该键才按实时最少候选、行优先顺序揭晓一格。此时 `hint` 与 `search` 一样拒绝冲突、错填和误删正解。普通交互提示仍可纠错或给出 `advanced` 揭晓，二者与难度回放独立。
-- `evaluate` 使用全部 69 项逻辑并按 SE 分值、同分按基础分升序重放。SE 分值对应 ER，EP 取首次填数及之前的最高分，ED 取首步分数。分类型的最高技巧、SE 累加和基础分累加来自同一轨迹。基础分沿用性能基准目录，并已对调两种 Single 的分值。同一轨迹的每一步也计入 HoDoKu 累加。做题页的「测难度」在 Brute Force 开启时每次卡住只补候选最少的一格，随即重试逻辑技巧，并报告暴力步数和最高纯逻辑技巧。关闭时保留逻辑停步报告。
-- HoDoKu 分值统一维护在 Rust 注册表。有对应项时采用 [HoDoKu 默认 StepConfig](https://github.com/PseudoFish/Hodoku/blob/c37fe90bf1da7a95485d8f32a79060fa27dae47b/src/sudoku/Options.java) 的基本分。合并多个变体的技巧键使用该组的代表分值，例如带鳍鱼使用 Finned 档，复杂鱼使用同阶 Franken 档。项目扩展以 YZF 基础分和 HoDoKu 同族技巧为锚点，AHS 沿用对应 ALS 的量级，Whip 与 Braid 按强制链及强制网的分值分档。Brute Force 每步采用项目 SE 风格分值 12.00、项目基础分 1000 和 HoDoKu 默认分 10000。
-- 「排除法」要求数字在行、列或宫里只剩一个落点，且目标格还有其他候选。旧网页允许该落点本身只有一个候选，因此可能把唯一余数法或 Full House 也报成排除法。
-- 在 `native/` 下执行 `cargo test --workspace --locked`，再执行 `cargo run --locked -p sudoku-core --example logic_benchmark > /tmp/sudoku-logic.jsonl`。详见[逻辑基准](逻辑基准.md)。六项分别在 57 道初盘上单查，连续回放逐步验证唯一解和候选。稀疏局部图、转置、反例和完整唯一解见 [advanced/tests.rs](native/core/src/techniques/advanced/tests.rs) 与 [regression.rs](native/core/tests/regression.rs)。
+`fireworks` 的 dual/triple/quadruple 和 `tripletOddagon` 的 XZ Rule 等属于已有技巧族的扩充；`Labels.kt` 按 kind 展示子型，不改变用户的注册键/排序。上述是当前检查到的入口和已有实现结构，不声称穷尽 Sudoku Studio 的所有规则。测试见 [studio.rs](native/core/tests/studio.rs) 与 [studio_patterns.rs](native/core/tests/studio_patterns.rs)。3D Sue de Coq、Anti-GSP 没有独立注册键；历史动态 Nishio 保留为研究，不在原生产生普通逻辑动作。
 
-### 高阶技巧与验证范围
+主要查找器按家族组织于 [techniques](native/core/src/techniques/)：Singles/子集/鱼形/锁定候选/GSP、翼与唯一性、ALS/AHS 与 AIC、复杂鱼和花环、强制链、MSLS 与 Exocet 等。当前 finder 的实际边界、局部证明、枚举上限与首步顺序由源代码和测试定义。预算耗尽只能意味着未知/未找到，不构成矛盾。不能从名字或零命中推断完整覆盖。
 
-子类型由 `Deduction.kind` 区分，复用原有排序键。对同一快照单查技巧可以看到默认首选顺序遮住的动作，例如分组动态链与 g-Braid 都能给出相同删除。
+### 逻辑、交互与评分的三种口径
 
-- [强制链](native/core/src/techniques/advanced/forcing.rs) 对 324 个约束做单调传播。每个候选只记录首次删除依据，每次只重查发生变化的约束。按实际依赖是否分叉区分 Whip 和 Braid。分组时，只有与组内所有成员冲突的候选才能删除。`dynamicChain` 优先普通证明，再查 `groupedDynamicChain`。当前并未枚举同一候选的所有等价证明顺序。
-- [矩形 MSLS](native/core/src/techniques/advanced/msls.rs) 在支持的十种尺寸内按行列投影过滤，再用互不可见位置计算所需覆盖数下界。只有精确覆盖达到格数才可删除。[不规则 MSLS](native/core/src/techniques/advanced/msls_nonrect.rs) 仍按每单元 12 个切片、每轮每起始单元最多 96 次证明搜索。
-- [强制链分支](native/core/src/techniques/advanced/fish_blossom/guardians.rs) 复用复杂 AIC 的候选图。唯一矩形依赖原题唯一解，三值奇环需证明无法三着色。逐一检查所有额外候选，仅取每条分支都能推出的删除，并要求至少一条间接链。沿用图的九条边深度限制。
-- [初级飞鱼](native/core/src/techniques/advanced/junior.rs) 先验证三条交叉线和目标格，再枚举基格两数的合法位置模板。双重型合并同交叉线的两个独立结构。交换两个数字后仍满足所有单元的连通分量必须含原始已知数。该证明依赖唯一性，后填数不能替代原始已知数。
+- `search(board, order, false)` 是严格首个命中，检查原题唯一性、错填与排除；`all=true` 列出每个命中的技巧。混合目录跳过 `bruteForce`；仅单独请求该键才按实时候选数最少、行优先顺序揭晓一格。
+- `hint` 可以在错填临时清空的视图上找自然动作并提出针对性纠正；列表对同一纠正格去重。普通无逻辑命中的内部 `advanced` 候选揭晓仅在 Android 手动开启 Brute Force 时显式转为暴力提示；关闭则不应用，自动推理遇到它停步。
+- Android 默认顺序按 SE 分值、同分按项目基础分升序；高级模式按 SE 降序；用户自定义保存有效键、自动补入新键。注册表原顺序（公开逻辑基准）、默认 UI 和评级回放并非必然同路。
+- [rating.rs](native/core/src/techniques/rating.rs) 对原题使用全 76 项逻辑并稳定按 SE、YZF 基础分升序回放，独立于玩家提示排序。项目 SE 风格分值用百分之一整数记账：ER 为全程峰值、EP 为首次填数及此前峰值、ED 为首步分值；另有 SE 累加、YZF 基础分累加、HoDoKu 参考分累加、步数、峰值次数、分类最高技巧与最高纯逻辑技巧。
+- Brute Force 开启时评级停步可显式揭晓一格并重试逻辑，分值为项目 SE 12.00、YZF 基础分 1,000、HoDoKu 参考分 10,000；报告单列兜底次数。关闭时保留未完成轨迹，不能把它标为已完成的最终评级。
+- HoDoKu 参考分采用可对应的 [StepConfig](https://github.com/PseudoFish/Hodoku/blob/c37fe90bf1da7a95485d8f32a79060fa27dae47b/src/sudoku/Options.java) 代表分或本项目扩展分；YZF 也是目录基础分，不包含上游所有子型增量。因此同轨迹三类分数有比较意义，但不能冒称真实 SE 或外部 HoDoKu/YZF 输出。
 
-### 如何添加技巧
+### 精确求解、生成及 SIMD
 
-1. 在 `native/core/src/techniques/` 里新增只读查找函数，签名为 `fn(&Board) -> Option<Deduction>`。参照 `singles.rs` 返回填数，或参照 `locked.rs` 返回完整的模式格与删候选列表。按原版遍历次序返回首个有效结果。
-2. 在 `mod.rs` 声明模块并将稳定的技巧键、权重和函数加入 `REGISTRY`。注册表顺序与文件名、文件系统顺序和模块声明顺序无关。Android 默认以 SE 分值、基础分为升序排序键，高级优先按 SE 降序，同权重沿用注册顺序。Rust 提示、可用技巧列表和自动推理复用此表。Android 仅使用已接入的键。使用默认顺序的用户跟随新版注册表，用户调整过的排序会保留，新键自动补在末尾。保持查找函数无副作用，禁止直接修改棋盘。
-3. 调度器校验动作并返回预览及应用后的快照。严格搜索拒绝错填。交互提示先把错填临时视为空格，按正常技巧顺序查找。只有命中错格时才生成单格纠正，列表对同一格去重。无技巧时，自动推理停在候选最少的首个空格，按从左到右、从上到下打破平局。手动提示可再次确认揭晓。纠正及揭晓都不作为技巧注册或计分。
-4. 开放给 Android 时，在 `Labels.kt` 关联技巧名资源，在 `Reasoning.kt` 选择讲解模板。把可见文字放到默认语言资源，再检查 `Highlights.kt` 与读屏说明。沿用已有填数或排除模型时可复用 JNI 协议。需要新字段时同步更新 Rust 输出、Kotlin 模型及往返测试。
-5. 贡献命中、未命中、顺序冲突和连续应用用例。基准数据 `first-findings.json` 按 `benchmark.txt` 区块顺序排列，每组仅列出命中的结果，缺失表示未命中。数据源是 `1338524` 的 `findTechniqueFromMasks`，保留技巧键、单元、模式格、数字和有序动作。为新技巧增加独立的对照数据，避免重写旧预期。
+[brute_force.rs](native/core/src/brute_force.rs) 提供 MRV Backtracking（[generate.rs](native/core/src/generate.rs)）、DLX（[dlx.rs](native/core/src/dlx.rs)）和 Tdoku（[tdoku.rs](native/core/src/tdoku.rs)），默认 DLX。每个精确后端独立判断无解、唯一解或至少两解，搜索上限不等于唯一性；多解可报告两个见证的差异格。Android 设置的后端用于校验/测难度及查看答案和开启 Brute Force 的手动提示；普通关闭兜底的提示/自动推理走默认后端核验，不将精确解作为逻辑 finder 的推理输入。
 
-## Android 当前范围
+生成采用随机最少候选优先回溯与唯一性挖空，预设简单/中等/困难目标 40/51/57 空格，最多 15 次选最大挖空结果（实际可能更少）；它不是 SE 难度划分。自定义 17–45 线索，22 以上优先挖空至目标，低线索或未满足时用原版的 1,000 个 Royle 17 线索种子做行列/宫带交换、数字置换和可选转置等保解变换，再补到指定数目。[运行时种子](native/core/src/seeds17.txt) 与 [49,158 盘面研究资产](assets/sudoku17-49158/) 独立，不把全部研究库当运行时依赖。
 
-已接入唯一余数法、排除法、锁定候选（宫指向行列及反向）、GSP、显式与隐式数对、三数组、四数组、X 翼、剑鱼、摩天楼、双线风筝。可做题、导入导出、自建校验并挑战、查看答案、编辑候选、撤销与前进、调整提示顺序和切换主题。点「提示」预览，再点「揭晓数字」或「应用排除」提交。
+Tdoku 是 t-dillon/tdoku 的 Rust 适配：x86_64 在 AVX2、POPCNT 运行时检测通过时采用 packed 后端；通用传播的 [simd.rs](native/core/src/tdoku/simd.rs) 提供 128-bit SSE2、AArch64 NEON 或标量回退。[优化对照与原始数据](benchmarks/tdoku-rust-optimization/README.md)保留固定版本的测量，不能把研究中的桌面 AVX-512 作为 Android 硬件要求。有关出处及许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-随机生成使用最少候选优先回溯，简单、中等、困难分别尝试挖去 40、51、57 格，优先保证唯一解，实际空格可能更少。独立的精确覆盖 DLX 负责校验和解答，找到第二解即停止。搜索超限会单独报错。
+### 如何添加或验证技巧
 
-后续 Android 工作包括扩展强制链逐步图解、用独立样本校准权重及真机性能评测。当前难度档只代表生成目标，不能据此推断 SE 分数。基准盘面中的历史耗时只供查阅。
+1. 按共享数学结构组织只读 finder `fn(&Board) -> Option<Deduction>`，有明确的前提、模式格与动作。复用候选掩码及格/单元索引；不读取答案选步，不为排名降低证明标准。
+2. 需要独立技巧族时增加稳定键与代表分，子型复用 `kind`；调度器独立校验结果后才取得应用后的快照。复杂证据通过 `Deduction.proof`，现有协议足够则不扩 JNI。
+3. 同步 `Labels.kt`、`Reasoning.kt`、高亮及四种语言下的技巧和证据资源；核对排序持久化、候选触点、读屏、长翻译。验证不同名称/规则是否真正需要分键。
+4. 单测覆盖独立正例、反例、转置/换数、必要前提、候选安全、稳定选步和连续回放。保留 [公开首步历史样本](fixtures/first-findings.json) 等；即使参考有错也以单独新例标注有意偏离，不能重写历史预期去掩盖分歧。检查最新 [逻辑回放](逻辑基准.md) 与同候选状态上的差异。
 
-自定义出题使用 17 至 45 个已知数。22 格以上先试最多 15 次挖空。低线索或达不到目标时，使用 `legacy/web-final` 集成版的 Gordon Royle 17 线索样本（`native/core/src/seeds17.txt`），随机做保解变换，再补到指定数量。该数据参与运行。基准和差分样本仍只参与测试。
-
-新增技巧的 [首步样本](fixtures/subset-findings.json) 来自同一归档下的只读算法 Oracle。GSP 顺序为中心、主对角线、副对角线，每种先尝试配对填数，再检查不动点与镜像候选。显隐子集以 9 位掩码统一处理，隐式模式按数字和首次出现位置排序。评估沿原程序权重，用十分之一分的整数累计。技巧不足时只报告进度，不能把未完成的轨迹标成最终评分。
-
-### 鱼形、强链与基准
-
-[新增对照](fixtures/line-findings.json) 取自同一归档版的 X 翼、剑鱼、摩天楼、双线风筝。分别在 57 道初盘上命中 9、9、15、10 次，连同未命中共 228 项。鱼形和显隐子集复用 `combinations.rs` 的按位枚举和剪枝。鱼形与强链共用 `lines.rs` 的行列映射。两种强链的模式格按两个近端、两个远端传给 Kotlin。分配新技巧时按共享逻辑拆文件，保留独立的注册键和回归样本。
-
-在 `native/` 下执行 `cargo run -p sudoku-core --example hint_benchmark --release --locked`。预热后每道初盘重复 100 次，分别报告首个提示和列出全部技巧的中位数与 P95。计时包含原题 DLX 唯一解核验及新快照的计算，不含解析题库、跨语言编解码、界面和动画。不同设备的数字不可直接比较。
+源码、报告和旧版的历史数据都只代表对应版本及口径；[项目方向](总需求和下一步的计划.md) 是长期边界，不是待办排程。

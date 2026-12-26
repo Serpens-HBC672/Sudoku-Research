@@ -2,6 +2,8 @@
 
 **Sudoku-Research · Comparative solver study and maintainer's position · 22 December 2026**
 
+> **Historical study:** “current” in this report denotes the explicitly pinned 69-technique native snapshot below, not the rolling main branch. See the [current 76-technique logical regression](逻辑基准.md) and [subsequent sixth-puzzle study](assets/sixth-stall/RESEARCH.md). The measured data and conclusions below are preserved; the newer engines were not retroactively substituted.
+
 This report is a technical investigation, not a product advertisement or a contest in which the solver that reaches the most final grids automatically wins. It documents five difficult puzzles that the current native Rust engine cannot complete under its registered logical techniques alone, compares them against the upstream Sudoku Studio engine maintained by [kyoyama-kazusa](https://github.com/kyoyama-kazusa/Sudoku), and examines why our archived JavaScript solver appears to outperform both on these particular inputs. The apparent advantage exposes a problem with our own earlier definition of logical solving.
 
 The experimental findings, interpretation of technique semantics, and the maintainer's personal recollection are distinguished throughout. No claim is made that an incomplete replay proves a puzzle mathematically unsolvable without guessing, or that five selected puzzles establish a universal solver ranking.
