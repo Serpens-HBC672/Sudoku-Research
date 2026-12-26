@@ -229,7 +229,9 @@ class GameScreenTest {
         val puzzle =
             "000000039000010005003005800008009006070020000100400000009008050020000600400700000"
         val game = ui.runOnIdle { ViewModelProvider(ui.activity)[GameViewModel::class.java] }
-        val message = ui.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+        val panel = SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)
+        waitFor(panel)
+        val message = ui.onNode(panel).assertIsDisplayed()
         val shortBounds = message.getUnclippedBoundsInRoot()
         assertTrue(shortBounds.bottom - shortBounds.top < 120.dp)
         val bruteForce = ui.activity.getString(R.string.technique_brute_force)
