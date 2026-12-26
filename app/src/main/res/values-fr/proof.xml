@@ -21,7 +21,11 @@
     <string name="guide_strong_link">%1$s → %2$s (lien fort)</string>
     <string name="guide_weak_link">%1$s → %2$s (lien faible)</string>
     <string name="guide_full_house">La zone %1$s contient déjà huit chiffres. Seule la case %2$s reste vide.\n\nCherchez le chiffre manquant de cette zone : il ne peut être placé qu’ici.</string>
-    <string name="guide_almost_subset">Considérez l’intersection de %1$s et %2$s et les chiffres %3$s. Hors de l’intersection, %1$s contient %5$d cases dont les candidats se limitent à ces %4$d chiffres ; il en reste donc au plus un pour l’intersection.\n\nDans %2$s, ces %4$d chiffres sont tous nécessaires, mais seules %5$d cases hors de l’intersection peuvent les recevoir. L’intersection doit donc recevoir au moins un de ces chiffres. Elle en reçoit exactement un, ce qui verrouille aussi les positions de chaque côté.</string>
+    <plurals name="guide_almost_subset">
+        <item quantity="one">Considérez l’intersection de %1$s et %2$s et les chiffres %3$s. Hors de l’intersection, %1$s contient %5$d case dont les candidats se limitent à ces %4$d chiffres. Il en reste donc au plus un pour l’intersection.\n\nDans %2$s, ces %4$d chiffres sont tous nécessaires, mais seule %5$d case hors de l’intersection peut les recevoir. L’intersection doit donc recevoir au moins un de ces chiffres. Elle en reçoit exactement un, ce qui verrouille aussi les positions de chaque côté.</item>
+        <item quantity="many">Considérez l’intersection de %1$s et %2$s et les chiffres %3$s. Hors de l’intersection, %1$s contient %5$d de cases dont les candidats se limitent à ces %4$d chiffres ; il en reste donc au plus un pour l’intersection.\n\nDans %2$s, ces %4$d chiffres sont tous nécessaires, mais seules %5$d de cases hors de l’intersection peuvent les recevoir. L’intersection doit donc recevoir au moins un de ces chiffres. Elle en reçoit exactement un, ce qui verrouille aussi les positions de chaque côté.</item>
+        <item quantity="other">Considérez l’intersection de %1$s et %2$s et les chiffres %3$s. Hors de l’intersection, %1$s contient %5$d cases dont les candidats se limitent à ces %4$d chiffres ; il en reste donc au plus un pour l’intersection.\n\nDans %2$s, ces %4$d chiffres sont tous nécessaires, mais seules %5$d cases hors de l’intersection peuvent les recevoir. L’intersection doit donc recevoir au moins un de ces chiffres. Elle en reçoit exactement un, ce qui verrouille aussi les positions de chaque côté.</item>
+    </plurals>
     <string name="guide_empty_rectangle">Dans %2$s, le candidat %1$d se trouve uniquement dans %3$s ou %4$s. En dehors de ce bloc, %5$s et %6$s sont les deux seules positions du %1$d dans %7$s.\n\nSi le %1$d du bloc est en %3$s, il bloque déjà la cible sur la même ligne. Si le chiffre se trouve en %4$s, il bloque l’extrémité proche %5$s et impose %1$d à l’extrémité éloignée %6$s. Dans les deux cas, le candidat indiqué est impossible.</string>
     <string name="guide_eri_pair">Les deux cases bivaleurs %1$s ne contiennent que les candidats %2$s. Si elles prenaient toutes deux le même chiffre, il ne resterait aucune place pour ce chiffre dans %3$s.\n\nLes extrémités prennent donc des chiffres différents. La valeur d’une extrémité impose le côté du bloc où placer ce même chiffre. Éliminez les candidats qui entrent nécessairement en conflit avec ces positions ou ces extrémités.</string>
     <string name="guide_w_wing">Les deux cases bivaleurs %1$s ne se voient pas et partagent les candidats %2$s. Quelle que soit la position retenue parmi les candidats de liaison dans %3$s, le chiffre %4$d élimine au moins un %4$d dans une aile.\n\nCette aile doit alors contenir %5$d. Les cases qui voient les deux ailes ne peuvent donc pas contenir %5$d.</string>
@@ -110,7 +114,11 @@
     <string name="rating_se_sum">Total SE : %1$.2f</string>
     <string name="rating_hodoku_step">HoDoKu : %1$d</string>
     <string name="rating_hodoku_sum">Total HoDoKu : %1$d</string>
-    <string name="rating_hodoku_partial">Total HoDoKu partiel : %1$d (%2$d étapes notées sur %3$d)</string>
+    <plurals name="rating_hodoku_partial">
+        <item quantity="one">Total HoDoKu partiel : %1$d (%2$d étape notée sur %3$d)</item>
+        <item quantity="many">Total HoDoKu partiel : %1$d (%2$d d’étapes notées sur %3$d)</item>
+        <item quantity="other">Total HoDoKu partiel : %1$d (%2$d étapes notées sur %3$d)</item>
+    </plurals>
     <string name="rating_hodoku_unavailable">Total HoDoKu : aucune étape n’a de score correspondant</string>
     <string name="rating_family_peak">%1$s : %2$s · SE %3$.2f</string>
     <string name="rating_family_sets">Ensembles : technique la plus difficile</string>

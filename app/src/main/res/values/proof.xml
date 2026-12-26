@@ -21,7 +21,9 @@
     <string name="guide_strong_link">%1$s → %2$s（强链）</string>
     <string name="guide_weak_link">%1$s → %2$s（弱链）</string>
     <string name="guide_full_house">%1$s里已经填了八个数字，只剩%2$s这一个空格。\n\n看看这个区域还缺哪个数字，它只能填在这里。</string>
-    <string name="guide_almost_subset">先看%1$s和%2$s交叉的部分，关注数字 %3$s。%1$s在交叉区外有 %5$d 个格子只能从这 %4$d 个数字里选，所以最多留一个给交叉区。\n\n%2$s仍需要这 %4$d 个数字，交叉区外却只有 %5$d 个位置可以容纳它们，所以交叉区至少要用其中一个。一多一少合起来，交叉区恰好使用其中一个，两侧的位置也随之锁定。</string>
+    <plurals name="guide_almost_subset">
+        <item quantity="other">先看%1$s和%2$s交叉的部分，关注数字 %3$s。%1$s在交叉区外有 %5$d 个格子只能从这 %4$d 个数字里选，所以最多留一个给交叉区。\n\n%2$s仍需要这 %4$d 个数字，交叉区外却只有 %5$d 个位置可以容纳它们，所以交叉区至少要用其中一个。一多一少合起来，交叉区恰好使用其中一个，两侧的位置也随之锁定。</item>
+    </plurals>
     <string name="guide_empty_rectangle">在%2$s里，数字 %1$d 的候选只落在%3$s或%4$s。宫外的%5$s和%6$s又是%7$s里仅剩的两个 %1$d。\n\n如果宫内的 %1$d 落在%3$s，那里已经挡住同一条线上的删除目标。如果它落在%4$s，就会挡住近端%5$s，迫使远端%6$s填 %1$d。两种情况都会挡住标出的候选。</string>
     <string name="guide_eri_pair">%1$s这两个双值格都只剩 %2$s。若它们同时填其中同一个数字，就会把那个数字从%3$s全部挡掉。\n\n因此两端要分别取不同的数字。知道一端取什么，也就知道宫里必须在哪一侧安放同一个数字。和这些位置或端点必然冲突的候选可以划掉。</string>
     <string name="guide_w_wing">%1$s是两个互相看不见的双值格，候选都是 %2$s。%3$s中的 %4$d 无论落在标出的哪个连接候选上，都会挡住至少一个翼格的 %4$d。\n\n受到阻挡的翼格只好填 %5$d。因此，凡同时看得见两个翼格的位置，都不能再填 %5$d。</string>
@@ -132,7 +134,9 @@
     <string name="rating_se_sum">SE 累加：%1$.2f</string>
     <string name="rating_hodoku_step">HoDoKu：%1$d</string>
     <string name="rating_hodoku_sum">HoDoKu 累加：%1$d</string>
-    <string name="rating_hodoku_partial">HoDoKu 部分累加：%1$d（%2$d/%3$d 步有对应分值）</string>
+    <plurals name="rating_hodoku_partial">
+        <item quantity="other">HoDoKu 部分累加：%1$d（%2$d/%3$d 步有对应分值）</item>
+    </plurals>
     <string name="rating_hodoku_unavailable">HoDoKu 累加：当前步骤暂无对应分值</string>
     <string name="rating_family_peak">%1$s：%2$s · SE %3$.2f</string>
     <string name="rating_family_sets">最难集合类</string>

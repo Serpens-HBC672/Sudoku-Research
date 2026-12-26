@@ -21,7 +21,9 @@
     <string name="guide_strong_link">%1$s → %2$s（強リンク）</string>
     <string name="guide_weak_link">%1$s → %2$s（弱リンク）</string>
     <string name="guide_full_house">%1$s にはすでに8つの数字があり、残る空きマスは %2$s だけです。\n\nこの領域に足りない数字は、ここにしか入りません。</string>
-    <string name="guide_almost_subset">%1$s と %2$s の交差部分に注目し、数字 %3$s を見ます。%1$s の交差外にある %5$d マスはこの %4$d 個の数字しか使えないため、交差部分に残せる数字は最大1個です。\n\n一方、%2$s も同じ %4$d 個の数字を必要としますが、交差外に置ける場所は %5$d 箇所しかありません。交差部分では少なくとも一つが必要です。交差部分で使う数字はちょうど一つとなり、両側の配置も定まります。</string>
+    <plurals name="guide_almost_subset">
+        <item quantity="other">%1$s と %2$s の交差部分に注目し、数字 %3$s を見ます。%1$s の交差外にある %5$d マスはこの %4$d 個の数字しか使えないため、交差部分に残せる数字は最大1個です。\n\n一方、%2$s も同じ %4$d 個の数字を必要としますが、交差外に置ける場所は %5$d 箇所しかありません。交差部分では少なくとも一つが必要です。交差部分で使う数字はちょうど一つとなり、両側の配置も定まります。</item>
+    </plurals>
     <string name="guide_empty_rectangle">%2$s 内で、数字 %1$d の候補は %3$s か %4$s に限られます。ブロック外の %5$s と %6$s は、%7$s に残った2つの %1$d です。\n\nブロック内の %1$d を %3$s に置くと、同じライン上の対象候補を除外できます。%4$s に置くと近い端 %5$s に置けなくなるため、遠い端 %6$s に %1$d が入ります。どちらでも強調された候補は成立しません。</string>
     <string name="guide_eri_pair">%1$s の2つの二値マスには %2$s しかありません。両方が同じ数字を取れば、その数字は %3$s のどこにも置けなくなります。\n\nしたがって両端には異なる数字が入ります。一方の端の数字が決まると、同じ数字をブロックのどちら側に置くかも決まります。これらの位置や端点と必ず矛盾する候補は除外できます。</string>
     <string name="guide_w_wing">%1$s は互いに領域を共有しない二値マスで、候補はいずれも %2$s です。%3$s の %4$d が強調された接続候補のどちらに入っても、少なくとも一方の翼マスの %4$d が除外されます。\n\nそこには %5$d が入るので、両方の翼マスと領域を共有するマスには %5$d を置けません。</string>
@@ -110,7 +112,9 @@
     <string name="rating_se_sum">SEの合計：%1$.2f</string>
     <string name="rating_hodoku_step">HoDoKu：%1$d</string>
     <string name="rating_hodoku_sum">HoDoKuの合計：%1$d</string>
-    <string name="rating_hodoku_partial">HoDoKuの部分合計：%1$d（%2$d/%3$dステップに対応点あり）</string>
+    <plurals name="rating_hodoku_partial">
+        <item quantity="other">HoDoKuの部分合計：%1$d（%2$d/%3$dステップに対応点あり）</item>
+    </plurals>
     <string name="rating_hodoku_unavailable">HoDoKuの合計：現在のステップに対応する点数なし</string>
     <string name="rating_family_peak">%1$s：%2$s · SE %3$.2f</string>
     <string name="rating_family_sets">集合系の最高難度</string>

@@ -14,7 +14,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
@@ -32,7 +33,7 @@ private data class Notice(val text: String, val tone: Tone = Tone.Info)
  */
 @Composable
 private fun notice(game: GameViewModel, board: Board): Notice {
-    val r = LocalContext.current.resources
+    val r = LocalResources.current
     val note = game.feedback
     val hint = game.pending?.finding
     val applied = game.lastStep
@@ -208,7 +209,7 @@ private fun HintChoices(game: GameViewModel) {
 
 @Composable
 private fun HintDetail(hint: Finding, automatic: Boolean, layer: Int?, cycleLayer: () -> Unit) {
-    val r = LocalContext.current.resources
+    val r = LocalResources.current
     if (hint.technique == "advanced" || hint.technique == "bruteForce") return
     if (automatic) {
         Text(
@@ -243,7 +244,7 @@ private fun HintDetail(hint: Finding, automatic: Boolean, layer: Int?, cycleLaye
 
 @Composable
 private fun EliminationDetail(hint: Finding) {
-    val r = LocalContext.current.resources
+    val r = LocalResources.current
     val lines = remember(hint, r) { r.factLines(hint.eliminations) }
     if (lines.size <= 3) {
         Text(stringResource(R.string.proof_eliminations), fontWeight = FontWeight.Medium)
@@ -269,7 +270,7 @@ private fun EliminationDetail(hint: Finding) {
 
 @Composable
 private fun Report(feedback: Feedback, ratings: Map<String, TechniqueRating>) {
-    val r = LocalContext.current.resources
+    val r = LocalResources.current
     if (feedback.differences.isNotEmpty()) {
         val coords =
             feedback.differences.take(6).joinToString(stringResource(R.string.separator)) {
@@ -283,7 +284,8 @@ private fun Report(feedback: Feedback, ratings: Map<String, TechniqueRating>) {
     }
     feedback.report?.let { report ->
         val hardest = report.hardest
-        if (!report.solved) Text(stringResource(R.string.guide_partial, report.steps))
+        if (!report.solved)
+            Text(pluralStringResource(R.plurals.guide_partial, report.steps, report.steps))
         if (hardest != null) RatingReport(report, hardest, ratings)
         else if (report.solved) Text(stringResource(R.string.full_grid))
     }
@@ -343,8 +345,9 @@ private fun RatingReport(
             Text(stringResource(R.string.rating_hodoku_sum, report.hodokuSum))
         report.hodokuSteps > 0 ->
             Text(
-                stringResource(
-                    R.string.rating_hodoku_partial,
+                pluralStringResource(
+                    R.plurals.rating_hodoku_partial,
+                    report.hodokuSteps,
                     report.hodokuSum,
                     report.hodokuSteps,
                     report.steps,

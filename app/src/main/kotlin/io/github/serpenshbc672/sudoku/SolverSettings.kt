@@ -14,7 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -147,7 +147,7 @@ internal fun SolverSettings(
 internal fun TdokuSettingsDetails(goBack: () -> Unit) {
     val title = stringResource(R.string.tdoku_details_title)
     val uriHandler = LocalUriHandler.current
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     var showLicense by rememberSaveable { mutableStateOf(false) }
     val repository = "https://github.com/t-dillon/tdoku"
     val revision = "$repository/blob/af426180dc53aef89b82868e7b3fdfcf42165654"

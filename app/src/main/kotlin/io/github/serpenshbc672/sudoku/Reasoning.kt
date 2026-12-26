@@ -70,8 +70,9 @@ internal fun Resources.explain(f: Finding): String {
         "twoStringKite" -> explainTwoLinks(f)
         "almostPair",
         "almostTriple" ->
-            getString(
-                R.string.guide_almost_subset,
+            getQuantityString(
+                R.plurals.guide_almost_subset,
+                f.digits.size - 1,
                 source,
                 unitName(f.target),
                 digits,

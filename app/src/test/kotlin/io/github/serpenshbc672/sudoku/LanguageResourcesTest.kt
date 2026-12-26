@@ -51,8 +51,27 @@ class LanguageResourcesTest {
     private fun strings(directory: File): Map<String, String> = buildMap {
         val files = assertNotNull(directory.listFiles { file -> file.extension == "xml" })
         for (file in files) {
-            val strings = DocumentBuilderFactory.newInstance().newDocumentBuilder()
-                .parse(file).getElementsByTagName("string")
+            val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
+            val plurals = document.getElementsByTagName("plurals")
+            for (i in 0 until plurals.length) {
+                val element = plurals.item(i) as Element
+                val key = "plurals/" + element.getAttribute("name")
+                val items = element.getElementsByTagName("item")
+                val translations = (0 until items.length).associate { index ->
+                    val item = items.item(index) as Element
+                    item.getAttribute("quantity") to item.textContent
+                }
+                val other = translations.getValue("other")
+                if (directory.name in setOf("values-en", "values-fr")) {
+                    assertTrue("one" in translations, "$directory:$key needs a singular")
+                }
+                for ((quantity, text) in translations) {
+                    assertTrue(text.isNotBlank())
+                    assertEquals(tokens(other), tokens(text), "$directory:$key/$quantity")
+                }
+                check(put(key, other) == null) { "Duplicate $key in $directory" }
+            }
+            val strings = document.getElementsByTagName("string")
             for (i in 0 until strings.length) {
                 val element = strings.item(i) as Element
                 if (element.getAttribute("translatable") == "false") continue

@@ -9,7 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -20,7 +20,7 @@ import io.github.serpenshbc672.engine.ProofGroup
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ProofDetails(hint: Finding, proof: Proof, layer: Int?, cycleLayer: () -> Unit) {
-    val r = LocalContext.current.resources
+    val r = LocalResources.current
     var expanded by remember(hint) { mutableStateOf(false) }
     if (proof.groups.isNotEmpty()) {
         FlowRow(
