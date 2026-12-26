@@ -2,7 +2,7 @@
 //! '+' marks entries made after the puzzle was set. Keep those separate
 //! from givens, including when transposing the diagram.
 use sudoku_core::{
-    techniques::{self, Fact, Finding},
+    techniques::{self, Fact, Finding, Proof, ProofRole},
     Board, Grid,
 };
 
@@ -78,6 +78,8 @@ fn qiu_case_one() {
     check(key,"type3","1.2..+6348.4....5+76.6....+9122.6..4....3.6......1..5.+6......+61..9.+2.93.76.6....2..5:324 824 825 925 348 368",&[(21,5),(21,7),(22,7)]);
     check(key,"type4","83+59+71+6+4+27.4+63+28+5..+2+6.5....4+5.+2+869+1...2.1.5.+8.+815+9...4....4......9.2.4+86+2+4+81+69+735:139 939 171 172 376",&[(54,3),(63,3)]);
     check(key,"locked",".....+2+185..591..23.12.+5+3.7.3+8.52+1.46.....93+1.+14..3..5...12........1.....6.83.5.+9+1:613 713 913 931 751 652 752 259 677 783 983 687",&[(63,2),(64,2)]);
+    // Public benchmark #6, first type 2 during the native replay.
+    check(key, "type2", "01008067+9+8+5+67+9+1+23+40+700+34+58+1+72+100+84+9+6+6+3+5+4+298+1700+81+6+7+35+2500073+1+6+830+29+10+7+4+5+1070409+2+3:694 696", &[(0,2),(21,2)]);
     // The searcher's counterexample with a completely filled cross-column.
     let invalid=".+9.5+17...51.9+4.+7.....38.+59124+5+7+6+1+839.....+9.+5.96...+5.1773..54.......+93.75.+5.2+78...:411 611 413 417 353 853 173 873 883 687";
     assert!(find(key, &snapshot(invalid, false)).is_none());
@@ -88,7 +90,9 @@ fn broken_loop_all_types_and_closed_paths() {
     let key = "brokenLoop";
     let one="+89.57....64.1...+8...1+8....9+16..8..23..8.+1.4..73..5..9.2....+59..+4....1.37....48.5.:117 418 219 619 523 537 744 446 654 754 656 466 667 669 772 678 179 679 199";
     for transpose in [false, true] {
-        let s = find(key, &snapshot(one, transpose)).unwrap().step;
+        let b = snapshot(one, transpose);
+        let s = find(key, &b).unwrap().step;
+        verify_loop(&b, s.proof.as_ref().unwrap());
         assert_eq!(s.kind, Some("type1"));
         assert_eq!(
             s.fill,
@@ -108,7 +112,8 @@ fn broken_loop_all_types_and_closed_paths() {
         (four, false, "type4", &[(9, 7), (20, 2)][..]),
         (four, true, "type3", &[(7, 3)][..]),
     ] {
-        let s = find(key, &snapshot(input, tr)).unwrap().step;
+        let b = snapshot(input, tr);
+        let s = find(key, &b).unwrap().step;
         assert_eq!(s.kind, Some(kind));
         assert_eq!(
             s.eliminations,
@@ -117,13 +122,7 @@ fn broken_loop_all_types_and_closed_paths() {
                 .map(|&(cell, digit)| Fact { cell, digit })
                 .collect::<Vec<_>>()
         );
-        let proof = s.proof.unwrap();
-        let path = &proof.paths[0];
-        assert_eq!(path.links.len() % 2, 1);
-        assert_eq!(path.nodes.len(), path.links.len() + 1);
-        let first = &path.nodes[0];
-        let last = path.nodes.last().unwrap();
-        assert_eq!((&first.cells, first.digit), (&last.cells, last.digit));
+        verify_loop(&b, s.proof.as_ref().unwrap());
     }
 }
 
@@ -146,4 +145,55 @@ fn reverse_bug_types_and_origins() {
         [Fact { cell: 42, digit: 2 }]
     );
     assert!(find(key, &clue).is_none());
+}
+
+// Reconstruct every constraint from the board without trusting the
+// searcher's adjacency table or the candidate list in the cover.
+fn verify_loop(b: &Board, proof: &Proof) {
+    let path = &proof.paths[0];
+    assert_eq!(path.links.len() % 2, 1);
+    assert_eq!(path.nodes.len(), path.links.len() + 1);
+    let first = &path.nodes[0];
+    let last = path.nodes.last().unwrap();
+    assert_eq!((&first.cells, first.digit), (&last.cells, last.digit));
+    let guards = proof
+        .groups
+        .iter()
+        .find(|g| matches!(g.role, ProofRole::Guardian))
+        .unwrap();
+    let mut covers = proof
+        .groups
+        .iter()
+        .filter(|g| matches!(g.role, ProofRole::Cover));
+    for edge in path.nodes.windows(2) {
+        let endpoints = [&edge[0], &edge[1]].map(|n| Fact {
+            cell: n.cells[0],
+            digit: n.digit,
+        });
+        let [a, c] = endpoints;
+        let mut candidates: Vec<Fact> = if a.cell == c.cell {
+            (1..=9)
+                .map(|digit| Fact {
+                    cell: a.cell,
+                    digit,
+                })
+                .collect()
+        } else {
+            assert_eq!(a.digit, c.digit);
+            let house = covers.next().unwrap().houses[0];
+            (0..81)
+                .filter(|i| [i / 9, 9 + i % 9, 18 + i / 27 * 3 + i % 9 / 3].contains(&house))
+                .map(|cell| Fact {
+                    cell,
+                    digit: a.digit,
+                })
+                .collect()
+        };
+        candidates.retain(|f| {
+            b.masks()[f.cell] & (1 << (f.digit - 1)) != 0 && !guards.candidates.contains(f)
+        });
+        assert_eq!(candidates.len(), 2);
+        assert!(a != c && candidates.contains(&a) && candidates.contains(&c));
+    }
+    assert!(covers.next().is_none());
 }
