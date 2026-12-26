@@ -55,4 +55,21 @@
     <string name="technique_weak_exocet">Weak Exocet</string>
     <string name="technique_triplet_oddagon">Triplet Oddagon</string>
     <string name="technique_brute_force">Force brute</string>
+    <string name="technique_esp">Principe des sous-ensembles étendus (ESP)</string>
+    <string name="technique_unique_matrix">Matrice unique</string>
+    <string name="technique_braid_lite">Analyse simplifiée des tresses</string>
+    <string name="technique_fat_ring">Fat Ring / Fit Ring</string>
+    <string name="technique_fit_ring">Fit Ring</string>
+    <string name="technique_fat_ring_variant">Fat Ring</string>
+    <string name="technique_qiu">Configuration mortelle de Qiu</string>
+    <string name="technique_broken_loop">Boucle interrompue</string>
+    <string name="technique_reverse_bug">BUG inversé</string>
+    <string name="technique_numbered">%1$s · Type %2$d</string>
+    <string name="technique_external">%1$s · Type externe %2$d</string>
+    <string name="technique_qiu_locked">Configuration mortelle de Qiu · Verrouillage</string>
+    <string name="technique_grouped_xyz_ring">Anneau XYZ groupé</string>
+    <string name="technique_fireworks_dual">Feu d’artifice double</string>
+    <string name="technique_fireworks_triple">Feu d’artifice triple</string>
+    <string name="technique_fireworks_quadruple">Feu d’artifice quadruple</string>
+    <string name="technique_oddagon_xz">Cycle impair à trois chiffres · Règle XZ</string>
 </resources>

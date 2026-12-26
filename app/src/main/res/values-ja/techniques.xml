@@ -55,4 +55,21 @@
     <string name="technique_weak_exocet">Weak Exocet（弱エグゾセ）</string>
     <string name="technique_triplet_oddagon">Triplet Oddagon（三値奇数ループ）</string>
     <string name="technique_brute_force">Brute Force（総当たり探索）</string>
+    <string name="technique_esp">ESP（拡張部分集合の原理）</string>
+    <string name="technique_unique_matrix">Unique Matrix（一意行列）</string>
+    <string name="technique_braid_lite">Braid Analysis Lite（簡易ブレイド解析）</string>
+    <string name="technique_fat_ring">Fat Ring / Fit Ring（ファットリング／フィットリング）</string>
+    <string name="technique_fit_ring">Fit Ring（フィットリング）</string>
+    <string name="technique_fat_ring_variant">Fat Ring（ファットリング）</string>
+    <string name="technique_qiu">Qiu’s Deadly Pattern（邱氏の致命パターン）</string>
+    <string name="technique_broken_loop">Broken Loop（途切れたループ）</string>
+    <string name="technique_reverse_bug">Reverse BUG（逆 BUG）</string>
+    <string name="technique_numbered">%1$s・タイプ %2$d</string>
+    <string name="technique_external">%1$s・外部タイプ %2$d</string>
+    <string name="technique_qiu_locked">邱氏の致命パターン・ロック型</string>
+    <string name="technique_grouped_xyz_ring">Grouped XYZ Ring（グループ化 XYZ リング）</string>
+    <string name="technique_fireworks_dual">Fireworks（二重花火）</string>
+    <string name="technique_fireworks_triple">Fireworks（三重花火）</string>
+    <string name="technique_fireworks_quadruple">Fireworks（四重花火）</string>
+    <string name="technique_oddagon_xz">三値奇数環・XZ ルール</string>
 </resources>

@@ -60,7 +60,7 @@ internal fun ProofDetails(hint: Finding, proof: Proof, layer: Int?, cycleLayer: 
     if (expanded) {
         AlertDialog(
             onDismissRequest = { expanded = false },
-            title = { Text(techniqueName(hint.technique)) },
+            title = { Text(techniqueName(hint.technique, hint.kind)) },
             text = {
                 Column(
                     Modifier.verticalScroll(rememberScrollState()),

@@ -409,6 +409,12 @@ fn advanced_finders_preserve_all_reference_answers() {
 #[test]
 fn yzf_catalog_and_reveal_are_separate_from_logic() {
     let catalog = order();
+    let (android, advanced_android) = techniques::android_catalog();
+    assert_eq!(&android[69..], STUDIO);
+    assert_eq!(android.len(), catalog.len() - 1);
+    assert_eq!(advanced_android.len(), android.len());
+    assert!(android.iter().all(|key| advanced_android.contains(key)));
+    assert!(!android.contains(&"bruteForce"));
     assert_eq!(&catalog[69..catalog.len() - 1], STUDIO);
     assert_eq!(catalog.last().unwrap(), "bruteForce");
     let all: Vec<_> = catalog

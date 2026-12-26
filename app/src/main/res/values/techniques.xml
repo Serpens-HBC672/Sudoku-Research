@@ -55,4 +55,21 @@
     <string name="technique_weak_exocet">Weak Exocet（弱飞鱼）</string>
     <string name="technique_triplet_oddagon">Triplet Oddagon（三值奇环）</string>
     <string name="technique_brute_force">Brute Force（暴力试数）</string>
+    <string name="technique_esp">ESP（扩展子集原理）</string>
+    <string name="technique_unique_matrix">Unique Matrix（唯一矩阵）</string>
+    <string name="technique_braid_lite">Braid Analysis Lite（简化编织分析）</string>
+    <string name="technique_fat_ring">Fat Ring / Fit Ring（胖环／瘦环）</string>
+    <string name="technique_fit_ring">Fit Ring（瘦环）</string>
+    <string name="technique_fat_ring_variant">Fat Ring（胖环）</string>
+    <string name="technique_qiu">Qiu’s Deadly Pattern（邱氏致命结构）</string>
+    <string name="technique_broken_loop">Broken Loop（断环）</string>
+    <string name="technique_reverse_bug">Reverse BUG（反向 BUG）</string>
+    <string name="technique_numbered">%1$s · 第 %2$d 型</string>
+    <string name="technique_external">%1$s · 外部第 %2$d 型</string>
+    <string name="technique_qiu_locked">邱氏致命结构 · 锁定型</string>
+    <string name="technique_grouped_xyz_ring">Grouped XYZ Ring（分组 XYZ 环）</string>
+    <string name="technique_fireworks_dual">Fireworks（双重烟花）</string>
+    <string name="technique_fireworks_triple">Fireworks（三重烟花）</string>
+    <string name="technique_fireworks_quadruple">Fireworks（四重烟花）</string>
+    <string name="technique_oddagon_xz">三值奇环 · XZ 规则</string>
 </resources>

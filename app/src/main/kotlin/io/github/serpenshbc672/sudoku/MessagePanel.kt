@@ -169,7 +169,7 @@ fun MessagePanel(game: GameViewModel, maxHeight: Dp) {
                         style = MaterialTheme.typography.titleSmall,
                     )
                 if (hint != null)
-                    Text(techniqueName(hint.technique), style = MaterialTheme.typography.titleSmall)
+                    Text(techniqueName(hint.technique, hint.kind), style = MaterialTheme.typography.titleSmall)
                 Text(current.text, fontSize = 14.sp, lineHeight = 20.sp)
                 if (game.choices.isNotEmpty()) HintChoices(game)
                 if (hint != null)
@@ -198,7 +198,7 @@ private fun HintChoices(game: GameViewModel) {
                     Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    TechniqueRowLabel(key, rating, ink.foreground)
+                    TechniqueRowLabel(key, rating, ink.foreground, kind = item.finding.kind)
                 }
             }
         }
@@ -257,7 +257,7 @@ private fun EliminationDetail(hint: Finding) {
     if (expanded)
         AlertDialog(
             onDismissRequest = { expanded = false },
-            title = { Text(techniqueName(hint.technique)) },
+            title = { Text(techniqueName(hint.technique, hint.kind)) },
             text = {
                 Text(lines.joinToString("\n"), Modifier.verticalScroll(rememberScrollState()))
             },

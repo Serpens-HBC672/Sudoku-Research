@@ -912,19 +912,14 @@ const ANDROID_FIRST: [&str; 14] = [
     "twoStringKite",
 ];
 
-// Keep the native additions out of the app until their resources are ready.
-fn android_registry() -> &'static [Technique] {
-    &REGISTRY[..69]
-}
-
 pub fn android_catalog() -> (Vec<&'static str>, Vec<&'static str>) {
-    let remaining = android_registry()
+    let remaining = REGISTRY
         .iter()
         .map(|t| t.key)
         .filter(|key| !ANDROID_FIRST.contains(key));
     (
         ANDROID_FIRST.into_iter().chain(remaining).collect(),
-        by_weight(android_registry()),
+        by_weight(REGISTRY),
     )
 }
 

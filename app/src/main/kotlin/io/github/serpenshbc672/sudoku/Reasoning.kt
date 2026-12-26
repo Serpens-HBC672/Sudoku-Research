@@ -98,15 +98,29 @@ internal fun Resources.explain(f: Finding): String {
                 locations(f.pattern.drop(1)),
                 f.eliminations.first().digit,
             )
-        "xyzRing" ->
+        "extendedSubsetPrinciple" ->
+            getString(R.string.guide_esp, f.pattern.size, f.eliminations.first().digit)
+        "braidAnalysisLite" -> getString(R.string.guide_braid_lite, digits)
+        "uniqueMatrix", "reverseBug", "qiuDeadlyPattern", "brokenLoop" -> explainGuardians(f)
+        "fatRing" ->
+            getString(
+                R.string.guide_fat_ring,
+                coordinate(f.groups(ProofRole.Pivot).single().cells.single()),
+                f.pattern.size,
+                digits,
+            )
+        "xyzRing" -> {
+            // The fast path and the general ring finder order their cells differently.
+            val bridge = f.groups(ProofRole.Bridge).single()
             getString(
                 R.string.guide_xyz_ring,
-                coordinate(f.pattern.first()),
-                locations(f.pattern.drop(1).take(2)),
-                source,
+                coordinate(f.groups(ProofRole.Pivot).single().cells.single()),
+                locations(f.groups(ProofRole.Wing).flatMap(ProofGroup::cells)),
+                houses(bridge.houses),
                 digits,
-                f.groups(ProofRole.Bridge).first().candidates.first().digit,
+                bridge.candidates.first().digit,
             )
+        }
         "wxyzWing" ->
             getString(
                 R.string.guide_wxyz_wing,
@@ -117,9 +131,12 @@ internal fun Resources.explain(f: Finding): String {
         "sueDeCoq" -> getString(R.string.guide_sue_de_coq, source, unitName(f.target), digits)
         "fireworks" ->
             getString(
-                if (f.kind == "triple") R.string.guide_fireworks_triple
-                else R.string.guide_fireworks_dual,
-                coordinate(f.groups(ProofRole.Pivot).first().cells.first()),
+                when (f.kind) {
+                    "quadruple" -> R.string.guide_fireworks_quadruple
+                    "triple" -> R.string.guide_fireworks_triple
+                    else -> R.string.guide_fireworks_dual
+                },
+                locations(f.groups(ProofRole.Pivot).flatMap(ProofGroup::cells)),
                 digits,
             )
         "brokenWing" -> getString(R.string.guide_broken_wing, digits)
@@ -202,7 +219,18 @@ internal fun Resources.explain(f: Finding): String {
         "juniorExocet",
         "seniorExocet",
         "weakExocet" -> explainExocet(f, digits)
-        "tripletOddagon" -> getString(R.string.guide_triplet_oddagon, digits)
+        "tripletOddagon" ->
+            if (f.kind == "xz") {
+                val (near, far) = f.groups(ProofRole.Guardian)
+                getString(
+                    R.string.guide_oddagon_xz,
+                    coordinate(f.groups(ProofRole.Bridge).single().cells.single()),
+                    near.candidates.single().digit,
+                    coordinate(near.cells.single()),
+                    far.candidates.single().digit,
+                    coordinate(far.cells.single()),
+                )
+            } else getString(R.string.guide_triplet_oddagon, digits)
         "multifish" ->
             getString(
                 R.string.guide_multifish,
@@ -303,6 +331,37 @@ private fun Resources.explainChain(f: Finding): String {
     return getString(shape) +
         "\n\n" +
         getString(conclusion, nodeDescription(nodes.first()), nodeDescription(nodes.last()))
+}
+
+private fun Resources.explainGuardians(f: Finding): String {
+    val premise =
+        when (f.technique) {
+            "uniqueMatrix" -> {
+                val base = f.groups(ProofRole.Base).single().candidates.map { it.digit }.distinct().sorted()
+                getString(R.string.guide_unique_matrix, join(base))
+            }
+            "reverseBug" ->
+                getString(R.string.guide_reverse_bug, locations(f.groups(ProofRole.Guardian).single().cells))
+            "qiuDeadlyPattern" ->
+                getString(R.string.guide_qiu, locations(f.groups(ProofRole.Base).single().cells))
+            else -> getString(R.string.guide_broken_loop)
+        }
+    val consequence =
+        when (f.kind) {
+            "type1" -> if (f.fill != null) R.string.guide_guardian_fill else R.string.guide_unique_single_escape
+            "type2" -> R.string.guide_unique_shared_escape
+            "type3" -> R.string.guide_unique_subset_escape
+            "type4" -> when (f.technique) {
+                "uniqueMatrix" -> R.string.guide_matrix_confined
+                "reverseBug" -> R.string.guide_reverse_link
+                else -> R.string.guide_guardian_link
+            }
+            "locked" -> R.string.guide_qiu_locked
+            "externalType1" -> R.string.guide_qiu_external_single
+            "externalType2" -> R.string.guide_qiu_external_shared
+            else -> return premise
+        }
+    return premise + "\n\n" + getString(consequence)
 }
 
 private fun Resources.explainUniqueness(f: Finding, digits: String): String {

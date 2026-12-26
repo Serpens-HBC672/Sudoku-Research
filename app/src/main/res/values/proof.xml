@@ -27,7 +27,7 @@
     <string name="guide_w_wing">%1$s是两个互相看不见的双值格，候选都是 %2$s。%3$s中的 %4$d 无论落在标出的哪个连接候选上，都会挡住至少一个翼格的 %4$d。\n\n受到阻挡的翼格只好填 %5$d。因此，凡同时看得见两个翼格的位置，都不能再填 %5$d。</string>
     <string name="guide_xy_wing">先看枢纽%1$s，再看两个翼格%2$s。枢纽取其中一个候选，就会挡住一个翼格的另一个数字，迫使那个翼格填 %3$d。\n\n枢纽取另一个候选，结论只会换到另一个翼格。无论哪边成立，同时看得见两个翼格的位置都不能是 %3$d。</string>
     <string name="guide_xyz_wing">枢纽%1$s有三个候选，%2$s这两个翼格都含有 %3$d。枢纽如果取另外两个数字中的一个，就会迫使相应翼格取 %3$d。\n\n枢纽自己也可能取 %3$d。因此这次需要同时看得见枢纽和两个翼格，才能划掉 %3$d。</string>
-    <string name="guide_xyz_ring">%1$s和两个翼格%2$s首先构成一个 XYZ 翼。若两个翼格都填 %5$d，就会挡掉%3$s里标出的所有 %5$d，造成矛盾。\n\n因此三个结构格要各用一次 %4$s。把桥接区域也算进来后，标出的待删候选在任何允许的摆法里都会冲突。</string>
+    <string name="guide_xyz_ring">看枢纽 %1$s 和两个翼格 %2$s。若两翼都填 %5$d，%3$s 就没有位置可填 %5$d。\n\n因此三格必须各用一次 %4$s。结合桥接区域，排除与所有可行摆法都冲突的候选。</string>
     <string name="guide_wxyz_wing">%1$s合起来只有 %2$s。除了 %3$d，其余每个数字的所有候选都彼此看得见，因此每个至多在这四格出现一次。\n\n四个格子不能只靠三个数字填满，所以 %3$d 至少出现一次。看得见它所有可能位置的候选就可以划掉。</string>
     <string name="guide_finned_fish">在%2$s中安放数字 %1$d。大部分候选落在%3$s，只有%4$s这些位置伸到外面，称为鱼鳍。\n\n如果鱼鳍都不成立，%5$d 个基础区域刚好占满这 %5$d 个覆盖区域。如果任意鱼鳍成立，能看见每个鱼鳍的目标也会被挡住。标出的 %1$d 在两种情况下都不能成立。</string>
     <string name="guide_sue_de_coq">把%1$s与%2$s的交叉格看作一组，两侧各有一个候选集。两侧能用的数字互不重叠，同时会和交叉格争用数字。\n\n标出的格子数恰好等于候选数字 %3$s 的个数，所以每个数字都必须在结构里安排一次。结构外看得见某个数字所有落点的位置，不能再填那个数字。</string>
@@ -139,4 +139,20 @@
     <string name="rating_family_chains">最难链式类</string>
     <string name="rating_family_rank">最难 Rank（秩）类</string>
     <string name="rating_family_fish">最难鱼形类</string>
+    <string name="guide_esp">标出的 %1$d 格与候选数字的种数相同。除 %2$d 外，每个数字的所有落点都在同一行、列或宫内，至多使用一次。\n\n因此 %2$d 至少出现一次。能看见它所有落点的位置都可以删去它。</string>
+    <string name="guide_braid_lite">三个宫各有一对标出的格子，候选数字都是 %1$s。行列限制使一组中使用的数字也必须出现在另外两组中。\n\n逐一检查数字配对，排除无法在三组中同时成立的数字。</string>
+    <string name="guide_unique_matrix">若矩阵的九格只用 %1$s，就能在保持各行、列、宫数字集合不变的情况下得到另一种填法。原题只有一个解，因此矩阵内至少有一格必须使用额外数字。</string>
+    <string name="guide_matrix_confined">同一区域内，两个基础数字都只能落在标出的三格中。余下一格必须留给额外数字，因此这三格不能再用其他基础数字。</string>
+    <string name="guide_reverse_bug">若空格 %1$s 都只用环中的两个数字，就能在结构外互换这两个数字，同时保留全部已知数。原题只有一个解，因此至少有一格必须使用其他数字。</string>
+    <string name="guide_reverse_link">强链的一端若成立，两格就不能同时取这个数字。若另一端成立，它会直接排除目标格的该候选。两种情况都能得到同一消除。</string>
+    <string name="guide_broken_loop">假设所有守卫候选都不成立，环上每一对相邻候选就恰有一个为真。环长为奇数，真假交替一圈会产生矛盾。因此至少一个守卫候选成立。</string>
+    <string name="guide_guardian_fill">这里只有一个守卫候选，可以直接填入。</string>
+    <string name="guide_guardian_link">一个数字在该区域只能落在标出的两格之一。另一格必须打破原有结构，因此两格中的其余候选可以排除。</string>
+    <string name="guide_qiu">观察角格 %1$s 和标出的交叉区域。若两个角格的数字都出现在交叉区域，就能交换角格并重排相关格子，得到第二个解。至少一个角格的数字必须在该宫的交叉区域外出现。</string>
+    <string name="guide_qiu_locked">只有一个角格候选数字能落在交叉区域之外。它必须落在那里，因此可以从交叉区域删去。</string>
+    <string name="guide_qiu_external_single">宫内交叉区域外只剩一个空格。它必须取角格的候选数字之一，其他候选可以排除。</string>
+    <string name="guide_qiu_external_shared">外部守卫格中只有一个数字能满足条件。看得见它所有可能落点的格子都不能再填这个数字。</string>
+    <string name="guide_fat_ring">以 %1$s 为交点，标出的 %2$d 格共有候选 %3$s。若某个数字同时落在横臂和纵臂，它在对应的桥接宫中就无处可放。\n\n因此每个数字恰好出现一次。排除与所有可行位置都冲突的候选。</string>
+    <string name="guide_fireworks_quadruple">以对角的 %1$s 为中心，两组烟花共用两个翼格。四个数字 %2$s 必须各占一个角，每个中心只能使用自己那一组的数字。\n\n若某个数字落在翼格，中心的另一条线仍须在中心宫内放置它，因此宫内两条线之外也能排除该数字。</string>
+    <string name="guide_oddagon_xz">三值奇环至少需要一个守卫候选。若双值格 %1$s 填 %2$d，就会排除 %3$s 的 %2$d，迫使 %5$s 填 %4$d。\n\n否则 %1$s 自己就填 %4$d。因此同时看得见 %1$s 和 %5$s 的格子都不能填 %4$d。</string>
 </resources>
