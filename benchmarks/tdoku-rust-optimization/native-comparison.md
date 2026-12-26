@@ -11,7 +11,7 @@
 ## 测量边界
 
 - 主线对照：`50e7878ea7840a9b7866bdadccdf169156fa0c33`；优化实现：`ae9fdd09594d5fcd2f1037019f6c9357da15c512`。两端 Rust 都调用正式 `sudoku_core::BruteForceSolver::Tdoku.check`，并返回 `Unique(Grid)`；没有只测试私有热函数。
-- C++：未修改的 [上游 af426180 的 solver_dpll_triad_simd.cc](https://github.com/t-dillon/tdoku/blob/af426180dc53aef89b82868e7b3fdfcf42165654/src/solver_dpll_triad_simd.cc)，调用 `TdokuSolverDpllTriadSimd(grid, 2, 0, …)`。仓内 `assets/tdoku/data.zip` 是数据集，不是 C++ 源码归档。两端同样求唯一区分或第二解即停。C++ 计数接口不返回唯一解棋盘；Rust 即使按公开接口构造棋盘也计入耗时。传播顺序或搜索树不要求完全相同，没有只求第一解、缓存题面答案、按语料预分类或并行解题。
+- C++：未修改的 [上游 af426180 的 solver_dpll_triad_simd.cc](https://github.com/t-dillon/tdoku/blob/af426180dc53aef89b82868e7b3fdfcf42165654/src/solver_dpll_triad_simd.cc)，调用 `TdokuSolverDpllTriadSimd(grid, 2, 0, …)`。仓内 [Tdoku 资产](../../assets/tdoku/README.md) 为基准数据集。两端同样求唯一区分或第二解即停。C++ 计数接口不返回唯一解棋盘；Rust 即使按公开接口构造棋盘也计入耗时。传播顺序或搜索树不要求完全相同，没有只求第一解、缓存题面答案、按语料预分类或并行解题。
 - 复用 [原题文件](puzzles-1000.txt)，SHA-256 `16204b8e42747b6a0e79556722e8e6440c06bc6367466b338514a6aade09ab2e`。57 道项目基准 + 来自原版论坛难题集的 943 道。整批 1000 道独立计时，不是把前两行相加。
 - 单台 x86-64 Linux 云机，Intel Xeon Platinum 8573C，单线程绑定逻辑 CPU 5（开始前 3 秒采样空闲 94.7%）。客体报告约 2.30 GHz，未锁定物理机频率；云调度会影响个别轮次。GCC 14.2.0 `-O3 -march=native`；Rust 1.88.0 (LLVM 20.1.5) Cargo release，`-C target-cpu=native`、关闭 LTO。两端均可使用同一主机的全部原生指令集；没有单方面禁用 C++ 的 AVX-512。题面预读/格式转换、进程启动、输出均不在计时区。每种程序每组先跑 2 遍暖机；每轮每种程序连续完整处理 20 批，12 轮，程序顺序按正反顺序并轮换首位，报告每批毫秒数与各程序中位数。
 - 12 轮的单轮 Rust/C++ 比值范围：project57 0.80–2.01×，forum943 0.73–1.17×，combined1000 0.52–1.33×。报告中位数，不声称每一轮都在 15% 内。对受调度影响最大的短题组，额外连续 200 批/轮重测 12 轮：C++ 2.048 ms、主线 Rust 12.707 ms、优化 Rust 2.108 ms（+2.9%）；见[独立加长复测 CSV](project57-long.csv)。复测只需在下方的计时命令增加 `--dataset project57 --repeats 200`。
