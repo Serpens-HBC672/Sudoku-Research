@@ -12,6 +12,18 @@
 
 **Android 可使用 69 项逻辑技巧**。提示保留先讲解、再应用的流程，复杂步骤可查看候选着色、连线和分支依据。「测难度」显示 SE 风格峰值、累加、ER、EP、ED 和同轨迹 YZF 基础分。启动时显示空盘。点预设难度并确认「应用」就会生成新题，也可用「自定义」指定 17 到 45 个已知数。点「开始挑战」才计时。「继续上局」暂时停用。
 
+## Acknowledgements
+
+Our deepest thanks go to [Kyouyama Kazusa (@kyoyama-kazusa)](https://github.com/kyoyama-kazusa), the developer of [Sudoku Studio](https://github.com/kyoyama-kazusa/Sudoku). His extensive work on advanced and rarely implemented Sudoku techniques, and especially the publicly available C# implementations, has been the principal upstream reference for much of the later development of our logical solving engine. This project owes a great deal to his generosity in sharing that work. Our independent Rust adaptations, optimizations, and regression tests also aim to contribute useful findings back to the upstream project.
+
+We sincerely thank our project collaborator [@ryoumiyahayato](https://github.com/ryoumiyahayato), and everyone who has genuinely contributed to development, migration, testing, internationalization, and maintenance. These contributions have made the native Android and Rust project possible.
+
+We acknowledge [OpenAI Codex](https://openai.com/codex) and OpenAI Dots for their substantial AI-assisted implementation, migration, code review, testing, and research work. We also acknowledge Claude for its essential assistance with the original web solver and the early development of the project. AI-generated implementations and claims remain subject to human review, source inspection, and independent verification.
+
+We gratefully acknowledge Bernhard Hobiger, the original author of [HoDoKu](https://hodoku.sourceforge.net/en/index.php), and its subsequent maintainers for their contributions to human-style solving techniques, educational resources, and difficulty evaluation. HoDoKu's default technique scores are an important reference for our own difficulty reporting.
+
+For the original upstream licenses, source snapshots, and the distinction between ported code and research references, see [Third-party notices](THIRD_PARTY_NOTICES.md).
+
 ## 真机测试
 
 - 验证最新代码，请下载 [主分支构建](https://github.com/Serpens-HBC672/Sudoku-Research/actions/workflows/android-native.yml?query=branch%3Amain) 的 `Sudoku-Android-Preview`，登录 GitHub 后解压安装 `-android-test.apk`。它可与正式包并排使用，测试签名可能随构建变化。
