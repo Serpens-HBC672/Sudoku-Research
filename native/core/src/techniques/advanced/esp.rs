@@ -2,13 +2,6 @@
 use super::*;
 use crate::board::ALL;
 
-// CellMap visits smaller sets first, then larger cell indices first.
-fn selections(b: &Board, zone: u128) -> Vec<(u128, u16)> {
-    let mut result: Vec<_> = subsets(zone).map(|s| (s, union(b, s))).collect();
-    result.sort_unstable_by_key(|&(s, _)| (s.count_ones(), !s));
-    result
-}
-
 pub(in crate::techniques) fn esp(b: &Board) -> Option<Deduction> {
     find(b, |_| true)
 }
@@ -33,25 +26,39 @@ fn find(b: &Board, accept: impl Fn(&Deduction) -> bool) -> Option<Deduction> {
             if eligible == 0 {
                 continue;
             }
-            let centers = selections(b, overlap);
-            let mut centers = centers
-                .into_iter()
+            let mut centers = ordered_subsets(overlap, 3)
+                .map(|c| (c, union(b, c)))
                 .filter(|&(c, m)| m.count_ones() > c.count_ones() + 1)
                 .peekable();
             if centers.peek().is_none() {
                 continue;
             }
-            let arms = selections(b, outside);
+            let arms: Vec<_> = ordered_subsets(outside, 6)
+                .map(|s| (s, union(b, s)))
+                .collect();
             for (center, m) in centers {
                 let rest = block & open & !center;
                 // Unselected intersection cells can participate on the box side.
-                for (left, x) in selections(b, rest & eligible) {
-                    if left == rest || !members(outside).any(|i| (x & b.masks[i]).count_ones() <= 1)
-                    {
+                for left in ordered_subsets(rest & eligible, rest.count_ones().saturating_sub(1)) {
+                    let x = union(b, left);
+                    // Each right cell must individually share at most one
+                    // digit with the box arm. Only those cells can help
+                    // meet the minimum size set by the current union.
+                    let available = members(outside)
+                        .filter(|&i| (x & b.masks[i]).count_ones() <= 1)
+                        .count() as u32;
+                    let n = (center | left).count_ones();
+                    let minimum = (m | x).count_ones().saturating_sub(n).max(1);
+                    if available < minimum {
                         continue;
                     }
-                    let n = (center | left).count_ones();
                     for &(right, y) in &arms {
+                        if right.count_ones() < minimum {
+                            continue;
+                        }
+                        if right.count_ones() > available {
+                            break;
+                        }
                         let size = n + right.count_ones();
                         if size > 9 {
                             break;

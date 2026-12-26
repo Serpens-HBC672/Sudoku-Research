@@ -66,7 +66,7 @@ fn find(b: &Board, xyz_only: bool) -> Option<Deduction> {
             continue;
         }
         let limit = if xyz_only { 1 } else { 6 };
-        for left in arms(horizontal, limit) {
+        for left in ordered_subsets(horizontal, limit) {
             let mut candidates = vertical;
             let mut x = 0;
             let mut repeated = 0;
@@ -80,7 +80,7 @@ fn find(b: &Board, xyz_only: bool) -> Option<Deduction> {
             {
                 continue;
             }
-            for right in arms(candidates, limit.min(7 - left.count_ones())) {
+            for right in ordered_subsets(candidates, limit.min(7 - left.count_ones())) {
                 let shape = left | right | at(pivot);
                 let y = union(b, right);
                 let mask = center | x | y;
@@ -112,12 +112,6 @@ fn find(b: &Board, xyz_only: bool) -> Option<Deduction> {
         }
     }
     None
-}
-
-fn arms(zone: u128, limit: u32) -> Vec<u128> {
-    let mut arms: Vec<_> = subsets(zone).filter(|s| s.count_ones() <= limit).collect();
-    arms.sort_unstable_by_key(|s| (s.count_ones(), !s));
-    arms
 }
 
 fn deduce(
