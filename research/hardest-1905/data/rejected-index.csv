@@ -1,0 +1,46 @@
+id,technique,rejected_step,false_eliminations,jsonl_line
+258,JuniorExocetAdjacentTarget,3,r4c2<>4 r6c7<>2,1
+261,JuniorExocetAdjacentTarget,3,r3c1<>5 r4c3<>9,2
+264,JuniorExocetAdjacentTarget,3,r5c6<>7 r6c2<>9,3
+612,JuniorExocetMirrorSync,2,r8c6<>6 r1c5<>1,4
+1099,JuniorExocetAdjacentTarget,3,r6c2<>1 r8c1<>4,5
+1362,JuniorExocetAdjacentTarget,3,r6c6<>7 r3c5<>9,6
+1579,JuniorExocetAdjacentTarget,6,r9c9<>9 r7c3<>3,7
+2150,JuniorExocetAdjacentTarget,3,r6c2<>1 r8c1<>4,8
+2348,JuniorExocetAdjacentTarget,4,r1c2<>6 r5c3<>4,9
+2844,JuniorExocetAdjacentTarget,3,r2c2<>3 r8c3<>8,10
+3081,JuniorExocetMirrorSync,2,r8c8<>3 r9c6<>5,11
+3510,JuniorExocetAdjacentTarget,3,r7c9<>3 r9c1<>4,12
+3738,JuniorExocetMirrorSync,2,r2c4<>6 r1c9<>4,13
+4191,JuniorExocetAdjacentTarget,5,r4c5<>9 r6c1<>2,14
+4443,JuniorExocetAdjacentTarget,2,r4c2<>1,15
+4861,JuniorExocetAdjacentTarget,3,r4c9<>5 r5c5<>4,16
+5416,JuniorExocetAdjacentTarget,3,r5c7<>3 r6c5<>6,17
+6976,JuniorExocetAdjacentTarget,3,r8c9<>4 r9c2<>7,18
+7834,WeakExocetAdjacentTarget,2,r2c4<>4,19
+10622,JuniorExocetAdjacentTarget,4,r9c9<>1 r8c3<>9,20
+11013,JuniorExocetAdjacentTarget,5,r3c4<>3 r4c6<>7,21
+12373,JuniorExocetAdjacentTarget,5,r8c6<>4 r9c7<>3,22
+12639,JuniorExocetAdjacentTarget,4,r6c9<>8 r5c6<>4,23
+13055,JuniorExocetAdjacentTarget,4,r6c7<>5 r5c3<>3,24
+15278,JuniorExocetAdjacentTarget,4,r3c1<>3 r4c3<>9,25
+16022,JuniorExocetMirrorSync,4,r4c2<>1 r9c1<>6,26
+16744,WeakExocetAdjacentTarget,3,r4c9<>3,27
+17186,JuniorExocetAdjacentTarget,4,r9c2<>7 r7c8<>1,28
+17247,JuniorExocetAdjacentTarget,5,r1c6<>6 r4c5<>2,29
+19140,JuniorExocetMirrorSync,3,r2c4<>6 r1c9<>4,30
+19247,JuniorExocetAdjacentTarget,2,r8c3<>5 r7c7<>7,31
+19285,JuniorExocetAdjacentTarget,3,r4c6<>4 r6c1<>8,32
+20454,JuniorExocetAdjacentTarget,3,r9c2<>2 r5c1<>1,33
+22343,JuniorExocetAdjacentTarget,2,r1c9<>4 r2c4<>6,34
+22465,JuniorExocetAdjacentTarget,3,r9c6<>7 r3c5<>9,35
+25244,JuniorExocetAdjacentTarget,3,r4c2<>1,36
+25660,JuniorExocetAdjacentTarget,3,r4c9<>4 r6c1<>8,37
+29063,JuniorExocetMirrorSync,3,r6c2<>8 r5c4<>2,38
+33398,JuniorExocetAdjacentTarget,5,r5c1<>4 r6c8<>6,39
+37711,JuniorExocetAdjacentTarget,3,r6c2<>7 r8c1<>3,40
+38506,JuniorExocetAdjacentTarget,3,r3c5<>1 r8c6<>6,41
+39364,JuniorExocetAdjacentTarget,2,r1c9<>4 r2c4<>6,42
+41187,JuniorExocetAdjacentTarget,4,r5c5<>4 r6c2<>7,43
+41216,JuniorExocetAdjacentTarget,4,r5c8<>4 r6c2<>7,44
+45225,JuniorExocetAdjacentTarget,2,r9c1<>3 r4c2<>1,45

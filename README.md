@@ -1,5 +1,7 @@
 # Sudoku-Research · Android 原生数独与求解研究
 
+> **Research report:** [16,037 Logical Stalls — How Far Can Modern Sudoku Solvers Go?](research/hardest-1905/RESEARCH.md) — 48,635 puzzles, a 721-case comparison across three engines, and 45 [rejected Exocet steps](research/hardest-1905/CASES.md) with reproducible candidate states.
+
 > **Research report:** [Six Extreme Sudoku Puzzles and the 42nd Elimination](assets/sixth-stall/RESEARCH.md) — a shared 214-candidate stall and three ways to get Rust moving again.
 
 > **Research report:** [One Puzzle, Many Languages — A Fixed-Trace Dynamic Nishio Performance Study](DYNAMIC-NISHIO-BENCHMARK-RESEARCH.md) — a 257-step exact-match benchmark, 45,312 propagation calls, a unified leaderboard, optimized implementations, and reproducible timing data.
