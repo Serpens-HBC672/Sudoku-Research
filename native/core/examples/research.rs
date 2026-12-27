@@ -64,7 +64,7 @@ fn main() {
         assert_eq!(peak == 1200, count > 0);
         println!(
             "{}",
-            json!({"id":id,"puzzle":t,"trace":trace,"reveals":reveals,"fallbacks":count,"us":us,"se":peak,"logical_se":logical,"yzf":sum("yzfBase"),"hodoku":sum("hodokuBase")})
+            json!({"id":id,"puzzle":t,"trace":trace,"reveals":reveals,"fallbacks":count,"us":us,"se":peak,"logical_se":logical,"se_sum":sum("seWeight"),"yzf":sum("yzfBase"),"hodoku":sum("hodokuBase")})
         );
     }
 }
