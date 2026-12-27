@@ -239,6 +239,12 @@ Consider Golden Nugget, fixture #22. At the first stop the archive reported a si
 
 We called this a [*rogue technique*](../../SUDOKU-SOLVER-RESEARCH.md#8-a-proposed-term-rogue-techniques-数独无赖技巧), our term for an implementation that takes liberties with the inference rules its name promises. A bounded nested contradiction search can produce an excellent proof. The label `dynamicNishioChain` alone tells the reader nothing about that inner search. We stand by the five completed grids. We decline to count them as five demonstrations of standard human techniques.
 
+**Making a solver stop honestly can be a greater technical achievement than making it solve more puzzles.**
+
+Expanding a search procedure until it produces an answer is comparatively straightforward. Establishing precise inference boundaries, enforcing them consistently, preserving verifiable evidence, and refusing to proceed when those boundaries have been exhausted can demand considerably more engineering discipline.
+
+A decrease in reported logical completion rate may therefore represent genuine progress when it results from correcting an improperly defined technique. In such circumstances, the solver has become more trustworthy, even though its apparent solving power has diminished.
+
 AI assistants do much of our migration and research work. That makes uncritical acceptance of generated code particularly dangerous here. An assistant can invent a rule, implement it, write tests that reward its own interpretation and cite the passing tests as evidence that the rule is standard. **A mistaken premise can survive every stage.** We object to assigning a model work beyond its demonstrated competence and then presenting its confidence as expertise. That standard applies just as sharply when the model praises Sudoku-Research. Our claim about HoDoKu merits exactly the skepticism we wanted when an assistant asserted the reverse. Compare the [Rust snapshots](data/rust5.jsonl.gz) with [HoDoKu’s masks](data/hodoku-expanded.tsv). If we misclassified a pair, the cell and digit that contradict us belong in the record.
 
 ### More Techniques, More Opportunities for Error?
