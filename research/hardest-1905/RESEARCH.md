@@ -2,7 +2,7 @@
 
 *A Large-Scale Empirical Study of Logical Solving, Deductive Stalls, and Cross-Engine Correctness*
 
-**Sudoku-Research · 27 December 2026** · [Data and reproduction](README.md) · [721 paired cases](data/comparison.csv) · [45 rejected steps](CASES.md) · [56 shared opening stalls](data/shared-zero.csv)
+**Sudoku-Research · 27 December 2026** · [Discussion](#7-discussion) · [Data and reproduction](README.md) · [721 paired cases](data/comparison.csv) · [45 rejected steps](CASES.md) · [56 shared opening stalls](data/shared-zero.csv)
 
 ## Abstract
 
@@ -23,6 +23,12 @@ We asked three questions.
 3. When a third engine proposes a new deduction, can we check it independently?
 
 A **logical stall** is a search call returning no move under a fixed list of techniques, order, and internal limits, with empty cells remaining. The title counts *puzzles with at least one stall*. The number of stall events was higher. A **zero-step stall** requires a completed search that found no opening deduction. A timeout with no reported steps does not qualify.
+
+### Who did the work, and how did we check it?
+
+AI assistants are the primary tools we use to migrate solving techniques and conduct computational research. Under the maintainer’s direction, [Codex and Dots](../../ACKNOWLEDGEMENTS.md) have carried out much of the implementation, code review and testing. This includes [adapting techniques from Sudoku Studio to Rust](https://github.com/Serpens-HBC672/Sudoku-Research/commit/cd8dbbe2fded5c6029f9d3736adec8989bb6441b). For this study, Codex ran the Rust and HoDoKu comparisons and analyzed the combined records. Dots ran Studio and supplied its measurements and rejection snapshots. The named solver programs produced the moves.
+
+That reliance on AI is why we care about the distinction between an explanation that sounds convincing and a deduction someone else can check. Our [earlier account of AI-generated Sudoku software](../../SUDOKU-SOLVER-RESEARCH.md#9-why-this-matters-for-ai-generated-sudoku-software) described the maintainer’s objection to accepting a model’s technical claims on trust. Here we put one of our own claims about solver strength to a test that could contradict it.
 
 ### Corpus and identification
 
@@ -195,7 +201,70 @@ Three experiments now have concrete starting points.
 - **Independent eliminations.** Compare template support on the four HoDoKu exceptions. Require exact cell-digit agreement, especially when totals match.
 - **Safety.** Revisit the 45 preserved snapshots after a change to Exocet logic. Reject any proposal removing a required digit, then check whether valid eliminations survive on control cases. Replaying only the givens may bypass the original state.
 
-The collection reveals a practical boundary of these configurations. It gives no proof of an absolute limit on human reasoning. A puzzle that stopped two engines before their first move could take a third to a full solution, a guarded rejection, or an unfinished search. Keeping those outcomes separate makes the next test possible.
+## 7. Discussion
+
+### Reputation Is Not a Benchmark
+
+If we judged HoDoKu and Sudoku-Research by the number of puzzles they solved in the matched challenge, we would report a tie at zero. That verdict would discard almost everything we learned from running them.
+
+**Sudoku-Research showed stronger deductive reach than HoDoKu 2.3.0 on this cohort under both tested profiles.** Against expanded HoDoKu the strict containment count was 377 to 1, with 340 identical endpoints and three incomparable pairs. Even after we selected puzzles on which Rust repeatedly needed help, it could make an opening move on 207 boards where expanded HoDoKu found none. The reverse count was zero.
+
+Our [earlier study](../../assets/sixth-stall/RESEARCH.md#the-maintainers-assessment-and-future-research-direction) recorded the maintainer’s view that Sudoku-Research had overtaken HoDoKu in logical solving strength and was still pursuing Sudoku Studio. The evidence here supports the first part for candidate reduction on these 721 puzzles. The selection leaves a conspicuous blind spot. A puzzle that HoDoKu solves and Rust finishes with just one or two reveals could never enter this comparison. A broader ranking would need a sample selected independently of all three engines and paired results in both directions.
+
+The single reverse result deserves as much scrutiny as the 377. On #29187, which rule lets HoDoKu remove 4 from r2c7 when Rust stops? The [expanded trace](data/hodoku-expanded.tsv) points to template elimination. That one candidate gives us a concrete test for improving Rust. A reputation for excellence, whether inherited or newly earned, cannot tell us which candidate we missed.
+
+### The Myth of the World's Hardest Sudoku
+
+What would a developer learn by testing only Platinum Blonde, AI Escargot, Easter Monster and Golden Nugget? With our engine, the most help any one of them needed was two reveals. In set 5, **721 puzzles exceeded that ceiling**. A benchmark made entirely of famous puzzles would have missed every three-, four- and five-reveal path in this study.
+
+Even within a single engine, “hardest” hides a choice of question. Is it hardest to find a first move, or hardest to finish after someone supplies one? Of the 3,311 puzzles on which Rust could not begin, [2,146 needed just one reveal](data/paths.csv). Conversely, on ten of the thirteen five-reveal puzzles Rust could begin unaided. A test of opening strength and a test of repeated dependence on help would send a researcher to different boards.
+
+The same caution applies to the appeal of a universal technique. Alternating inference chains (AICs) connect many familiar patterns, and the engine selected ordinary AIC 187,985 times. Yet a configuration with ordinary, grouped and complex AIC still stopped on 16,037 puzzles. To claim that a longer chain could break a particular stall, give the starting masks, define the allowed links and exhibit the chain. To claim that no such chain exists takes a different argument. A search that returned empty within its limits cannot supply it.
+
+### When Artificial Intelligence Inherits Historical Assumptions
+
+The maintainer recalls AI assistants confidently ranking HoDoKu above Sudoku-Research in reviews that cited no source inspection, named no versions and showed no paired runs. This experience helped motivate the comparison. We did not sample model responses systematically or investigate training data. The episode raises a question about the quality of the review, regardless of how the model arrived at its answer.
+
+For a project that relies on AI to port techniques, this has consequences beyond an unfair review. An assistant can turn a plausible description into a finder, write tests that reproduce its own interpretation, then explain why the passing tests confirm the description. **A mistaken premise can survive all three stages.** A second model repeating the premise adds little if neither can justify the elimination.
+
+We object to assigning a model work beyond its demonstrated competence and publishing the result on the strength of its fluency. We hold our own tools to the same standard. The claim that Rust has surpassed HoDoKu merits exactly the skepticism we wanted when an assistant asserted the reverse. Readers can test our conclusion by comparing the [Rust snapshots](data/rust5.jsonl.gz) with [HoDoKu’s masks](data/hodoku-expanded.tsv). If we have misclassified a single pair, a reviewer can point to the exact cell and digit and ask us to replay that position.
+
+### More Techniques, More Opportunities for Error?
+
+On **#447** and **#258**, Studio opened with the same two technique labels, in order. It then proposed the same third variant on both boards.
+
+| Studio step | #447 | #258 |
+|---|---|---|
+| 1 | Franken Senior Exocet | Franken Senior Exocet |
+| 2 | Junior Exocet Locked Member | Junior Exocet Locked Member |
+| 3 | Junior Exocet Adjacent Target accepted | Junior Exocet Adjacent Target rejected |
+| Outcome | Solved in 90 steps | Two proposed deletions contradicted the solution |
+
+Both puzzles had stopped Rust and HoDoKu before their first move. For a developer porting the third rule, #447 alone makes an attractive demonstration. [#258](CASES.md#258) supplies the test that demonstration lacks. A change that simply suppresses the variant could clear the error counter while losing a useful deduction on #447. Test both positions and inspect which conclusions survive.
+
+The 45 rejections cannot establish that larger catalogues cause higher error rates. We lack comparable counts of every opportunity to propose each rule, including searches cut short by time limits. What the experiment does establish is the value of keeping the searcher and its checker separate. Studio’s guard preserved the last valid state and gave us the evidence to challenge a proposal from a solver we use as an upstream reference.
+
+### How Much of Sudoku Remains Unexplored?
+
+There is a tempting analogy with ocean exploration. Sounding the Mariana Trench tells us something extraordinary about one place. It tells us very little about how much of the seafloor we have mapped. Testing a celebrated Sudoku has the same limitation.
+
+Have familiar methods reached a plateau, or are their implementations missing deductions that experienced solvers already know? A useful place to start is [#33](data/shared-zero.csv), where all three engines returned normally without a move. Its opening has 57 empty cells and 216 candidates. Everyone starts with precisely the same information. There is no earlier choice of technique to blame for a missed opportunity.
+
+```text
+980760500
+004000070
+000003009
+600009000
+030080000
+007200050
+020000010
+005000407
+000100205
+```
+
+Run `python3 scripts/case.py 33` from the [study directory](README.md) to inspect the opening masks and all three records.
+
+**Can you find one deduction on #33 and show exactly why it holds?** An existing proof that the engines overlooked would expose a gap in their coverage. A proof that needs a different inference rule would give us a reason to study that rule. Either contribution would teach us more than another nomination for the world’s hardest Sudoku.
 
 ---
 
