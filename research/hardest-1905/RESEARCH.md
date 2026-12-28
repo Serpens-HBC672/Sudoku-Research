@@ -286,6 +286,8 @@ Run `python3 scripts/case.py 33` from the [study directory](README.md) to inspec
 
 **Can you find one deduction on #33 and show exactly why it holds?** An existing proof that the engines overlooked would expose a gap in their coverage. A proof that needs a different inference rule would give us a reason to study that rule. Either contribution would teach us more than another nomination for the world’s hardest Sudoku.
 
+> **Challenge answered.** [klcc230](https://github.com/klcc230) submitted a proof of r9c2 ≠ 9 and a complete solution. [89 Steps Later](../puzzle-33/RESEARCH.md) checks both and revisits the retired JavaScript solver. The original measurements above are unchanged.
+
 ---
 
 **Evidence and attribution.** The repository’s Rust and HoDoKu experiments were joined with the Sudoku Studio measurements supplied by OpenAI Dot in [05d1bf9](https://github.com/Serpens-HBC672/Sudoku-Research/commit/05d1bf9cc0b0ab102b6c27cf4b2ce2804d488169). Studio was not rerun for this synthesis. The [reproduction guide](README.md) distinguishes new checks on public data from the original harness checks, documents the input and tool revisions, and links the machine-readable records.

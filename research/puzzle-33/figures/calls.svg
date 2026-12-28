@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 304" role="img" aria-labelledby="title desc">
+<title id="title">Propagation calls behind four Dynamic Nishio hints</title>
+<desc id="desc">Step six accounts for 1,310 of 1,904 calls. Of these, 792 were needed to replay the winning assumption.</desc>
+<rect width="850" height="304" rx="12" fill="#f3f6fa"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="16" fill="#152b43">
+<text x="26" y="37" font-size="21" font-weight="bold">Propagation calls per successful search</text>
+<path stroke="#097970" stroke-width="13" d="M27 67h20"/><text x="56" y="73">Winning assumption</text>
+<path stroke="#dd9941" stroke-width="13" d="M270 67h20"/><text x="299" y="73">Other calls</text>
+<text x="803" y="73" text-anchor="end">Total</text>
+<text x="26" y="112">Step 1 · r1c3≠1</text>
+<rect x="183" y="95" width="551" height="22" fill="#e2e8f0"/>
+<rect x="183" y="95" width="14.28" height="22" fill="#097970"/>
+<rect x="197.28" y="95" width="0.00" height="22" fill="#dd9941"/>
+<text x="803" y="112" text-anchor="end" font-weight="bold">34</text>
+<text x="26" y="162">Step 4 · r1c3≠2</text>
+<rect x="183" y="145" width="551" height="22" fill="#e2e8f0"/>
+<rect x="183" y="145" width="7.14" height="22" fill="#097970"/>
+<rect x="190.14" y="145" width="0.00" height="22" fill="#dd9941"/>
+<text x="803" y="162" text-anchor="end" font-weight="bold">17</text>
+<text x="26" y="212">Step 6 · r1c6≠2</text>
+<rect x="183" y="195" width="551" height="22" fill="#e2e8f0"/>
+<rect x="183" y="195" width="332.64" height="22" fill="#097970"/>
+<rect x="515.64" y="195" width="217.56" height="22" fill="#dd9941"/>
+<text x="803" y="212" text-anchor="end" font-weight="bold">1,310</text>
+<text x="26" y="262">Step 9 · r1c6≠4</text>
+<rect x="183" y="245" width="551" height="22" fill="#e2e8f0"/>
+<rect x="183" y="245" width="23.10" height="22" fill="#097970"/>
+<rect x="206.10" y="245" width="204.96" height="22" fill="#dd9941"/>
+<text x="803" y="262" text-anchor="end" font-weight="bold">543</text>
+</g></svg>
