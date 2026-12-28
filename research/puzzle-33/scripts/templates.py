@@ -41,7 +41,7 @@ def masks(d):
             yield sum(1 << i for i in group)
 
 
-T = {d: list(masks(d)) for d in D}
+T = {d: list(masks(d)) for d in "123456789"}
 print("templates", [(d, len(T[d])) for d in D])
 L = sum(1 << i for i in locked)
 
@@ -77,3 +77,35 @@ excluded = [
 ]
 assert len(excluded) == 9 and ("r9c2", "9") in excluded
 print("covered:", len(out), "excluded:", excluded)
+
+
+# Control for the choice of digits. Never feed deletions back into the grid.
+def scan(group):
+    required = sum(1 << i for i in C if C[i].issubset(group))
+    support = [0] * len(group)
+    count = 0
+    for combo in enumerate_masks(group):
+        if sum(combo) & required != required:
+            continue
+        count += 1
+        for j, mask in enumerate(combo):
+            support[j] |= mask
+    assert count > 0
+    lost = {
+        (rc(i), d)
+        for j, d in enumerate(group)
+        for i in C
+        if d in C[i] and not (support[j] >> i & 1)
+    }
+    return count, lost
+
+
+for size in range(1, 5):
+    groups = list(itertools.combinations(T, size))
+    hits = {}
+    for group in groups:
+        count, lost = scan(group)
+        if lost:
+            hits["".join(group)] = (count, lost)
+    print("digits:", size, "groups:", len(groups), "productive:", list(hits))
+    assert hits == ({D: (43, set(excluded))} if size == 4 else {})

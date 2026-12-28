@@ -98,6 +98,27 @@ Stages 2–10 contain 48, 27, 25, 44, 47, 40, 40, 33 and 20 listed steps inside 
 
 ## 4. The hidden power of four digits
 
+### 4.1 From classical POM to four-digit pattern overlay
+
+The **Pattern Overlay Method (POM)**, also called *templating*, has an established literature and working solver implementations. Its unit of reasoning is the placement of **all nine copies of one digit**. For example, a template for 9 must include every given 9 and place the other copies in candidate cells, exactly once per row, column and box.
+
+Why **46,656** templates per digit on an empty grid? In each of the three horizontal bands, assign its three rows to its three boxes in 3! ways. Independently, in each of the three vertical stacks, assign its three columns to its three boxes in 3! ways. Each box now has one designated row and one designated column. Their intersection fixes its cell. Every template has exactly one such description, giving (3!)⁶ = 46,656.
+
+Filter that family against the current grid. Provided at least one template survives, the **intersection** of surviving templates gives forced positions and the **union** gives all supported positions. Delete the digit from any candidate outside that union. An empty family signals a contradiction.
+
+There is historical precedent for going beyond one digit. [Sudopedia’s POM article, “Multiple Digits”](https://www.sudopedia.org/wiki/Pattern_Overlay_Method#Multiple_Digits), starts from a bivalue cell. One of its two digits must occupy it, and their two templates cannot overlap. This example already combines two ideas that matter on #33. Different digits must stay apart, **and** a cell with no other options must be covered.
+
+| Reference | What the implementation does |
+|---|---|
+| [HoDoKu’s Templates manual](https://hodoku.sourceforge.net/en/tech_last.php#ts) and [2.3.0 TemplateSolver](https://github.com/PseudoFish/Hodoku/blob/49ccee8e47143bf453fb9ccf4b8fa4dc96efe0bf/src/solver/TemplateSolver.java#L123-L166) | By the January 2020 revision, Template Set and Template Delete already used the intersection and union tests. The [underlying loop](https://github.com/PseudoFish/Hodoku/blob/49ccee8e47143bf453fb9ccf4b8fa4dc96efe0bf/src/solver/SudokuStepFinder.java#L987-L1037) also repeatedly prunes templates conflicting with another digit’s forced positions. That refinement can use information across digits without retaining complete four-template tuples. |
+| [Sudoku Studio, PatternOverlayStepSearcher at af01a1a7](https://github.com/kyoyama-kazusa/Sudoku/blob/af01a1a7c35649b0e4a439d3be735c113ea20fd4/src/Sudoku.Analytics/Analytics/StepSearchers/LastResorts/PatternOverlayStepSearcher.cs#L51-L100) | The searcher precomputes the 46,656 templates and unions the admissible maps separately for each digit. It emits eliminations for unsupported positions. This describes the source, without assuming the Balanced run invoked every available searcher. |
+
+The opening of #33 has **no bivalue cell**. The contributor’s approach generalizes the coverage condition. Choose a digit set *D*, take one template per digit and require the templates to be disjoint. For every empty cell whose entire candidate set lies in *D*, at least one of those templates must occupy the cell. For example, {3,6,8} is already confined to {3,6,8,9}. All four candidates need not be present.
+
+We credit klcc230 for the concrete application and proof on #33. We use **four-digit POM** as a description of this experiment. The sources establish prior use of templates and multi-digit reasoning. They leave open who first described this exact four-digit test or whether the contributor arrived at it independently.
+
+### 4.2 The one tuple that leaves a hole
+
 The submission describes a separate way to *find* the opening. Start with the seven cells whose candidates are confined to {3,6,8,9}.
 
 ```text
@@ -105,7 +126,7 @@ r7c3   r7c7   r7c9   r8c4   r8c8   r9c3   r9c8
 3689   3689   368    3689   3689   3689   3689
 ```
 
-A template places one digit once in each row, column and box, respecting known digits. [HoDoKu's documentation](https://hodoku.sourceforge.net/en/tech_last.php#ts) describes the single-digit method. Here we join four template families and test coverage. We use **four-digit pattern overlay** descriptively and make no priority claim.
+The counts below follow the four families for 3, 6, 8 and 9 from independent placements to jointly supported ones.
 
 | Filter in our [enumerator](scripts/templates.py) | Remaining tuples | Supporting r9c2 = 9 |
 |---|---:|---:|
@@ -133,6 +154,21 @@ Every completion induces a surviving tuple. A surviving tuple might still fail t
 | 6 | r5c6, r5c7, r7c6 |
 | 8 | r4c8 |
 | 9 | r9c2 |
+
+### 4.3 Did the choice of digits matter?
+
+We reran the [same test](scripts/templates.py) for **every nonempty subset of up to four digits**. Each run started with the original 216 candidates. We counted a group as productive if at least one candidate for a selected digit had no support in any surviving tuple. We never transferred deletions between groups.
+
+| Digits selected | Groups tested | Groups yielding deletions |
+|---:|---:|---:|
+| 1 | 9 | 0 |
+| 2 | 36 | 0 |
+| 3 | 84 | 0 |
+| 4 | 126 | **1** |
+
+Only **{3,6,8,9}** yielded deletions, exactly the nine above. Four is therefore the minimum group size for this particular support test on the opening grid. The result says nothing about the minimum size of a proof using other rules, or about algorithms that repeatedly combine information from different groups.
+
+### 4.4 Can Rust continue?
 
 We tried giving Rust a head start. The [native probe](scripts/probe.rs) held the givens, technique order and no-reveal policy fixed.
 

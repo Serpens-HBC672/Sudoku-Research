@@ -23,7 +23,7 @@ python3 scripts/check.py
 python3 scripts/templates.py
 ```
 
-The Python checker reads the pinned JS step arrays by line number without executing the JS. The control flow and some individual moves are transcribed from the proof. The checksum matters because this is a checker for one certificate. It should finish with the grid beginning 983761542. The template program enumerates partial placements from the givens alone and prints the exceptional tuple and all nine deletions. It does not count full solutions.
+The Python checker reads the pinned JS step arrays by line number without executing the JS. The control flow and some individual moves are transcribed from the proof. The checksum matters because this is a checker for one certificate. It should finish with the grid beginning 983761542. The template program enumerates partial placements from the givens alone and prints the exceptional tuple and all nine deletions. It also checks all 255 digit groups of sizes one through four from the unchanged opening. Only 3689 should appear as productive. It does not count full solutions.
 
 For the original three-engine observations run `(cd ../hardest-1905 && python3 scripts/case.py 33)`. The [earlier reproduction guide](../hardest-1905/README.md) documents the source versions and settings.
 
