@@ -68,6 +68,13 @@ class ContrastTest {
                 contrast(outline, bg, 3.0)
                 // The solid perimeter conveys the region even when the fill is subtle.
                 for (accent in accents) contrast(accent, bg, 3.0)
+                val group = proofAccent(ProofTone.Teal)
+                contrast(group, group.copy(alpha = .05f).compositeOver(bg), 3.0)
+            }
+            for (underlay in backgrounds + accents) {
+                val halo = surface.copy(alpha = .84f).compositeOver(underlay)
+                contrast(proofAccent(ProofTone.Blue), halo, 3.0)
+                contrast(proofAccent(ProofTone.Violet), halo, 3.0)
             }
         }
     }

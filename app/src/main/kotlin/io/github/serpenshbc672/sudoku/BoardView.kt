@@ -14,10 +14,12 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
@@ -167,8 +169,8 @@ fun BoardView(
                     // Keep the ordinary peer cue small and clear of candidate labels.
                     drawLine(
                         palette.outline,
-                        Offset(x + .41f * w, y + .055f * w),
-                        Offset(x + .59f * w, y + .055f * w),
+                        Offset(x + .045f * w, y + .41f * w),
+                        Offset(x + .045f * w, y + .59f * w),
                         w * .035f,
                     )
                 }
@@ -279,10 +281,14 @@ fun BoardView(
                 drawLine(ink, Offset(i * w, 0f), Offset(i * w, size.height), stroke)
                 drawLine(ink, Offset(0f, i * w), Offset(size.width, i * w), stroke)
             }
-            for (house in marks.houseColors.indices) {
-                val color = accent(marks.houseColors[house])
-                if (color != null) houseOutline(house, w, color, marks.covers[house])
-                else if (house == marks.sourceHouse) houseOutline(house, w, palette.secondary, false)
+            if (marks.sourceHouse != null || marks.houseColors.any { it != 0 }) {
+                clipPath(glyphs(grid, visibleMasks, w), ClipOp.Difference) {
+                    for (house in marks.houseColors.indices) {
+                        val color = accent(marks.houseColors[house])
+                        if (color != null) houseOutline(house, w, color, marks.covers[house])
+                        else if (house == marks.sourceHouse) houseOutline(house, w, palette.secondary, false)
+                    }
+                }
             }
             if (selected != null) {
                 val inset = 1.4.dp.toPx()
@@ -295,7 +301,13 @@ fun BoardView(
             }
         }
         if (solution == null)
-            ProofOverlay(hint?.proof?.paths.orEmpty().focusing(proofLayer), grid, visibleMasks, palette)
+            ProofOverlay(
+                hint?.proof?.paths.orEmpty().focusing(proofLayer),
+                grid,
+                visibleMasks,
+                board.masks,
+                palette,
+            )
         // Each cell is independently focusable by keyboard and TalkBack.
         Column(Modifier.fillMaxSize().semantics { collectionInfo = CollectionInfo(9, 9) }) {
             repeat(9) { row ->

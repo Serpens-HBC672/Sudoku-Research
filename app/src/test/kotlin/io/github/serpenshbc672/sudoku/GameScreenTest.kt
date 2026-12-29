@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import io.github.serpenshbc672.engine.LinkKind
+import io.github.serpenshbc672.engine.NativeEngine
 import io.github.serpenshbc672.engine.ProofNode
 import io.github.serpenshbc672.engine.ProofPath
 import java.time.Duration
@@ -353,8 +355,12 @@ class GameScreenTest {
         val bounds = Rect(.06f, .06f, 8.94f, 8.94f)
         val grid = "0".repeat(81)
         val masks = IntArray(81)
-        val focused = layoutArrows(listOf(forward), 1f, bounds, grid, masks).single()
-        val combined = layoutArrows(listOf(forward, backward), 1f, bounds, grid, masks)
+        masks[0] = 1
+        masks[8] = 1
+        fun arrows(paths: List<ProofPath>) =
+            layoutProof(paths, 1f, bounds, grid, masks, masks.toList()).arrows
+        val focused = arrows(listOf(forward)).single()
+        val combined = arrows(listOf(forward, backward))
         assertEquals(2, combined.size)
         assertNotEquals(focused.shaft.getBounds(), combined.first().shaft.getBounds())
         for (arrow in combined + focused) {
@@ -362,6 +368,93 @@ class GameScreenTest {
                 val ink = path.getBounds()
                 assertTrue(ink.left >= bounds.left && ink.top >= bounds.top)
                 assertTrue(ink.right <= bounds.right && ink.bottom <= bounds.bottom)
+            }
+        }
+    }
+
+    @Test
+    fun proofPortsAreLiveMembersEvenWhenTheMiddleCellIsFilled() {
+        val grid = "080" + "0".repeat(78)
+        val masks = IntArray(81) { 1 shl 4 }
+        val left = ProofNode(listOf(18, 27), 5)
+        val right = ProofNode(listOf(2, 0, 2), 5)
+        val path = ProofPath(listOf(left, right), listOf(LinkKind.Strong))
+        val reverse = ProofPath(listOf(right, left), listOf(LinkKind.Weak))
+        val bounds = Rect(.06f, .06f, 8.94f, 8.94f)
+        fun layout(paths: List<ProofPath>, legal: List<Int> = masks.toList()) =
+            layoutProof(paths, 1f, bounds, grid, masks, legal)
+
+        val result = layout(listOf(path, path, reverse))
+        assertEquals(2, result.groups.size)
+        assertEquals(2, result.arrows.size)
+        val target = ProofNode(listOf(0, 2), 5)
+        assertTrue(result.groups.getValue(target).connectors != null)
+        assertTrue(result.groups.getValue(left).connectors == null)
+        fun atMember(point: Offset, node: ProofNode) =
+            node.cells.any { (point - candidateCenter(it, node.digit, 1f)).getDistance() in 0.18f..0.20f }
+        val forward = result.arrows.first()
+        assertTrue(atMember(forward.tip, right))
+        assertTrue(atMember(forward.start, left))
+        assertTrue(atMember(result.arrows.last().start, right))
+        assertTrue((forward.tip - candidateCenter(1, 5, 1f)).getDistance() > .75f)
+
+        val legal = masks.toMutableList()
+        legal[0] = 0
+        val partial = layout(listOf(path), legal)
+        assertEquals(setOf(left), partial.groups.keys)
+        assertTrue((partial.arrows.single().tip - candidateCenter(2, 5, 1f)).getDistance() < .17f)
+        legal[2] = 0
+        assertTrue(layout(listOf(path), legal).arrows.isEmpty())
+        masks[0] = 0
+        masks[2] = 0
+        assertTrue(layout(listOf(path)).arrows.isEmpty())
+    }
+
+    @Test
+    fun proofGroupsRespectBystandersAndInvalidNodesBreakTheChain() {
+        val bounds = Rect(.06f, .06f, 8.94f, 8.94f)
+        val masks = IntArray(81)
+        val grid = "0".repeat(81)
+        val group = ProofNode(listOf(0, 2, 18), 5)
+        val end = ProofNode(listOf(80), 5)
+        for (cell in group.cells + end.cells) masks[cell] = 16
+        val path = ProofPath(listOf(group, end), listOf(LinkKind.Weak))
+        fun layout(p: ProofPath) = layoutProof(listOf(p), 1f, bounds, grid, masks, masks.toList())
+        val clean = layout(path).groups.getValue(group)
+        assertEquals(3, clean.hull.size)
+        assertTrue(clean.connectors == null)
+        masks[1] = 16
+        assertTrue(layout(path).groups.getValue(group).connectors != null)
+        val broken = ProofPath(
+            listOf(group, ProofNode(listOf(81, -1, 40), 5), end),
+            listOf(LinkKind.Strong, LinkKind.Weak),
+        )
+        assertTrue(layout(broken).arrows.isEmpty())
+        masks[80] = 16 or 32
+        val short = ProofPath(listOf(end, ProofNode(listOf(80), 6)), listOf(LinkKind.Strong))
+        assertEquals(1, layout(short).arrows.size)
+    }
+
+    @Test
+    fun realGroupAndAlsPathsKeepTheirVisibleLinks() {
+        val board = NativeEngine.load(
+            "006000000080003600900100050000000420600700800000459000031000200000008007590000004"
+        )
+        val bounds = Rect(.06f, .06f, 8.94f, 8.94f)
+        for (key in listOf("groupedAic", "alsChain", "deathBlossom")) {
+            val hint = NativeEngine.hints(board, listOf(key)).single().finding
+            val paths = requireNotNull(hint.proof).paths
+            val masks = board.masks.toIntArray()
+            val layout = layoutProof(paths, 1f, bounds, board.grid, masks, board.masks)
+            val members = paths.flatMap { it.nodes }.filter { it.cells.size > 1 }.toSet()
+            assertTrue(members.isNotEmpty())
+            assertEquals(members, layout.groups.keys, key)
+            val links = paths.flatMap { it.nodes.zipWithNext().zip(it.links) }.distinct()
+            assertEquals(links.size, layout.arrows.size, key)
+            for (index in paths.indices) {
+                val focus = paths.focusing(index)
+                val focused = layoutProof(focus, 1f, bounds, board.grid, masks, board.masks)
+                assertEquals(paths[index].nodes.filter { it.cells.size > 1 }.toSet(), focused.groups.keys)
             }
         }
     }
