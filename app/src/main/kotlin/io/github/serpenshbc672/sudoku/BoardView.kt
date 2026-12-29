@@ -15,6 +15,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -23,6 +25,40 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import io.github.serpenshbc672.engine.Board
 import io.github.serpenshbc672.engine.Finding
+
+internal const val CELL_TINT = .16f
+internal const val HOUSE_TINT = .09f
+internal const val SOURCE_TINT = .12f
+internal const val BRANCH_TINT = .10f
+
+// Inset the contour from the grid. A house has one continuous perimeter, even
+// where another house or a higher priority cell takes over the background.
+private fun DrawScope.houseOutline(house: Int, w: Float, ink: Color, dashed: Boolean) {
+    val box = house >= 18
+    val column = house in 9..17
+    val x = if (box) house % 3 * 3 else if (column) house - 9 else 0
+    val y = if (box) (house - 18) / 3 * 3 else if (column) 0 else house
+    val columns = if (box) 3 else if (column) 1 else 9
+    val rows = if (box) 3 else if (column) 9 else 1
+    val inset = if (box) w * .078f else w * .043f
+    val dash = if (dashed) PathEffect.dashPathEffect(floatArrayOf(w * .19f, w * .09f)) else null
+    drawRoundRect(
+        ink,
+        Offset(x * w + inset, y * w + inset),
+        Size(columns * w - 2 * inset, rows * w - 2 * inset),
+        CornerRadius(w * .09f),
+        style = Stroke(w * .034f, pathEffect = dash),
+    )
+}
+
+private fun DrawScope.cellCorners(x: Float, y: Float, w: Float, color: Color) {
+    val radius = w * .415f
+    for (dx in -1..1 step 2) for (dy in -1..1 step 2) {
+        val corner = Offset(x + w / 2 + dx * radius, y + w / 2 + dy * radius)
+        drawLine(color, corner, corner - Offset(dx * w * .14f, 0f), w * .046f)
+        drawLine(color, corner, corner - Offset(0f, dy * w * .14f), w * .046f)
+    }
+}
 
 @Composable
 fun BoardView(
@@ -103,16 +139,39 @@ fun BoardView(
                     when {
                         invalid -> palette.errorContainer
                         hintCell -> palette.secondaryContainer
-                        roleColor != null -> roleColor.copy(alpha = .115f)
-                        marks.source[i] -> palette.secondary.copy(alpha = .085f)
-                        houseColor != null -> houseColor.copy(alpha = .055f)
-                        marks.branchTouch[i] -> accents[ProofTone.Violet.ordinal].copy(alpha = .07f)
+                        roleColor != null -> roleColor.copy(alpha = CELL_TINT)
+                        marks.source[i] -> palette.secondary.copy(alpha = SOURCE_TINT)
+                        houseColor != null -> houseColor.copy(alpha = HOUSE_TINT)
+                        marks.branchTouch[i] -> accents[ProofTone.Violet.ordinal].copy(alpha = BRANCH_TINT)
                         selected == i -> palette.primaryContainer
                         same -> palette.primary.copy(alpha = 0.15f)
                         peer -> peerBackground
                         else -> Color.Transparent
                     }
                 drawRect(bg, Offset(x, y), Size(w, w))
+                if (roleColor != null) {
+                    val inset = w * .062f
+                    drawRoundRect(
+                        roleColor,
+                        Offset(x + inset, y + inset),
+                        Size(w - 2 * inset, w - 2 * inset),
+                        CornerRadius(w * .16f),
+                        style = Stroke(w * .043f),
+                    )
+                }
+                if (marks.branchTouch[i]) {
+                    cellCorners(x, y, w, accents[ProofTone.Violet.ordinal])
+                }
+                if (same && selected != i && hint == null) cellCorners(x, y, w, palette.primary)
+                if (peer && !same && selected != i && hint == null) {
+                    // Keep the ordinary peer cue small and clear of candidate labels.
+                    drawLine(
+                        palette.outline,
+                        Offset(x + .41f * w, y + .055f * w),
+                        Offset(x + .59f * w, y + .055f * w),
+                        w * .035f,
+                    )
+                }
                 if (hintCell) {
                     val inset = 1.6.dp.toPx()
                     drawRect(
@@ -219,6 +278,11 @@ fun BoardView(
                 val ink = if (major) palette.onSurface else palette.outline
                 drawLine(ink, Offset(i * w, 0f), Offset(i * w, size.height), stroke)
                 drawLine(ink, Offset(0f, i * w), Offset(size.width, i * w), stroke)
+            }
+            for (house in marks.houseColors.indices) {
+                val color = accent(marks.houseColors[house])
+                if (color != null) houseOutline(house, w, color, marks.covers[house])
+                else if (house == marks.sourceHouse) houseOutline(house, w, palette.secondary, false)
             }
             if (selected != null) {
                 val inset = 1.4.dp.toPx()

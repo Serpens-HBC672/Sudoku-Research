@@ -13,6 +13,8 @@ internal class Highlights(finding: Finding?, board: Board, proofLayer: Int? = nu
     val candidateColors = IntArray(81 * 9)
     val cellColors = IntArray(81)
     val houseColors = IntArray(27)
+    val covers = BooleanArray(27)
+    val sourceHouse = finding?.unit
     val branchTouch = BooleanArray(81)
 
     init {
@@ -42,7 +44,10 @@ internal class Highlights(finding: Finding?, board: Board, proofLayer: Int? = nu
                     // A dense MSLS cover is shown on its candidates; tint the
                     // entire house only for the much sparser region roles.
                     if (group.role != ProofRole.Cover || group.candidates.isEmpty()) {
-                        for (house in group.houses) houseColors[house] = houseColors[house] or color
+                        for (house in group.houses) {
+                            houseColors[house] = houseColors[house] or color
+                            if (group.role == ProofRole.Cover) covers[house] = true
+                        }
                     }
                 }
                 for (path in proof.paths.focusing(proofLayer)) {

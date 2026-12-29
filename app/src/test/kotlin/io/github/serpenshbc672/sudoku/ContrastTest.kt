@@ -42,6 +42,7 @@ class ContrastTest {
                 for (ink in listOf(onSurface, onSurfaceVariant, primary, error)) contrast(ink, bg)
                 contrast(outline, bg, 3.0)
             }
+            val accents = ProofTone.entries.map(theme::proofAccent)
             val backgrounds =
                 listOf(
                     surfaceContainerLowest,
@@ -50,7 +51,14 @@ class ContrastTest {
                     errorContainer,
                     primary.copy(alpha = .15f).compositeOver(surfaceContainerLowest),
                     boardPeer,
-                )
+                    secondary.copy(alpha = SOURCE_TINT).compositeOver(surfaceContainerLowest),
+                    proofAccent(ProofTone.Violet).copy(alpha = BRANCH_TINT)
+                        .compositeOver(surfaceContainerLowest),
+                ) + accents.flatMap { color ->
+                    listOf(CELL_TINT, HOUSE_TINT).map { alpha ->
+                        color.copy(alpha = alpha).compositeOver(surfaceContainerLowest)
+                    }
+                }
             for (bg in backgrounds) {
                 for (ink in
                     listOf(onSurface, onSurfaceVariant, primary, secondary, error)) contrast(
@@ -58,6 +66,8 @@ class ContrastTest {
                     bg,
                 )
                 contrast(outline, bg, 3.0)
+                // The solid perimeter conveys the region even when the fill is subtle.
+                for (accent in accents) contrast(accent, bg, 3.0)
             }
         }
     }
