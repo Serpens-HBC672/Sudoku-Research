@@ -1,0 +1,106 @@
+name: HoDoKu 2.6.0 Set 4
+on:
+  workflow_dispatch:
+  push:
+    branches: [Codex/set4-hodoku-2.6.0]
+    paths: ['research/hdk4/**', '.github/workflows/hdk4-2.6.0.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            research/hdk4
+            assets/tdoku/data/puzzles4_*
+          sparse-checkout-cone-mode: false
+      - working-directory: research/hdk4
+        shell: bash
+        run: |
+          export PATH="$JAVA_HOME_21_X64/bin:$PATH"
+          java -version
+          export HDK_JAR="$RUNNER_TEMP/Hodoku.jar"
+          curl --retry 4 -fsSL https://github.com/wyzelli/HoDoKu/releases/download/2.6.0/HoDoKu.jar -o "$HDK_JAR"
+          echo "4a5f1d62330052f412493055e51327cbd16eff7d1c6a9a3a208bd470fea8f4ff  $HDK_JAR" | sha256sum -c -
+          javac -cp "$HDK_JAR" Batch.java
+          # Positive control is separate from the sampled JVMs and output.
+          mkdir control
+          (
+            cd control
+            printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<java class="java.beans.XMLDecoder"><object class="sudoku.Options"/></java>' > hodoku.hcfg
+            printf '%s\n' '0 530070000600195000098000060800060003400803001700020006060000280000419005000080079' | java -XX:ActiveProcessorCount=1 -Xmx1900m -Djava.awt.headless=true -Duser.language=en -Djava.io.tmpdir=. -cp "../:$HDK_JAR" Batch > control.csv
+            grep -q '^0,solved,' control.csv
+            echo 'HoDoKu 2.6.0 positive control passed'
+          )
+          python3 prepare.py ${{ matrix.shard }}
+          mkdir output
+          pids=()
+          for lane in 0 1 2 3; do
+            mkdir "$lane"
+            name="${{ matrix.shard }}-$lane"
+            (cd "$lane"
+             printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<java class="java.beans.XMLDecoder"><object class="sudoku.Options"/></java>' > hodoku.hcfg
+             python3 ../worker.py < "../$lane.txt" > "../output/$name.csv" 2> "../output/$name.log"
+             diff <(cut -d' ' -f1 "../$lane.txt") <(cut -d, -f1 "../output/$name.csv")
+            ) &
+            pids+=("$!")
+          done
+          failed=0
+          for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+          exit "$failed"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hdk260-${{ matrix.shard }}
+          path: research/hdk4/output/
+          overwrite: true
+          if-no-files-found: error
+  collect:
+    needs: compare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: research/hdk4/samples.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: hdk260-*
+          path: parts
+          merge-multiple: true
+      - run: |
+          python3 - <<'PY'
+          import collections, csv, json
+          from pathlib import Path
+          groups = json.loads(Path('research/hdk4/samples.json').read_text())
+          expected = set().union(*map(set, groups))
+          csvs = sorted(Path('parts').glob('*.csv'))
+          assert len(csvs) == 80
+          rows = [r for p in csvs for r in csv.reader(p.open())]
+          assert len(rows) == len(expected) == 14944
+          assert len({int(r[0]) for r in rows}) == len(rows)
+          assert {int(r[0]) for r in rows} == expected
+          assert all(len(r) == 4 for r in rows)
+          assert not any(r[1] in ('error', '') for r in rows)
+          counts = collections.Counter(r[1] for r in rows)
+          print('Exact frozen sample coverage:', len(rows))
+          for label, count in sorted(counts.items()):
+              print(count, label)
+          for i, group in enumerate(groups):
+              ids = set(group)
+              print('group', i, collections.Counter(r[1] for r in rows if int(r[0]) in ids))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hdk260-combined
+          path: parts/
+          overwrite: true
