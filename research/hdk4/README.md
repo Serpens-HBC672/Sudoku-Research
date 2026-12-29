@@ -1,0 +1,5 @@
+# Set 4 HoDoKu comparison
+
+Frozen input record IDs in samples.json, one array per Rust reveal count (0 through 7), followed by the independent zero-step sample. From Sudoku Research run 52078258561, take the lowest SHA-256 hashes of ASCII strings `42/k/id` per group, using k=8 for zero-step. Sample sizes are checked in prepare.py. Overlap is solved once. The same 14,944 unique puzzles were separately checked for uniqueness with Tdoku before dispatch. The Java driver receives no solution. The public JAR is downloaded on each runner and checked against the pinned hash.
+
+Twenty jobs each run four single-worker JVMs. A 180-second per-puzzle watchdog records a separate timeout and restarts the JVM. No brute force or incomplete step. See Batch.java for search bounds. Each returned action includes a snapshot of 81 three-hex-digit values (1–511 candidate mask, 512 + digit for a placement). Timing includes snapshot capture. A completed job certifies output coverage only. Validate the snapshots separately before drawing conclusions.

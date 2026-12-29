@@ -1,0 +1,72 @@
+name: HoDoKu Set 4
+on:
+  push:
+    branches: [Codex/set4-hodoku]
+    paths: ['research/hdk4/**', '.github/workflows/hdk4.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            research/hdk4
+            assets/tdoku/data/puzzles4_*
+          sparse-checkout-cone-mode: false
+      - working-directory: research/hdk4
+        shell: bash
+        run: |
+          export PATH="$JAVA_HOME_21_X64/bin:$PATH"
+          java -version
+          export HDK_JAR="$RUNNER_TEMP/Hodoku.jar"
+          curl --retry 4 -fsSL https://github.com/PseudoFish/Hodoku/releases/download/2.3.0/Hodoku.jar -o "$HDK_JAR"
+          echo "a6178f3317b09ecc21485b5dfbbfcfd8facbe3a5512e8243ba32d457608c0976  $HDK_JAR" | sha256sum -c -
+          javac -cp "$HDK_JAR" Batch.java
+          python3 prepare.py ${{ matrix.shard }}
+          mkdir output
+          pids=()
+          for lane in 0 1 2 3; do
+            mkdir "$lane"
+            name="${{ matrix.shard }}-$lane"
+            (cd "$lane"
+             printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<java class="java.beans.XMLDecoder"><object class="sudoku.Options"/></java>' > hodoku.hcfg
+             python3 ../worker.py < "../$lane.txt" > "../output/$name.csv" 2> "../output/$name.log"
+             diff <(cut -d' ' -f1 "../$lane.txt") <(cut -d, -f1 "../output/$name.csv")
+            ) &
+            pids+=("$!")
+          done
+          failed=0
+          for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+          exit "$failed"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hdk4-${{ matrix.shard }}
+          path: research/hdk4/output/
+          overwrite: true
+          if-no-files-found: error
+  collect:
+    needs: compare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: hdk4-*
+          path: parts
+          merge-multiple: true
+      - run: |
+          test "$(cat parts/*.csv | cut -d, -f1 | sort -u | wc -l)" -eq 14944
+          cat parts/*.csv | cut -d, -f2 | sort | uniq -c
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hdk4-combined
+          path: parts/
+          overwrite: true
