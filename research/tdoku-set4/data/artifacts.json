@@ -1,0 +1,34 @@
+[
+  {
+    "run_id": 52451283888,
+    "name": "ss342-combined",
+    "id": 18137583242,
+    "digest": "sha256:f51310c8fbc563a8964248bef02c09fc193e9e6c521396d457b14051aa256218",
+    "size": 22755680,
+    "expires_at": "2027-01-28T11:05:16Z"
+  },
+  {
+    "run_id": 52434410484,
+    "name": "hdk4-combined",
+    "id": 18107558854,
+    "digest": "sha256:65bc1a9c72c3681669d653278ef68e9ed24139bb3d1ae2fb98936efde49509fe",
+    "size": 1217262,
+    "expires_at": "2027-03-29T02:36:46Z"
+  },
+  {
+    "run_id": 52446996605,
+    "name": "hdk260-combined",
+    "id": 18113119586,
+    "digest": "sha256:5b922b945605bae5b5d67d18a16695b2d420e5a352a1e00f0ed67da3cb3eb7a4",
+    "size": 1217120,
+    "expires_at": "2027-03-29T04:13:14Z"
+  },
+  {
+    "run_id": 52078258561,
+    "name": "research-4-b31cc6d8a268ab9c02df20fff90a05174f1f3d22",
+    "id": 17991381614,
+    "digest": "sha256:3e4a88e5cd3e5bbbaedbc16a7c248242861b189e17c3340572a0a5c26230c811",
+    "size": 517740904,
+    "expires_at": "2027-03-27T17:14:36Z"
+  }
+]

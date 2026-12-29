@@ -1,5 +1,7 @@
 # Sudoku-Research · Android 原生数独与求解研究
 
+> **Research report:** [259 Runner-Hours Later — How Much Sudoku Logic Does a Second Buy?](research/tdoku-set4/RESEARCH.md) — 2,086,546 puzzles, 14,944 paired tests, [832 rejected steps](research/tdoku-set4/CORRECTNESS.md) and [three Dynamic Nishio rescues](research/tdoku-set4/CHALLENGES.md).
+
 > **Research report:** [89 Steps Later — The Return of the “Rogue Technique” on Puzzle #33](research/puzzle-33/RESEARCH.md) — klcc230’s Gemini-assisted proof, a four-digit template audit and 1,904 propagation calls behind four legacy hints.
 
 > **Research report:** [16,037 Logical Stalls — How Far Can Modern Sudoku Solvers Go?](research/hardest-1905/RESEARCH.md) — 48,635 puzzles, a 721-case comparison across three engines, and 45 [rejected Exocet steps](research/hardest-1905/CASES.md) with reproducible candidate states.

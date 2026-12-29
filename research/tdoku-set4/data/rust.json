@@ -1,0 +1,44 @@
+{
+  "dataset": 4,
+  "sha256": "f8a98d5dff6ca4c61a9a5b7483b876c6f2a33f0c944e0f03b220c9a98b107230",
+  "seed": 42,
+  "jobs": 200,
+  "commit": "b31cc6d8a268ab9c02df20fff90a05174f1f3d22",
+  "size": 2086546,
+  "distribution": {
+    "0": 1304517,
+    "1": 593953,
+    "2": 158619,
+    "3": 25723,
+    "4": 3287,
+    "5": 408,
+    "6": 36,
+    "7": 3
+  },
+  "total": 1003785,
+  "steps": 188936893,
+  "median_us": 219306.0,
+  "p95_us": 494276,
+  "zero_reveal_maxima": {
+    "us": {
+      "value": 1712930,
+      "example_id": 85057
+    },
+    "logical_se": {
+      "value": 1060,
+      "example_id": 1
+    },
+    "se_sum": {
+      "value": 82930,
+      "example_id": 1350821
+    },
+    "yzf": {
+      "value": 35024,
+      "example_id": 1350821
+    },
+    "hodoku": {
+      "value": 35098,
+      "example_id": 1350821
+    }
+  }
+}
