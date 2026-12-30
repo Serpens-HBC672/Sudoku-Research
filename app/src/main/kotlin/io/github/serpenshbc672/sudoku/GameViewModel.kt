@@ -3,6 +3,8 @@ package io.github.serpenshbc672.sudoku
 import android.app.Application
 import android.content.Context
 import android.os.SystemClock
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -112,16 +114,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     var draftEdited by mutableStateOf(false)
         private set
 
-    var draftText by mutableStateOf("")
-        private set
-
-    fun editText(text: String) {
-        if (text.length <= 512) draftText = text
-    }
+    // Share text and selection with the IME across recompositions and page changes.
+    internal val draftInput = TextFieldState()
 
     fun exportDraft() {
         if (!creating || busy || draft?.now?.grid == emptyGrid) return
-        draftText = draft!!.now.grid.chunked(9).joinToString("\n")
+        draftInput.setTextAndPlaceCursorAtEnd(draft!!.now.grid.chunked(9).joinToString("\n"))
         feedback = Feedback(R.string.draft_exported)
     }
 
@@ -524,7 +522,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (grid == emptyGrid) {
             feedback =
                 Feedback(
-                    if (draftText.isBlank()) R.string.draft_empty else R.string.draft_map_first
+                    if (draftInput.text.isBlank()) R.string.draft_empty else R.string.draft_map_first
                 )
             return@launchRequest
         }

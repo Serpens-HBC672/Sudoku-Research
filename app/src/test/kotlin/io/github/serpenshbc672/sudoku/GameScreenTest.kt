@@ -4,6 +4,9 @@ import android.content.ClipboardManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
+import android.view.InputDevice
+import android.view.KeyCharacterMap
+import android.view.KeyEvent
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
@@ -14,15 +17,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.remember
+import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import io.github.serpenshbc672.engine.Fact
@@ -335,8 +339,7 @@ class GameScreenTest {
                         Modifier.fillMaxWidth()
                             .height(150.dp)
                             .testTag("message")
-                            .nestedScroll(remember { MessageScrollBoundary(message) })
-                            .verticalScroll(message)
+                            .messageScroll(message)
                     ) {
                         Spacer(Modifier.height(370.dp))
                     }
@@ -355,6 +358,51 @@ class GameScreenTest {
         }
         flingMessage()
         ui.runOnIdle { assertTrue(page.value > 90) }
+    }
+
+    @Test
+    fun firstTapWorksAsSoonAsTheHintListHasSettledAtEitherEdge() {
+        val page = ScrollState(0)
+        val message = ScrollState(0)
+        var picked = -1
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                Column(Modifier.fillMaxWidth().height(660.dp).verticalScroll(page)) {
+                    Column(
+                        Modifier.fillMaxWidth().height(520.dp).testTag("choices").messageScroll(message)
+                    ) {
+                        repeat(34) { index ->
+                            Surface(
+                                onClick = { picked = index },
+                                modifier = Modifier.fillMaxWidth().height(48.dp).testTag("row$index"),
+                            ) {}
+                        }
+                    }
+                    Spacer(Modifier.height(500.dp))
+                }
+            }
+        }
+        for (direction in listOf(1, -1)) {
+            val edge = ui.runOnIdle { if (direction == 1) message.maxValue else 0 }
+            val target = if (direction == 1) 32 else 1
+            ui.runOnIdle { message.dispatchRawDelta(edge - message.value - direction * 360f) }
+            ui.mainClock.autoAdvance = false
+            try {
+                ui.onNodeWithTag("choices").performTouchInput {
+                    swipe(center, center - Offset(0f, direction * 240f), durationMillis = 80)
+                }
+                // Sample before the unbounded fling would have stopped.
+                ui.mainClock.advanceTimeBy(160)
+                ui.onNodeWithTag("row$target").assertIsDisplayed().performTouchInput { click() }
+            } finally {
+                ui.mainClock.autoAdvance = true
+            }
+            ui.runOnIdle {
+                assertEquals(edge, message.value)
+                assertEquals(0, page.value)
+                assertEquals(target, picked)
+            }
+        }
     }
 
     @Test
@@ -544,6 +592,53 @@ class GameScreenTest {
         press("接手")
         ui.onNodeWithText("查看答案").assertIsEnabled()
         ui.runOnIdle { assertEquals(true, game.timing) }
+    }
+
+    @Test
+    fun draftCursorAndSelectionFollowArrowKeysWithoutEditingTheBoard() {
+        press("自建")
+        val field = ui.onNode(hasSetTextAction())
+        val puzzle = "123456789\n456789123\n789123456"
+        field.performScrollTo().performClick().performTextInput(puzzle)
+        val game = ui.runOnIdle { ViewModelProvider(ui.activity)[GameViewModel::class.java] }
+        val board = game.board
+        fun selection(range: TextRange) {
+            field.assertIsFocused()
+            assertEquals(range, field.fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange])
+        }
+        field.performTextInputSelection(TextRange(14))
+        field.performKeyInput { pressKey(Key.DirectionUp) }
+        selection(TextRange(4))
+        field.performKeyInput { pressKey(Key.DirectionRight) }
+        selection(TextRange(5))
+        field.performKeyInput { pressKey(Key.DirectionDown) }
+        selection(TextRange(15))
+        field.performKeyInput {
+            withKeyDown(Key.ShiftLeft) {
+                pressKey(Key.DirectionLeft)
+                pressKey(Key.DirectionLeft)
+            }
+        }
+        selection(TextRange(15, 13))
+        field.performTextInput("00")
+        field.assertTextEquals(puzzle.replaceRange(13, 15, "00"))
+        selection(TextRange(15))
+        // A soft keyboard can send shifted DPAD events instead of setSelection.
+        ui.runOnIdle {
+            for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+                ui.activity.dispatchKeyEvent(
+                    KeyEvent(
+                        0L, 0L, action, KeyEvent.KEYCODE_DPAD_DOWN, 0, KeyEvent.META_SHIFT_ON,
+                        KeyCharacterMap.VIRTUAL_KEYBOARD, 0, KeyEvent.FLAG_SOFT_KEYBOARD,
+                        InputDevice.SOURCE_KEYBOARD,
+                    )
+                )
+            }
+        }
+        selection(TextRange(15, 25))
+        field.performTextInput("1".repeat(513))
+        field.assertTextEquals(puzzle.replaceRange(13, 15, "00"))
+        ui.runOnIdle { assertEquals(board, game.board) }
     }
 
     @Test

@@ -3,6 +3,10 @@ package io.github.serpenshbc672.sudoku
 import android.content.ClipData
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -274,7 +278,7 @@ private fun StringPanel(game: GameViewModel, onBounds: (Rect) -> Unit) {
     DisposableEffect(game) { onDispose { game.keyboardEditing = false } }
     val lobby = game.lobby && !game.creating
     val grid = (if (lobby) emptyBoard else game.board!!).grid.chunked(9).joinToString("\n")
-    val input = game.draftText
+    val input = game.draftInput.text.toString()
     val focus = LocalFocusManager.current
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) {
@@ -292,15 +296,14 @@ private fun StringPanel(game: GameViewModel, onBounds: (Rect) -> Unit) {
     ) {
         if (game.creating) {
             OutlinedTextField(
-                input,
-                game::editText,
-                Modifier.fillMaxWidth()
+                state = game.draftInput,
+                modifier = Modifier.fillMaxWidth()
                     .onGloballyPositioned { onBounds(it.boundsInRoot()) }
                     .onFocusChanged { game.keyboardEditing = it.isFocused },
                 placeholder = { Text(stringResource(R.string.input_hint)) },
                 textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace),
-                minLines = 3,
-                maxLines = 9,
+                lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 9),
+                inputTransformation = InputTransformation.maxLength(512),
             )
         } else {
             Text(
@@ -341,7 +344,7 @@ private fun StringPanel(game: GameViewModel, onBounds: (Rect) -> Unit) {
                     copied = true
                 }
             }
-            if (game.creating) ToolIcon(Glyph.Close, input.isNotEmpty()) { game.editText("") }
+            if (game.creating) ToolIcon(Glyph.Close, input.isNotEmpty()) { game.draftInput.clearText() }
         }
     }
 }

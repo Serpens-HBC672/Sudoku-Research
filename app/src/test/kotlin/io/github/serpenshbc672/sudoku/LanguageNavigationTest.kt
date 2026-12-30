@@ -1,6 +1,7 @@
 package io.github.serpenshbc672.sudoku
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,6 +37,29 @@ class LanguageNavigationTest {
     @Test
     @Config(qualifiers = "ja-w320dp-h640dp-xhdpi")
     fun japaneseLanguagePage() = verifyLanguagePage("ja")
+
+    @Test
+    fun changingLanguagesKeepsTheWindowAndCurrentPage() {
+        val activity = ui.activity
+        val window = activity.window
+        ui.waitUntil(10_000) { ui.onAllNodes(hasText("设置")).fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("设置").performClick()
+        ui.onNodeWithText("语言").performScrollTo().performClick()
+        for ((choice, title) in listOf(
+            "English" to "Language",
+            "Français" to "Langue",
+            "日本語" to "言語",
+            "简体中文" to "语言",
+            "跟随系统语言" to "语言",
+        )) {
+            ui.onNodeWithText(choice).performScrollTo().performClick()
+            ui.onNodeWithText(title).assertExists()
+            ui.onNodeWithText(choice).assertIsSelected()
+            assertSame(activity, ui.activity)
+            assertSame(window, ui.activity.window)
+        }
+        assertEquals(LanguageOption.System, AppLanguage.selected(activity))
+    }
 
     private fun verifyLanguagePage(language: String) {
         assertEquals(language, ui.activity.resources.configuration.locales[0].language)

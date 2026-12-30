@@ -1,6 +1,6 @@
 package io.github.serpenshbc672.sudoku
 
-import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
@@ -16,6 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
@@ -31,8 +35,11 @@ class MainActivity : ComponentActivity() {
     private val game by
         viewModels<GameViewModel> { ViewModelProvider.AndroidViewModelFactory(application) }
 
-    override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(AppLanguage.forActivity(newBase))
+    private var language by mutableStateOf(LanguageOption.System)
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        language = AppLanguage.selected(this)
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -42,6 +49,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        language = AppLanguage.selected(this)
         enableEdgeToEdge()
         val session = game // Initialize outside the read-only timer snapshot.
         session.applyLaunchTheme()
@@ -58,7 +66,10 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
-            var language by remember { mutableStateOf(AppLanguage.selected(this@MainActivity)) }
+            // Keep the Activity's base configuration live for changes from system settings.
+            val resources = remember(language, LocalConfiguration.current) {
+                AppLanguage.forActivity(this@MainActivity, language).resources
+            }
             val dark =
                 when (game.theme) {
                     ThemeChoice.Dark -> true
@@ -85,9 +96,16 @@ class MainActivity : ComponentActivity() {
                     },
                     color = colors.background,
                 ) {
-                    SudokuScreen(game, language) { choice ->
-                        language = choice
-                        AppLanguage.select(this@MainActivity, choice)
+                    CompositionLocalProvider(
+                        LocalResources provides resources,
+                        LocalConfiguration provides Configuration(resources.configuration),
+                        // All supported languages, including the Chinese fallback, are LTR.
+                        LocalLayoutDirection provides LayoutDirection.Ltr,
+                    ) {
+                        SudokuScreen(game, language) { choice ->
+                            AppLanguage.select(this@MainActivity, choice)
+                            language = choice
+                        }
                     }
                 }
             }
@@ -96,6 +114,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        language = AppLanguage.selected(this)
         game.setForeground(true)
     }
 

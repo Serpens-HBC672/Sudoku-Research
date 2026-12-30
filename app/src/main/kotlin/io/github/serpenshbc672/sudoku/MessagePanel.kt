@@ -1,6 +1,9 @@
 package io.github.serpenshbc672.sudoku
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.FlingBehavior
+import androidx.compose.foundation.gestures.ScrollScope
+import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -95,7 +98,37 @@ private fun notice(game: GameViewModel, board: Board): Notice {
     }
 }
 
-internal class MessageScrollBoundary(private val scroll: ScrollState) : NestedScrollConnection {
+@Composable
+internal fun Modifier.messageScroll(scroll: ScrollState): Modifier {
+    val fling = ScrollableDefaults.flingBehavior()
+    val boundary = remember(scroll, fling) { MessageScrollBoundary(scroll, fling) }
+    return nestedScroll(boundary).verticalScroll(scroll, flingBehavior = boundary)
+}
+
+private class MessageScrollBoundary(
+    private val scroll: ScrollState,
+    private val fling: FlingBehavior,
+) : NestedScrollConnection, FlingBehavior {
+    override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
+        if (!keepFlingInMessage) return with(fling) { performFling(initialVelocity) }
+
+        // onPostScroll consumes overflow to keep the page still. The decay must
+        // see the actual edge or it keeps intercepting taps on a stationary list.
+        val outer = this
+        val bounded = object : ScrollScope {
+            override fun scrollBy(pixels: Float): Float {
+                val consumed = outer.scrollBy(pixels)
+                return when {
+                    pixels > 0 && !scroll.canScrollForward -> 0f
+                    pixels < 0 && !scroll.canScrollBackward -> 0f
+                    else -> consumed
+                }
+            }
+        }
+        with(fling) { bounded.performFling(initialVelocity) }
+        return 0f
+    }
+
     private var pageDrag = 0f
     private var keepFlingInMessage = false
 
@@ -136,7 +169,6 @@ fun MessagePanel(game: GameViewModel, maxHeight: Dp) {
     LaunchedEffect(hint, game.lastStep, game.feedback, game.solution) {
         scroll.scrollTo(0)
     }
-    val scrollBoundary = remember(scroll) { MessageScrollBoundary(scroll) }
     Surface(
         color = ink.background,
         contentColor = ink.foreground,
@@ -149,8 +181,7 @@ fun MessagePanel(game: GameViewModel, maxHeight: Dp) {
         Row(
             Modifier.drawBehind { drawRect(ink.foreground, size = Size(3.dp.toPx(), size.height)) }
                 .padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 8.dp)
-                .nestedScroll(scrollBoundary)
-                .verticalScroll(scroll)
+                .messageScroll(scroll)
         ) {
             Text(
                 "»",

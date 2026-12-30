@@ -47,7 +47,6 @@ internal object AppLanguage {
                 language.tag?.let { LocaleList.forLanguageTags(it) } ?: LocaleList.getEmptyLocaleList()
         } else {
             preferences(activity).edit { putString(preferenceKey, language.tag) }
-            activity.recreate()
         }
     }
 
@@ -63,13 +62,13 @@ internal object AppLanguage {
             else -> LanguageOption.System
         }
 
-    fun forActivity(base: Context): Context {
+    fun forActivity(base: Context, language: LanguageOption = selected(base)): Context {
         val current = base.resources.configuration.locales
         val deviceLocales =
             if (Build.VERSION.SDK_INT >= 33)
                 base.getSystemService(LocaleManager::class.java)?.systemLocales ?: current
             else current
-        val locale = Locale.forLanguageTag(effectiveTag(selected(base), deviceLocales[0]))
+        val locale = Locale.forLanguageTag(effectiveTag(language, deviceLocales[0]))
         if (current.size() == 1 && current[0] == locale) return base
         // Use one locale so an unsupported system language falls back to Chinese, not a secondary locale.
         // An otherwise empty override lets Android continue managing size, theme and font scale.

@@ -5,14 +5,17 @@ import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
 import android.os.LocaleList
+import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import java.util.Locale
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -21,9 +24,12 @@ class AppLanguageTest {
     @Config(sdk = [24], qualifiers = "en-rUS")
     fun legacyChoicePersistsAcrossContextsAndCanReturnToSystem() {
         val app = ApplicationProvider.getApplicationContext<Context>()
-        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val controller = Robolectric.buildActivity(Activity::class.java).setup()
+        val activity = controller.get()
         assertEquals(LanguageOption.System, AppLanguage.selected(app))
         AppLanguage.select(activity, LanguageOption.Japanese)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertSame(activity, controller.get())
         assertEquals(LanguageOption.Japanese, AppLanguage.selected(app))
         assertEquals("ja", AppLanguage.forActivity(app).resources.configuration.locales[0].language)
         AppLanguage.select(activity, LanguageOption.System)

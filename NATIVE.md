@@ -85,7 +85,7 @@ Kotlin 通过 `viewModelScope`、`Dispatchers.Default` 调后台 JNI，主线程
 
 设置支持系统/浅色/深色外观、快捷键自定义（W/A/S/D、X 默认）、耗时显示、提示模式、技巧顺序、间隔、Brute Force 开关、精确后端和语言。普通提示、高阶优先、列出全部为互斥模式。
 
-简体中文、英语、日语、法语资源位于 [res](app/src/main/res/) 的 `values`、`values-en`、`values-ja`、`values-fr`；默认 `tools:locale="zh"`。语言入口见 `AppLanguage.kt`、`LanguageSettings.kt`，Android 13+ 采用系统 per-app locale，旧版保存选择并重建 Activity；不支持的系统语言回退简中。语言打包不拆分，可离线切换。2026-12-26 源码核对：77 个公共键均在 Labels.kt 中有名称映射，四语言对应字符串资源均存在；这只是源码覆盖检查。在新增文本时同步四语言资源，保持占位参数；不翻译稳定键、协议字段。长文本优先保证理解、操作和换行，不将轻微视觉差异作为立即整体改版的理由。[国际化历史截图](artifacts/i18n-screenshots/README.md)记录当时验证，并非当前每个设备的截图。
+简体中文、英语、日语、法语资源位于 [res](app/src/main/res/) 的 `values`、`values-en`、`values-ja`、`values-fr`；默认 `tools:locale="zh"`。语言入口见 `AppLanguage.kt`、`LanguageSettings.kt`，Android 13+ 采用系统 per-app locale，旧版在应用内保存选择。切换时由当前 Activity 处理语言与布局方向变更，Compose 就地更新资源；不支持的系统语言回退简中。语言打包不拆分，可离线切换。2026-12-26 源码核对：77 个公共键均在 Labels.kt 中有名称映射，四语言对应字符串资源均存在；这只是源码覆盖检查。在新增文本时同步四语言资源，保持占位参数；不翻译稳定键、协议字段。长文本优先保证理解、操作和换行，不将轻微视觉差异作为立即整体改版的理由。[国际化历史截图](artifacts/i18n-screenshots/README.md)记录当时验证，并非当前每个设备的截图。
 
 `Reasoning.kt`、`Highlights.kt`、`ProofOverlay.kt`、`MessagePanel.kt` 对结构化 `proof` 做讲解和绘图。验证建议覆盖导入 → 校验 → 挑战 → 提示 → 应用 → 撤销/重做，自动推理 → 暂停/接手，错填/误删候选，切后台、旋转、计时、大字号、四语言与横竖屏。颜色对比度测试覆盖指定文字和网格组合（4.5:1 / 3:1）；TalkBack、焦点、触控区域及完整 WCAG 合规仍需具体环境确认。
 
