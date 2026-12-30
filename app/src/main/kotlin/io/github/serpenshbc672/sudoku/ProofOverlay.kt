@@ -73,11 +73,21 @@ internal fun ColorScheme.proofAccent(tone: ProofTone): Color =
 internal fun proofTone(mask: Int): ProofTone? =
     if (mask == 0) null else ProofTone.entries[mask.countTrailingZeroBits()]
 
+// Reserve the same outer gutter in every cell. Text, badges, proof links
+// and obstruction checks must use the same three positions on each axis.
+private const val SLOT_STEP = .304f
+private const val GLYPH_HALF_HEIGHT = .132f
+
+private fun slotCenter(slot: Int) = .5f + (slot - 1) * SLOT_STEP
+
+private fun nearestSlot(position: Float) =
+    ((position - .5f) / SLOT_STEP + 1.5f).toInt().coerceIn(0, 2)
+
 internal fun candidateCenter(cell: Int, digit: Int, width: Float): Offset {
     val slot = digit - 1
     return Offset(
-        (cell % 9 + (slot % 3 + .5f) / 3f) * width,
-        (cell / 9 + (slot / 3 + .5f) / 3f) * width,
+        (cell % 9 + slotCenter(slot % 3)) * width,
+        (cell / 9 + slotCenter(slot / 3)) * width,
     )
 }
 
@@ -198,12 +208,12 @@ private fun routes(
             if (grid[cell] != '0') {
                 if (abs(x - .5f) < .25f && abs(y - .5f) < .38f) glyphCost += 3f
             } else {
-                val slotX = (x * 3).toInt()
-                val slotY = (y * 3).toInt()
+                val slotX = nearestSlot(x)
+                val slotY = nearestSlot(y)
                 if (
                     visibleMasks[cell] and (1 shl (slotY * 3 + slotX)) != 0 &&
-                        abs(x * 3 - slotX - .5f) < .35f &&
-                        abs(y * 3 - slotY - .5f) < .46f
+                        abs(x - slotCenter(slotX)) < .117f &&
+                        abs(y - slotCenter(slotY)) < .15f
                 ) glyphCost += 1f
             }
             (point.y * lanesPerCell).toInt() * lanesPerSide + (point.x * lanesPerCell).toInt()
@@ -301,7 +311,7 @@ internal fun glyphs(grid: String, visibleMasks: IntArray, width: Float) = Path()
                 if (visibleMasks[cell] and (1 shl (digit - 1)) != 0) {
                     val center = candidateCenter(cell, digit, width)
                     val dx = width * .098f
-                    val dy = width * .12f
+                    val dy = width * GLYPH_HALF_HEIGHT
                     addRect(Rect(center.x - dx, center.y - dy, center.x + dx, center.y + dy))
                 }
             }
@@ -329,8 +339,8 @@ internal fun ProofOverlay(
             val (arrows, groups) = layoutProof(paths, width, bounds, grid, visibleMasks, legalMasks)
             val exclusions = glyphs(grid, visibleMasks, width)
             val groupInk = palette.proofAccent(ProofTone.Teal)
-            val halo = Stroke(width * .066f)
-            val ring = Stroke(width = width * .032f)
+            val halo = Stroke(width * .05f)
+            val ring = Stroke(width = width * .026f)
             val connector = Stroke(width = width * .025f)
             val outline = Stroke(width = width * .094f)
             val solid = Stroke(width = width * .048f)

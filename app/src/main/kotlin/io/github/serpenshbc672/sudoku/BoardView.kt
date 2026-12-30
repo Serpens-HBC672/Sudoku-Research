@@ -33,6 +33,12 @@ internal const val HOUSE_TINT = .09f
 internal const val SOURCE_TINT = .12f
 internal const val BRANCH_TINT = .10f
 
+// Keep the inner edge of cell cues outside the protected candidate text,
+// including when the board is too narrow for fixed-dp outlines.
+private const val FRAME_INSET = .041f
+private const val FRAME_STROKE = .028f
+private const val MARK_RADIUS = .142f
+
 // Inset the contour from the grid. A house has one continuous perimeter, even
 // where another house or a higher priority cell takes over the background.
 private fun DrawScope.houseOutline(house: Int, w: Float, ink: Color, dashed: Boolean) {
@@ -42,23 +48,23 @@ private fun DrawScope.houseOutline(house: Int, w: Float, ink: Color, dashed: Boo
     val y = if (box) (house - 18) / 3 * 3 else if (column) 0 else house
     val columns = if (box) 3 else if (column) 1 else 9
     val rows = if (box) 3 else if (column) 9 else 1
-    val inset = if (box) w * .078f else w * .043f
+    val inset = if (box) w * .051f else w * .035f
     val dash = if (dashed) PathEffect.dashPathEffect(floatArrayOf(w * .19f, w * .09f)) else null
     drawRoundRect(
         ink,
         Offset(x * w + inset, y * w + inset),
         Size(columns * w - 2 * inset, rows * w - 2 * inset),
-        CornerRadius(w * .09f),
-        style = Stroke(w * .034f, pathEffect = dash),
+        CornerRadius(w * .065f),
+        style = Stroke(w * .024f, pathEffect = dash),
     )
 }
 
 private fun DrawScope.cellCorners(x: Float, y: Float, w: Float, color: Color) {
-    val radius = w * .415f
+    val radius = w * (.5f - FRAME_INSET)
     for (dx in -1..1 step 2) for (dy in -1..1 step 2) {
         val corner = Offset(x + w / 2 + dx * radius, y + w / 2 + dy * radius)
-        drawLine(color, corner, corner - Offset(dx * w * .14f, 0f), w * .046f)
-        drawLine(color, corner, corner - Offset(0f, dy * w * .14f), w * .046f)
+        drawLine(color, corner, corner - Offset(dx * w * .14f, 0f), w * FRAME_STROKE)
+        drawLine(color, corner, corner - Offset(0f, dy * w * .14f), w * FRAME_STROKE)
     }
 }
 
@@ -152,13 +158,13 @@ fun BoardView(
                     }
                 drawRect(bg, Offset(x, y), Size(w, w))
                 if (roleColor != null) {
-                    val inset = w * .062f
+                    val inset = w * FRAME_INSET
                     drawRoundRect(
                         roleColor,
                         Offset(x + inset, y + inset),
                         Size(w - 2 * inset, w - 2 * inset),
-                        CornerRadius(w * .16f),
-                        style = Stroke(w * .043f),
+                        CornerRadius(w * .09f),
+                        style = Stroke(w * FRAME_STROKE),
                     )
                 }
                 if (marks.branchTouch[i]) {
@@ -169,18 +175,18 @@ fun BoardView(
                     // Keep the ordinary peer cue small and clear of candidate labels.
                     drawLine(
                         palette.outline,
-                        Offset(x + .045f * w, y + .41f * w),
-                        Offset(x + .045f * w, y + .59f * w),
-                        w * .035f,
+                        Offset(x + FRAME_INSET * w, y + .41f * w),
+                        Offset(x + FRAME_INSET * w, y + .59f * w),
+                        w * FRAME_STROKE,
                     )
                 }
                 if (hintCell) {
-                    val inset = 1.6.dp.toPx()
+                    val inset = w * FRAME_INSET
                     drawRect(
                         palette.secondary,
                         Offset(x + inset, y + inset),
                         Size(w - inset * 2, w - inset * 2),
-                        style = Stroke(1.8.dp.toPx()),
+                        style = Stroke(w * FRAME_STROKE),
                     )
                 }
                 if (invalid) {
@@ -208,6 +214,7 @@ fun BoardView(
                         val center = candidateCenter(i, k + 1, w)
                         val cx = center.x
                         val cy = center.y
+                        val radius = w * MARK_RADIUS
                         val flag = 1 shl k
                         val conflict = board.masks[i] and flag == 0
                         val removed = marks.remove[i] and flag != 0
@@ -239,18 +246,18 @@ fun BoardView(
                             removed ->
                                 drawRect(
                                     palette.error,
-                                    Offset(cx - w * .15f, cy - w * .15f),
-                                    Size(w * .30f, w * .30f),
+                                    Offset(cx - radius, cy - radius),
+                                    Size(radius * 2, radius * 2),
                                 )
                             proofTone != null ->
                                 drawRoundRect(
                                     accents[proofTone.ordinal],
-                                    Offset(cx - w * .151f, cy - w * .145f),
-                                    Size(w * .302f, w * .29f),
+                                    Offset(cx - radius, cy - radius),
+                                    Size(radius * 2, radius * 2),
                                     cornerRadius = CornerRadius(w * .07f),
                                 )
-                            proof -> drawCircle(palette.secondary, w * .153f, center)
-                            sameCandidate -> drawCircle(palette.primary, w * .153f, center)
+                            proof -> drawCircle(palette.secondary, radius, center)
+                            sameCandidate -> drawCircle(palette.primary, radius, center)
                         }
                         label('1' + k, ink, cx, cy, true)
                         if (accentStripe != null && !conflict) {
@@ -291,12 +298,12 @@ fun BoardView(
                 }
             }
             if (selected != null) {
-                val inset = 1.4.dp.toPx()
+                val inset = w * FRAME_INSET
                 drawRect(
                     palette.primary,
                     Offset(selected % 9 * w + inset, selected / 9 * w + inset),
                     Size(w - inset * 2, w - inset * 2),
-                    style = Stroke(2.dp.toPx()),
+                    style = Stroke(w * .034f),
                 )
             }
         }

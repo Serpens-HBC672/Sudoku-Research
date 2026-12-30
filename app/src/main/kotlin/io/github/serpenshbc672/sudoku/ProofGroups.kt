@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Path
 import io.github.serpenshbc672.engine.ProofNode
 import kotlin.math.atan2
 
-internal const val GROUP_RADIUS = .19f
+internal const val GROUP_RADIUS = .18f
 
 internal data class NodeOutline(
     val perimeter: Path,
@@ -15,10 +15,10 @@ internal data class NodeOutline(
     val segments: List<List<Offset>> = emptyList(),
 ) {
     fun obstructs(point: Offset, width: Float): Boolean {
-        if (connectors == null) return nearHull(point, hull, width * .21f)
+        if (connectors == null) return nearHull(point, hull, width * (GROUP_RADIUS + .02f))
         return segments.any { edge ->
             nearHull(point, edge, width * .075f) ||
-                edge.any { (it - point).getDistance() < width * .21f }
+                edge.any { (it - point).getDistance() < width * (GROUP_RADIUS + .02f) }
         }
     }
 }

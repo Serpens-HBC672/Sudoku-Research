@@ -1,6 +1,8 @@
 package io.github.serpenshbc672.sudoku
 
 import android.content.ClipboardManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Looper
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.ScrollState
@@ -9,7 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -21,11 +25,18 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
+import io.github.serpenshbc672.engine.Fact
+import io.github.serpenshbc672.engine.Finding
 import io.github.serpenshbc672.engine.LinkKind
 import io.github.serpenshbc672.engine.NativeEngine
+import io.github.serpenshbc672.engine.Proof
+import io.github.serpenshbc672.engine.ProofBranch
+import io.github.serpenshbc672.engine.ProofGroup
 import io.github.serpenshbc672.engine.ProofNode
 import io.github.serpenshbc672.engine.ProofPath
+import io.github.serpenshbc672.engine.ProofRole
 import java.time.Duration
+import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
@@ -347,6 +358,51 @@ class GameScreenTest {
     }
 
     @Test
+    fun framedCellsLeaveClearSpaceAroundAllEightOuterDigits() {
+        val board = NativeEngine.load("0".repeat(81), draft = true)
+        val proof = Proof(
+            groups = listOf(
+                ProofGroup(ProofRole.Base, cells = listOf(0, 19), houses = listOf(19)),
+                ProofGroup(ProofRole.Cover, houses = listOf(2, 14)),
+            ),
+            branches = listOf(ProofBranch(Fact(35, 9), true, listOf(35), 2)),
+        )
+        val hint = Finding("xWing", Fact(37, 5), emptyList(), emptyList(), emptyList(), null, null, proof = proof)
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                MaterialTheme(colorScheme = day) {
+                    Box(Modifier.width(360.dp).testTag("denseBoard")) {
+                        BoardView(board, 40, hint, null, true, true) {}
+                    }
+                }
+            }
+        }
+        val bounds = ui.onNodeWithTag("denseBoard").fetchSemanticsNode().boundsInRoot
+        // At xhdpi each cell is 80 px wide. Sample the gap, not the antialiased stroke.
+        assertEquals(720f, bounds.width)
+        val pixels = Bitmap.createBitmap(720, 720, Bitmap.Config.ARGB_8888)
+        ui.runOnIdle {
+            val canvas = Canvas(pixels)
+            canvas.translate(-bounds.left, -bounds.top)
+            ui.activity.findViewById<android.view.View>(android.R.id.content).draw(canvas)
+        }
+        for (cell in listOf(0, 4, 14, 19, 35, 37, 40)) {
+            fun pixel(x: Int, y: Int) = pixels.getPixel(cell % 9 * 80 + x, cell / 9 * 80 + y)
+            val background = pixel(28, 28)
+            for (edge in listOf(6, 73)) for (i in 10..69) {
+                assertEquals(background, pixel(i, edge), "cell $cell at ($i, $edge)")
+                assertEquals(background, pixel(edge, i), "cell $cell at ($edge, $i)")
+            }
+            for (digit in 1..9) {
+                val center = candidateCenter(0, digit, 80f)
+                val x = center.x.toInt()
+                val y = center.y.toInt()
+                assertTrue((-4..4).any { pixel(x + it, y) != background }, "cell $cell digit $digit")
+            }
+        }
+    }
+
+    @Test
     fun proofArrowsStayInsideBoardAndRerouteForOnePath() {
         val left = ProofNode(listOf(0), 1)
         val right = ProofNode(listOf(8), 1)
@@ -391,7 +447,10 @@ class GameScreenTest {
         assertTrue(result.groups.getValue(target).connectors != null)
         assertTrue(result.groups.getValue(left).connectors == null)
         fun atMember(point: Offset, node: ProofNode) =
-            node.cells.any { (point - candidateCenter(it, node.digit, 1f)).getDistance() in 0.18f..0.20f }
+            node.cells.any {
+                val distance = (point - candidateCenter(it, node.digit, 1f)).getDistance()
+                abs(distance - GROUP_RADIUS) < .0001f
+            }
         val forward = result.arrows.first()
         assertTrue(atMember(forward.tip, right))
         assertTrue(atMember(forward.start, left))
