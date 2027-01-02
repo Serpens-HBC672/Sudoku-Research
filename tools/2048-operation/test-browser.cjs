@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const Game=require('../2048-expectimax/expectimax2048.js');
-const file=path.join(__dirname,'..','2048-Operation-65536-Plus.html');
+const file=process.env.OPERATION_HTML||path.join(__dirname,'..','2048-Operation-65536-Plus.html');
 const url='file://'+file+'?seed=42';
 const sha=trace=>crypto.createHash('sha256').update(JSON.stringify(trace)).digest('hex');
 async function run(browser, engine, rate, moves, modelFile){
@@ -29,7 +29,11 @@ async function run(browser, engine, rate, moves, modelFile){
   await page.locator('#turboBtn2048').click();
   await page.locator('#playBtn2048').click();
   await page.waitForFunction(n=>Drafting2048.getState().steps>=n,moves,{timeout:180000});
+  const backend=await page.evaluate(()=>Drafting2048.getState().lastSearchBackend);
+  assert.equal(backend,engine==='heuristic'?'rust-wasm':engine==='egtb'?'rust-egtb':'td8','actual running backend');
   const trace=await page.evaluate(n=>{Drafting2048.stop();return Drafting2048.getTrace().slice(0,n+1);},moves);
+  const phase1Hashes={heuristic:'1e0f66ebf5d6cd13f610bfef6334b34bcbe27055f521af1b63c09fa3e72d50a6',egtb:'ffd9fcd1fdc907ec7b32ba65b0760cc817f954ea7c1080e8cc181997b0a1dd17',td8:'eba9845a2124066a1cd38d87cda78d784cac38a2d386f101a713316b13a2296b'};
+  assert.equal(sha(trace),phase1Hashes[engine],'phase-one trajectory parity');
   assert.equal(trace.length,moves+1); assert.deepEqual(errors,[]);
   // Verify every realized direction and RNG spawn against the existing benchmark implementation.
   let rng=Game.createRng(42),board=Game.initialBoard(rng),score=0;
@@ -40,7 +44,7 @@ async function run(browser, engine, rate, moves, modelFile){
     assert.equal(step.rngDraws,4+2*step.steps);
   }
   if(process.env.OPERATION_SCREENSHOT && engine==='heuristic' && rate===1) await page.screenshot({path:process.env.OPERATION_SCREENSHOT,fullPage:true});
-  console.log(engine,'rate',rate,'steps',moves,'SHA256',sha(trace));
+  console.log(engine,backend,'page throttle',rate,'steps',moves,'SHA256',sha(trace));
   await page.close();
   return trace;
 }

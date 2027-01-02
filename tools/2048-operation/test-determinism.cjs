@@ -61,6 +61,7 @@ const egtbSource = scripts.find(m=>m[1].includes('id="egtbWorkerSrc"'))[2];
 const wasm=Buffer.from(scripts.find(m=>m[1].includes('id="egtbWasmB64"'))[2].replace(/\s/g,''),'base64');
 assert.equal(wasm.length,2858453);
 assert.equal(hash(wasm),'ab830751630f1bb1744087772942861d5379ea467fd930023530c91326c18140');
+const rustWasm=Buffer.from(scripts.find(m=>m[1].includes('id="rustEgtbWasmB64"'))[2].replace(/\s/g,''),'base64');
 function startWorker(rate) {
   const worker = new Worker(`
     const {parentPort,workerData}=require('node:worker_threads');
@@ -78,7 +79,7 @@ function startWorker(rate) {
 (async()=>{
   const workers=[startWorker(1),startWorker(1000)];
   try {
-    const init=await Promise.all(workers.map(w=>w.ask({type:'init',wasm})));
+    const init=await Promise.all(workers.map(w=>w.ask({type:'init',wasm,rust:rustWasm})));
     assert(init.every(x=>x.type==='ready'),JSON.stringify(init));
     const boards=['1000000000000001','1234000010000010','0000234501262367','f000123402343456','fedcba9876541100','fedcba0098765432','eeddcba987654300'];
     for(const board_encoded of boards){

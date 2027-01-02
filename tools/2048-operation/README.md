@@ -46,3 +46,7 @@ node tools/2048-operation/test-browser.cjs /path/to/8x6patt.f32
 - [game-difficulty/2048EndgameTablebase](https://github.com/game-difficulty/2048EndgameTablebase)，GPL-3.0；原单文件已内联对应 WASM、作者调度与表库代码，本派生页面保留作者署名，按 GPL-3.0 发布。本实验修改仅为适配层和确定性调度，未改动内联二进制。具体许可证见 [LICENSE-GPL-3.0](LICENSE-GPL-3.0)。
 
 下一阶段：冻结正式确定性配置，对照不同逻辑预算/种子进行棋力与耗时评估；再决定 Rust Native/WASM 移植和规模化种子扫荡。
+
+## 阶段二：Rust/WASM 搜索后端
+
+当前复制页已经进入 Rust/WASM 性能优化阶段。原始阶段一版本及验证记录仍可由历史提交 `490b57df095631647f8d0c94ffa7a4dbc6355830` 复现。参见 [PERFORMANCE.md](PERFORMANCE.md)、[rust-heuristic](rust-heuristic/) 与 [rust-egtb](rust-egtb/)；`build-rust.sh` 可重建并重新内联两个搜索模块。原版 TD 权重、种子及五位交接逻辑仍保持原样。未找到或设置幸运种子，也未启动批量扫荡。
