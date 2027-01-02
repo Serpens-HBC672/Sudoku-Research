@@ -384,6 +384,7 @@
               <option value="heuristic">原有启发式 · 无需权重</option>
               <option value="td8">TD 8×6 · 2-ply / 困难局面 3-ply · 目标 65536+</option>
               <option value="egtb">残局库 · Rust搜索 + 32 MiB内联表 · 目标 65536+</option>
+              <option value="hybrid">Operation 65536+ · 三阶段混合推理</option>
             </select>
             <div class="model-box" id="tdBox2048">
             <label for="modelFile2048">本地权重文件（8x6patt.f32，512 MiB）</label>
@@ -1753,8 +1754,10 @@ window.EgtbBrowser = (function(){
   const egtbProgressEl = document.getElementById('egtbProgress2048');
   const egtbUnloadBtn = document.getElementById('egtbUnload2048');
   let tdClient = null, egtbClient = null;
-  function usingTD(){ return engineEl.value === 'td8'; }
-  function usingEGTB(){ return engineEl.value === 'egtb'; }
+  function usingHybrid(){ return engineEl.value === 'hybrid'; }
+  function usingTD(){ return engineEl.value === 'td8' || usingHybrid(); }
+  function usingEGTB(){ return engineEl.value === 'egtb' || usingHybrid(); }
+  function hybridStage(b){return b.some(x=>x>=65536)||b.filter(x=>x===32768).length>=2?'adaptive':b.includes(32768)?'egtb':'td'}
   // TD and the endgame-table engine both own their time schedule: the slider is only the pace, and dynamic budget is off.
   function fixedEngine(){ return usingTD() || usingEGTB(); }
   // The endgame engine's board: 16 hex digits, index = row*4+col, one exponent per digit (15 = 32768, the most it holds).
@@ -1781,7 +1784,7 @@ window.EgtbBrowser = (function(){
     unloadModelBtn.disabled = blocked || state.status === 'empty';
     unloadModelBtn.textContent = state.status === 'loading' ? '取消加载' : '释放权重';
     const egState = egtbClient ? egtbClient.state : {status:'error',message:'残局库接口脚本未加载；仍可使用原有启发式。',progress:0};
-    tdBoxEl.hidden = usingEGTB(); egtbBoxEl.hidden = !usingEGTB();
+    tdBoxEl.hidden = usingEGTB() && !usingHybrid(); egtbBoxEl.hidden = !usingEGTB();
     egtbStatusEl.dataset.state = egState.status;
     egtbStatusEl.textContent = egState.message + (egState.status === 'loading' ? ' ' + Math.floor(egState.progress*100) + '%' : '');
     egtbProgressEl.hidden = egState.status !== 'loading'; egtbProgressEl.value = egState.progress;
@@ -2301,6 +2304,7 @@ window.EgtbBrowser = (function(){
   }
   function startAuto(){
     finishPendingMove();
+    if(usingHybrid() && (!researchMode || rustDepthPolicy!=="adaptive")){seedStatus.textContent="三阶段混合推理必须启用确定性和上游自适应深度，请先新局。";return;}
     // Profile is latched at newGame. Never silently update it halfway through a seeded run.
     if(researchInput.checked !== researchMode || Number(nodesInput.value) !== nodeBudget || depthPolicyInput.value !== rustDepthPolicy){
       seedStatus.textContent = '设置已更改，请先新局以应用。'; return;
@@ -2346,7 +2350,10 @@ window.EgtbBrowser = (function(){
     if(pendingMilestone && (!turbo || performance.now() - milestoneAt > 1500)) dismissMilestone();
     // TD moves until a second 32768 appears; from then on the original heuristic moves (created on first need), until
     // the game ends or the two 32768s merge into 65536. Once handed off there is no way back: tiles never un-merge.
-    const handoff = fixedEngine() && tdNeedsHandoff(), useTD = usingTD() && !handoff, useEG = usingEGTB() && !handoff;
+    const hybrid = usingHybrid(), phase=hybrid ? hybridStage(snapshotBoard()) : null;
+    const handoff=hybrid ? phase==='adaptive' : fixedEngine() && tdNeedsHandoff(),
+      useTD=hybrid ? phase==='td' : usingTD() && !handoff,
+      useEG=hybrid ? phase==='egtb' : usingEGTB() && !handoff;
     if(handoff && !aiRunner) aiRunner = createAIRunner();
     const token = autoToken, version = boardVersion, boardKey = useTD ? tdBoard().join(',') : useEG ? egtbHex() : null, startedAt = performance.now();
     // normal mode: the slider is "time per move" INCLUDING the slide animation, so what is left is think time.
@@ -2420,13 +2427,13 @@ window.EgtbBrowser = (function(){
   egtbUnloadBtn.addEventListener('click',()=>{stopAuto();if(egtbClient)egtbClient.unload();syncModelUI();});
   if(tdClient && typeof NTupleBrowser.probe === 'function') NTupleBrowser.probe(result=>{ tdEnv = result; syncModelUI(); });
   engineEl.addEventListener('change',()=>{
-    stopAuto(); configureSlider();
+    stopAuto(); if(usingHybrid()){researchInput.checked=true;depthPolicyInput.value='adaptive';} configureSlider();
     if(egtbClient){ if(usingEGTB()) egtbClient.load(); else egtbClient.unload(); }   // decode/start only when chosen; free the 256 MiB when left
     syncModelUI();
   });
   modelFileEl.addEventListener('change',()=>{
     const file=modelFileEl.files[0]; if(!file)return;
-    stopAuto(); engineEl.value='td8'; configureSlider(); if(egtbClient) egtbClient.unload();
+    stopAuto(); if(!usingHybrid()){engineEl.value='td8'; if(egtbClient) egtbClient.unload();} configureSlider();
     if(tdClient)tdClient.load(file); else syncModelUI();
     modelFileEl.value=''; // choosing the same file again must fire change after an error
   });
