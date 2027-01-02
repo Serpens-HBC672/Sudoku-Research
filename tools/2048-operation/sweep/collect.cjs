@@ -38,10 +38,13 @@ if(require.main===module){
  const args=process.argv.slice(2),arg=(k,d)=>{let i=args.indexOf('--'+k);return i<0?d:args[i+1]};
  const page=C.readPage(),base=arg('base',path.join(__dirname,'results',page.id)),root=arg('artifacts','sweep-artifacts');
  const dirs=fs.existsSync(root)?fs.readdirSync(root).map(x=>path.join(root,x)).filter(x=>fs.existsSync(path.join(x,'manifest.json'))):[];
+ const shardDirs=dirs.slice();
+ for(const dir of shardDirs){const w=path.join(dir,"workers");if(fs.existsSync(w))for(const child of fs.readdirSync(w).map(x=>path.join(w,x)))if(fs.existsSync(path.join(child,"manifest.json")))dirs.push(child);}
  const planDir=arg('plan-dir',null);
  if(planDir){
   for(const dir of dirs){
-   const m=path.basename(dir).match(/^sweep-shard-(\d+)$/);assert(m,'unexpected artifact directory');
+   const shard=path.basename(path.dirname(dir))==='workers'?path.dirname(path.dirname(dir)):dir;
+   const m=path.basename(shard).match(/^sweep-shard-(\d+)$/);assert(m,'unexpected artifact directory');
    const assigned=new Set(JSON.parse(fs.readFileSync(path.join(planDir,m[1]+'.json'),'utf8')));
    for(const r of C.jsonl(path.join(dir,'delta.jsonl')))assert(assigned.has(r.seed),'out-of-plan result');
    const cd=path.join(dir,'checkpoints');if(fs.existsSync(cd))for(const f of fs.readdirSync(cd).filter(f=>/^\d+\.json$/.test(f)))assert(assigned.has(Number(f.slice(0,-5))),'out-of-plan checkpoint');

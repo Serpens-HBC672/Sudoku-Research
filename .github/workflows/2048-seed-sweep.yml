@@ -18,6 +18,10 @@ on:
         description: Matrix jobs (1–20)
         required: true
         default: '20'
+      processes:
+        description: Independent processes per Job (1–4)
+        required: true
+        default: '4'
       budget_minutes:
         description: Search time per job (1–300; remaining job time is for saving)
         required: true
@@ -90,6 +94,9 @@ jobs:
           set -euo pipefail
           node tools/2048-operation/embed-hybrid.cjs
           node tools/2048-operation/sweep/test-resume.cjs "$RUNNER_TEMP/8x6patt.f32"
+          node tools/2048-operation/sweep/test-parallel.cjs "$RUNNER_TEMP/8x6patt.f32"
+          node tools/2048-operation/sweep/benchmark-td.cjs "$RUNNER_TEMP/8x6patt.f32"
+          node tools/2048-operation/sweep/benchmark-parallel.cjs "$RUNNER_TEMP/8x6patt.f32"
           node tools/2048-operation/benchmark-trajectory.cjs
           node tools/2048-operation/egtb-extension/test-extension.cjs
           test "$(git hash-object tools/drafting-games-1.single-2.html)" = 99ddb771acb00c7fd25163d3b3e908b74323fe96
@@ -120,6 +127,7 @@ jobs:
       count: ${{ steps.plan.outputs.count }}
       matrix: ${{ steps.plan.outputs.matrix }}
       budget_seconds: ${{ steps.plan.outputs.budget_seconds }}
+      processes: ${{ steps.plan.outputs.processes }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -133,16 +141,17 @@ jobs:
           INPUT_END: ${{ inputs.end }}
           INPUT_SHARDS: ${{ inputs.shards }}
           INPUT_BUDGET: ${{ inputs.budget_minutes }}
+          INPUT_PROCESSES: ${{ inputs.processes }}
         run: |
           set -euo pipefail
           node <<'JS'
           const fs=require('fs'),assert=require('assert/strict'),{spawnSync}=require('child_process');
           const C=require('./tools/2048-operation/sweep/core.cjs');
           assert(C.readPage().html.includes('option value="hybrid"'),'Verified hybrid page not published yet');
-          const i=process.env.EVENT==='workflow_dispatch'?{count:process.env.INPUT_COUNT,start:process.env.INPUT_START,end:process.env.INPUT_END,shards:process.env.INPUT_SHARDS,budgetMinutes:process.env.INPUT_BUDGET}:JSON.parse(fs.readFileSync('tools/2048-operation/sweep/request.json','utf8'));
-          const b=Number(i.budgetMinutes);assert(Number.isInteger(b)&&b>=1&&b<=300);
+          const i=process.env.EVENT==='workflow_dispatch'?{count:process.env.INPUT_COUNT,start:process.env.INPUT_START,end:process.env.INPUT_END,shards:process.env.INPUT_SHARDS,budgetMinutes:process.env.INPUT_BUDGET,processes:process.env.INPUT_PROCESSES}:JSON.parse(fs.readFileSync('tools/2048-operation/sweep/request.json','utf8'));
+          const b=Number(i.budgetMinutes),p=Number(i.processes??4);assert(Number.isInteger(b)&&b>=1&&b<=300);assert(Number.isInteger(p)&&p>=1&&p<=4);
           const run=spawnSync(process.execPath,['tools/2048-operation/sweep/plan.cjs','--count',String(i.count),'--start',String(i.start),'--end',String(i.end),'--shards',String(i.shards),'--out','sweep-plans'],{stdio:'inherit'});
-          assert.equal(run.status,0);fs.appendFileSync(process.env.GITHUB_OUTPUT,'budget_seconds='+b*60+'\n');
+          assert.equal(run.status,0);fs.appendFileSync(process.env.GITHUB_OUTPUT,'budget_seconds='+b*60+'\nprocesses='+p+'\n');
           JS
       - uses: actions/upload-artifact@v4
         with:
@@ -178,12 +187,13 @@ jobs:
           CAMPAIGN: ${{ needs.plan.outputs.campaign }}
           SHARD: ${{ matrix.shard }}
           BUDGET: ${{ needs.plan.outputs.budget_seconds }}
+          PROCESSES: ${{ needs.plan.outputs.processes }}
         run: |
           set -euo pipefail
           test -f "$RUNNER_TEMP/8x6patt.f32" || curl -fLsS --retry 3 "$MODEL_URL" -o "$RUNNER_TEMP/8x6patt.f32"
           echo "$MODEL_SHA  $RUNNER_TEMP/8x6patt.f32" | sha256sum -c -
           test "$(node tools/2048-operation/sweep/run.cjs --identify | jq -r .campaign)" = "$CAMPAIGN"
-          node tools/2048-operation/sweep/run.cjs --model "$RUNNER_TEMP/8x6patt.f32" --plan "sweep-plans/$SHARD.json" --base "tools/2048-operation/sweep/results/$CAMPAIGN" --out "sweep-delta" --budget-seconds "$BUDGET"
+          node tools/2048-operation/sweep/parallel.cjs --model "$RUNNER_TEMP/8x6patt.f32" --plan "sweep-plans/$SHARD.json" --base "tools/2048-operation/sweep/results/$CAMPAIGN" --out "sweep-delta" --budget-seconds "$BUDGET" --processes "$PROCESSES"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

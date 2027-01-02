@@ -1,13 +1,14 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),assert=require('node:assert/strict'),{Worker}=require('node:worker_threads'),{performance}=require('node:perf_hooks');
 const C=require('./core.cjs');
+const {patchTD}=require('./td-hot.cjs');
 const args=process.argv.slice(2);
 const arg=(k,d)=>{const i=args.indexOf('--'+k);return i<0?d:args[i+1]};
 function integer(k,d,min,max){const n=Number(arg(k,d));assert(Number.isInteger(n)&&n>=min&&n<=max,k);return n}
 function startWorker(src,kind){
- const prefix=`const {parentPort}=require('node:worker_threads');const fs=require('node:fs');globalThis.self={postMessage:m=>parentPort.postMessage(m)};\n`;
+ const prefix=`const {parentPort}=require('node:worker_threads');const fs=require('node:fs'),crypto=require('node:crypto');globalThis.self={postMessage:m=>parentPort.postMessage(m)};globalThis.__operationLoadModel=(file,size,hash)=>{const b=fs.readFileSync(file);if(b.length!==size||b.byteOffset%4||crypto.createHash('sha256').update(b).digest('hex')!==hash)throw Error('pinned model verification failed');return b};\n`;
  const body=kind==='td'? `new Function('self','module','exports','require',${JSON.stringify(src)})(self,undefined,undefined,undefined);\n` : src+'\n';
- const suffix=`parentPort.on("message",async data=>{if(data.type==='load'&&data.modelPath){data.file=await fs.openAsBlob(data.modelPath);delete data.modelPath;}await self.onmessage({data});});`;
+ const suffix=`parentPort.on("message",async data=>{await self.onmessage({data});});`;
  const w=new Worker(prefix+body+suffix,{eval:true});let id=0,pending=null,dead=false;
  w.on('message',m=>{if(!pending||m.type==='progress')return;if(m.id!==undefined&&m.id!==pending.id)return;
   const p=pending;pending=null;clearTimeout(p.timer);if(m.type==='error')p.reject(Error(m.message));else p.resolve(m);
@@ -23,7 +24,7 @@ function startWorker(src,kind){
 async function engines(page,model){
  let td,eg,heur;
  try{
- td=startWorker(page.td,'td');const ready=await td.ask({type:'load',modelPath:path.resolve(model)},600000);
+ td=startWorker(patchTD(page.td),'td');const ready=await td.ask({type:'load',modelPath:path.resolve(model)},600000);
  assert.equal(ready.type,'ready');assert.equal(ready.sha256,C.MODEL_SHA);
  return {async choose(board,deadline){
   const stage=C.stage(board),ms=Math.min(300000,Math.max(1,deadline-performance.now()));

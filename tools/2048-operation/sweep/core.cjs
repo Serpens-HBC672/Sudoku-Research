@@ -17,7 +17,7 @@ function readPage(file=PAGE){
  const tdTag=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].find(m=>m[2].startsWith('window.__NTUPLE_WORKER_SOURCE__'))?.[2];assert(tdTag);
  const win={};new Function('window',tdTag)(win);const td=win.__NTUPLE_WORKER_SOURCE__;assert(typeof td==='string');
  const metadata={schema:1,policy:'TD8-2ply-critical3->L3f256-32MiB-virtualClock->nneonneo-adaptive-v1',model:MODEL_SHA,
-  td:SHA(td),egtbWorker:SHA(script('egtbWorkerSrc')),egtbWasm:SHA(data('egtbWasmB64')),rustEgtb:SHA(data('rustEgtbWasmB64')),
+  td:SHA(td),tdHot:SHA(fs.readFileSync(path.join(__dirname,'td-hot.cjs'))),egtbWorker:SHA(script('egtbWorkerSrc')),egtbWasm:SHA(data('egtbWasmB64')),rustEgtb:SHA(data('rustEgtbWasmB64')),
   extension:SHA(data('egtbExtensionGzipB64')),rustAdaptive:SHA(data('rustHeuristicWasmB64')),
   rules:SHA(fs.readFileSync(require.resolve('../../2048-expectimax/expectimax2048.js'))),
   harness:SHA(fs.readFileSync(__filename)),runner:SHA(fs.readFileSync(path.join(__dirname,'run.cjs'))),runtime:process.versions.v8};
