@@ -59,6 +59,22 @@ impl Board {
         b
     }
 
+    fn distinct_nonzero(self) -> u32 {
+        let mut mask=0u32;
+        for r in self.0 { for i in 0..4 { mask |= 1 << ((r>>(5*i))&31); } }
+        (mask & !1).count_ones()
+    }
+
+    fn beyond_upstream(self) -> bool {
+        let mut rank15=0;
+        for r in self.0 { for i in 0..4 {
+            let rank=(r>>(5*i))&31;
+            if rank>=16 {return true}
+            if rank==15 {rank15+=1}
+        }}
+        rank15>=2
+    }
+
     fn valid(self) -> bool {
         self.0.iter().all(|r| *r <= ROW_MASK && (0..4).all(|i| ((r >> (i*5)) & 31) <= 17))
     }
@@ -197,12 +213,14 @@ struct Engine {
     tables: Tables, cache:Box<[Entry]>,
     generation:u16, limit:u8, cap:u32, nodes:u32, hits:u32, hit_limit:bool,
     result:SearchResult,
+    adaptive_heuristic:Option<Box<[f32]>>,
+    adaptive_high:bool,
 }
 
 impl Engine {
     fn new()->Self {
         Self {tables:Tables::new(),cache:vec![Entry::default();TT_SIZE].into_boxed_slice(),
-            generation:1,limit:1,cap:1,nodes:0,hits:0,hit_limit:false,result:SearchResult::default()}
+            generation:1,limit:1,cap:1,nodes:0,hits:0,hit_limit:false,result:SearchResult::default(),adaptive_heuristic:None,adaptive_high:false}
     }
 
     #[inline]
@@ -337,6 +355,117 @@ impl Engine {
         res
     }
 
+    // Upstream depth is evaluated at CHANCE entry, before spawning a tile.
+    // The original C++ uses float accumulators and a fresh cache per root move.
+    // Retain the bounded direct-mapped full-key cache and five-bit movement.
+    fn init_adaptive_heuristic(&mut self) {
+        if self.adaptive_heuristic.is_some(){return}
+        let mut table=vec![0.;ROWS].into_boxed_slice();
+        for (i,h) in table.iter_mut().enumerate(){
+            let ranks=[i&31,(i>>5)&31,(i>>10)&31,(i>>15)&31];
+            let (mut sum,mut left,mut right)=(0f32,0f32,0f32);
+            let (mut empty,mut merges,mut prev,mut counter)=(0u32,0u32,0usize,0u32);
+            for &r in &ranks {
+                sum=(sum as f64+PW_SUM[r]) as f32;
+                if r==0 {empty+=1} else {
+                    if prev==r {counter+=1} else if counter>0 {merges+=1+counter;counter=0}
+                    prev=r;
+                }
+            }
+            if counter>0 {merges+=1+counter}
+            for j in 1..4{
+                let a=ranks[j-1];let b=ranks[j];
+                if a>b {left=(left as f64+PW_MONO[a]-PW_MONO[b]) as f32}
+                else {right=(right as f64+PW_MONO[b]-PW_MONO[a]) as f32}
+            }
+            *h=200000f32+270f32*empty as f32+700f32*merges as f32-47f32*left.min(right)-11f32*sum;
+        }
+        self.adaptive_heuristic=Some(table);
+    }
+    #[inline]
+    fn upstream_eval(&self,b:Board)->f32{
+        let t=self.adaptive_heuristic.as_ref().unwrap();
+        let a=b.0;let c=b.transpose().0;
+        let r=t[a[0] as usize]+t[a[1] as usize]+t[a[2] as usize]+t[a[3] as usize];
+        let q=t[c[0] as usize]+t[c[1] as usize]+t[c[2] as usize]+t[c[3] as usize];
+        r+q
+    }
+    #[inline]
+    fn upstream_chance(&mut self,b:Board,depth:u8,p:f32)->f32 {
+        if p<0.0001f32 || depth>=self.limit {return self.upstream_eval(b)}
+        let remain=self.limit-depth;
+        let (a,k)=b.identity();
+        let ag=a|((self.generation as u64)<<40);
+        let slot=b.slot();let e=self.cache[slot];
+        if depth<15 && e.a_gen==ag && e.b_rem&((1u64<<40)-1)==k && (e.b_rem>>40) as u8>=remain {
+            self.hits+=1;return e.value as f32
+        }
+        let mut mask=self.tables.empty_mask(b);
+        if mask==0{return self.upstream_eval(b)}
+        let n=mask.count_ones() as f32;
+        let cp=p/n;
+        let mut total=0f32;
+        while mask!=0 {
+            let bit=mask.trailing_zeros();
+            let v2=self.upstream_max(b.spawn(bit,1),depth+1,cp*0.9f32);
+            if v2.is_nan(){return f32::NAN}
+            total+=0.9f32*v2;
+            let v4=self.upstream_max(b.spawn(bit,2),depth+1,cp*0.1f32);
+            if v4.is_nan(){return f32::NAN}
+            total+=0.1f32*v4;
+            mask&=mask-1;
+        }
+        let v=total/n;
+        if depth<15 {self.cache[slot]=Entry{a_gen:ag,b_rem:k|((remain as u64)<<40),value:v as f64}}
+        v
+    }
+    #[inline]
+    fn upstream_max(&mut self,b:Board,depth:u8,p:f32)->f32{
+        if self.nodes==self.cap {return f32::NAN}
+        self.nodes+=1;
+        let bt=b.transpose();
+        // The upstream zero floor assumes the original 4-bit score domain.
+        // For double 32768 / rank 16+ only, allow negative legal scores and
+        // penalize true death, rather than preferring a terminal branch.
+        let mut best=if self.adaptive_high {f32::NEG_INFINITY} else {0.};
+        for d in 0..4{
+            let moved=self.tables.move_board(b,bt,d);
+            if moved!=b{
+                let v=self.upstream_chance(moved,depth,p);
+                if v.is_nan(){return f32::NAN}
+                best=best.max(v);
+            }
+        }
+        if best==f32::NEG_INFINITY {-1e9} else {best}
+    }
+    fn search_adaptive(&mut self,b:Board)->i32{
+        self.result=SearchResult{dir:-2,..Default::default()};
+        if !b.valid(){return -2}
+        let bt=b.transpose();
+        let mut legal=[(0,Board([0;4]));4];let mut n=0;
+        for d in 0..4{
+            let m=self.tables.move_board(b,bt,d);
+            if m!=b{legal[n]=(d,m);n+=1}
+        }
+        if n==0 {self.result.dir=-1;return -1}
+        if n==1 {self.result=SearchResult{dir:legal[0].0,forced:true,..Default::default()};return legal[0].0}
+        self.init_adaptive_heuristic();
+        self.adaptive_high=b.beyond_upstream();
+        self.limit=b.distinct_nonzero().saturating_sub(2).max(3) as u8;
+        self.cap=u32::MAX;self.nodes=0;self.hits=0;
+        let (mut best,mut dir)=(f32::NEG_INFINITY,-2);
+        for &(d,m) in &legal[..n]{
+            self.generation=self.generation.wrapping_add(1);
+            if self.generation==0 {self.cache.fill(Entry::default());self.generation=1}
+            let v=self.upstream_chance(m,0,1.);
+            // No partial move is accepted, even at the deterministic integer cap.
+            if v.is_nan(){return -2}
+            if v>best{best=v;dir=d}
+        }
+        self.result=SearchResult{dir,depth:self.limit as u32,nodes:self.nodes,value:best as f64,hits:self.hits,forced:false};
+        dir
+    }
+
     fn search(&mut self,b:Board,budget:u32)->i32 {
         self.result=SearchResult{dir:-2,..Default::default()};
         if !b.valid() || budget==0 {return -2}
@@ -392,6 +521,14 @@ pub extern "C" fn search(r0:u32,r1:u32,r2:u32,r3:u32,node_budget:u32)->i32 {
         let mut e=e.borrow_mut();
         if e.is_none(){*e=Some(Engine::new());}
         e.as_mut().unwrap().search(Board([r0,r1,r2,r3]),node_budget)
+    })
+}
+#[no_mangle]
+pub extern "C" fn search_adaptive(r0:u32,r1:u32,r2:u32,r3:u32)->i32 {
+    ENGINE.with(|e| {
+        let mut e=e.borrow_mut();
+        if e.is_none(){*e=Some(Engine::new());}
+        e.as_mut().unwrap().search_adaptive(Board([r0,r1,r2,r3]))
     })
 }
 fn result()->SearchResult {

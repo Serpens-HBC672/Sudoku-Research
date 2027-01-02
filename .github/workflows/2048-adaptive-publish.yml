@@ -1,0 +1,56 @@
+name: 2048 Adaptive Depth Verification
+on:
+  workflow_dispatch:
+  push:
+    branches: ['Codex/2048-Seed-Sweep/**']
+    paths: ['.github/workflows/2048-adaptive-publish.yml']
+permissions:
+  contents: write
+concurrency:
+  group: operation-65536-adaptive
+  cancel-in-progress: false
+jobs:
+  verify-publish:
+    if: github.ref == 'refs/heads/Codex/2048-Seed-Sweep/Operation-65536++'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build pinned Rust
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.101.0 --profile minimal --target wasm32-unknown-unknown
+          cd tools/2048-operation/rust-heuristic
+          cargo +1.101.0 test --release --locked
+          cargo +1.101.0 build --release --lib --locked --target wasm32-unknown-unknown
+          cp target/wasm32-unknown-unknown/release/operation_heuristic.wasm engine.wasm
+      - name: Embed and verify both policies
+        run: |
+          set -euo pipefail
+          cd tools/2048-operation
+          node embed-rust-heuristic.cjs rust-heuristic/engine.wasm
+          node embed-adaptive.cjs
+          node test-adaptive.cjs
+          node benchmark-trajectory.cjs | tee /tmp/operation-trajectory.json
+          node -e "const r=require('/tmp/operation-trajectory.json');if(r.traceSha256!=='e2bf99770ef429dedc9ee7726c05d3cb789206455aaa63043900cefba3735546')process.exit(1)"
+          node egtb-extension/test-extension.cjs
+          test "$(git hash-object ../drafting-games-1.single-2.html)" = 99ddb771acb00c7fd25163d3b3e908b74323fe96
+      - name: Verify actual browser
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/browser" playwright --no-audit --no-fund
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install chromium
+          node tools/2048-operation/test-adaptive-browser.cjs
+      - name: Publish verified single file
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tools/2048-Operation-65536-Plus.html tools/2048-operation/rust-heuristic/engine.wasm
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'feat(2048): embed verified adaptive-depth Rust/WASM policy'
+          git push origin "HEAD:$GITHUB_REF"
