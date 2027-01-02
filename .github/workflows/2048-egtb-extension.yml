@@ -2,7 +2,7 @@ name: 2048 L3f-256 32 MiB Extension
 on:
   workflow_dispatch:
   push:
-    branches: ['Codex/2048-Seed-Sweep/Operation-65536++']
+    branches: ['Codex/2048-Seed-Sweep/**']
     paths: ['.github/workflows/2048-egtb-extension.yml']
 permissions:
   contents: write
