@@ -1,0 +1,98 @@
+name: 2048 L3f-256 32 MiB Extension
+on:
+  workflow_dispatch:
+  push:
+    branches: ['Codex/2048-Seed-Sweep/Operation-65536++']
+    paths: ['.github/workflows/2048-egtb-extension.yml']
+permissions:
+  contents: write
+concurrency:
+  group: operation-65536-egtb-extension
+  cancel-in-progress: false
+jobs:
+  generate-verify-publish:
+    if: github.ref == 'refs/heads/Codex/2048-Seed-Sweep/Operation-65536++'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_THREAD_LIMIT: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Set up pinned official generator
+        shell: bash
+        run: |
+          set -euo pipefail
+          df -h
+          pip install numpy==2.0.2 psutil==7.2.2 py-cpuinfo==9.0.0
+          git clone --filter=blob:none --no-checkout https://github.com/game-difficulty/2048EndgameTablebase.git "$RUNNER_TEMP/egtb-upstream"
+          git -C "$RUNNER_TEMP/egtb-upstream" checkout 02a13cfd15d381a97c0b2de2020ceb6a0fbe4309
+          curl -fLsS --retry 3 https://github.com/game-difficulty/2048EndgameTablebase/releases/download/v13.6.1/2048EndgameTablebase-linux-v13.6.1.tar.xz -o "$RUNNER_TEMP/egtb-linux.tar.xz"
+          echo "fc901ad9ca3f9e14c66cecc970f52116da845946d09b89ef0faece550e73acfb  $RUNNER_TEMP/egtb-linux.tar.xz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/egtb-release" "$RUNNER_TEMP/egtb-old" "$RUNNER_TEMP/egtb-output"
+          tar -xJf "$RUNNER_TEMP/egtb-linux.tar.xz" -C "$RUNNER_TEMP/egtb-release"
+          cp "$RUNNER_TEMP/egtb-release/2048EndgameTablebase/_internal/native_core/"*.so "$RUNNER_TEMP/egtb-upstream/native_core/"
+          echo "e84940f69f3cd19b4190cd06b3bbbacf4551955fc652bba96fd22d1b84b2c64e  $RUNNER_TEMP/egtb-upstream/native_core/egtb_data.7z" | sha256sum -c -
+          if command -v 7z >/dev/null; then
+            7z x -y -o"$RUNNER_TEMP/egtb-old" "$RUNNER_TEMP/egtb-upstream/native_core/egtb_data.7z"
+          else
+            pip install py7zr
+            python -c 'import os,py7zr; t=os.environ["RUNNER_TEMP"]; py7zr.SevenZipFile(t+"/egtb-upstream/native_core/egtb_data.7z").extractall(path=t+"/egtb-old")'
+          fi
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/egtb-release/2048EndgameTablebase/_internal" >> "$GITHUB_ENV"
+      - name: Generate full L3f-256 probability layers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -u tools/2048-operation/egtb-extension/build-upstream.py "$RUNNER_TEMP/egtb-upstream" "$RUNNER_TEMP/egtb-tables" --target 256 2>&1 | tee "$RUNNER_TEMP/egtb-output/generation.log"
+          df -h
+      - name: Distil 32 MiB exact-key overlay and verify raw fingerprint
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -u tools/2048-operation/egtb-extension/distill.py "$RUNNER_TEMP/egtb-tables" "$RUNNER_TEMP/egtb-old/egtb_data_256.cpp" "$RUNNER_TEMP/egtb-output" 2>&1 | tee "$RUNNER_TEMP/egtb-output/distill.log"
+          python - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'egtb-output'/'manifest.json'
+          d=json.loads(p.read_text())
+          assert d['records']==5124646
+          assert d['total_uncompressed_data_bytes']==33554427
+          # Must reproduce the same locally generated authoritative table before publication.
+          assert d['raw_sha256']=='8b1d2039235ef145cc0c8e8e7a7dae45a23e4dc81ecac6916c29b52e30e53249',d['raw_sha256']
+          PY
+          node tools/2048-operation/egtb-extension/embed-extension.cjs "$RUNNER_TEMP/egtb-output"
+          node tools/2048-operation/egtb-extension/test-extension.cjs | tee "$RUNNER_TEMP/egtb-output/probe-test.json"
+          cp "$RUNNER_TEMP/egtb-output/manifest.json" tools/2048-operation/egtb-extension/manifest.json
+          ls -lh tools/2048-Operation-65536-Plus.html
+      - name: Retain reproducibility evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: operation-65536-egtb-extension-32MiB
+          path: |
+            ${{ runner.temp }}/egtb-output/manifest.json
+            ${{ runner.temp }}/egtb-output/egtb-extension-256.bin.gz
+            ${{ runner.temp }}/egtb-output/generation.log
+            ${{ runner.temp }}/egtb-output/distill.log
+            ${{ runner.temp }}/egtb-output/probe-test.json
+          if-no-files-found: warn
+          compression-level: 0
+      - name: Publish only the validated self-contained HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/Codex/2048-Seed-Sweep/Operation-65536++"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tools/2048-Operation-65536-Plus.html tools/2048-operation/egtb-extension/manifest.json
+          if git diff --cached --quiet; then echo 'Already published'; exit 0; fi
+          git commit -m 'data(2048): embed verified 32 MiB L3f-256 endgame extension'
+          git push origin "HEAD:$GITHUB_REF"
