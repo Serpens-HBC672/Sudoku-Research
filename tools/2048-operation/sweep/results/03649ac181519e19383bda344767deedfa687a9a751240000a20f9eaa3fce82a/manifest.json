@@ -1,0 +1,19 @@
+{
+  "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
+  "configuration": {
+    "schema": 1,
+    "policy": "TD8-2ply-critical3->L3f256-32MiB-virtualClock->nneonneo-adaptive-v1",
+    "model": "4e9342fa525ae41d5268e294f396dd066822cd9df88076b864d35f356f3f3297",
+    "td": "f829c467ca15929e145f1d395e4d79275b19a5b7866fcb2dd6622b44c31add65",
+    "tdHot": "69a7587df965d3a78c5d611a9ad1395e2976e8101a08b81e95c56a8618a92a20",
+    "egtbWorker": "5c92830592cd98902855968e8957fbb5ffb296f35b4dc17f604e5b0adb73f7a1",
+    "egtbWasm": "ab830751630f1bb1744087772942861d5379ea467fd930023530c91326c18140",
+    "rustEgtb": "dd83dc3945c356c5be8967fe34be9869d78b8c84e9afc7c040711638d53375d7",
+    "extension": "0f9fd590568088a9bfea136247159a983501dcb8e025e40287088fa1ff2a12c0",
+    "rustAdaptive": "9299c63efe06c30ca552c6f58c04d8a733fb639082ff2172da24365d8fc03341",
+    "rules": "225ea64e5c317374e04f30b3efb1ffbcc40c0b5bbda1a182a08dc679ee03d49d",
+    "harness": "62e9cb9a354b1fc0865b001243a02744244797a9f1ab3c952719ccb8ff6890dc",
+    "runner": "da465d0ef91984ee86da1e8deb3e731cb341d1ac4ac4cb6215c9175e74cc642b",
+    "runtime": "13.6.233.17-node.66"
+  }
+}
