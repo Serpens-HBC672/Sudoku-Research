@@ -1,732 +1,744 @@
 {
   "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-  "completed": 80,
-  "newCompleted": 21,
-  "partial": 0,
+  "completed": 670,
+  "newCompleted": 590,
+  "partial": 72,
   "maxTileHistogram": {
-    "8192": 5,
-    "16384": 37,
-    "32768": 38
+    "512": 1,
+    "2048": 2,
+    "4096": 2,
+    "8192": 34,
+    "16384": 355,
+    "32768": 272,
+    "65536": 4
   },
   "best": [
     {
       "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 74,
+      "seed": 520,
       "board": [
         4,
         16,
+        65536,
+        1024,
+        8192,
+        256,
+        512,
+        32,
+        2,
+        2048,
+        128,
+        8,
+        16,
+        32,
+        4,
+        2
+      ],
+      "score": 1104100,
+      "steps": 35411,
+      "rngDraws": 70826,
+      "phaseCounts": {
+        "td": 14894,
+        "egtb": 14962,
+        "adaptive": 5555
+      },
+      "milestones": {
+        "first32768": 14894,
+        "second32768": 29856,
+        "first65536": 29857
+      },
+      "maxTile": 65536,
+      "traceSha256": "8e59942ac63044aca7672ee655cda9f136c0b43c8ea8124aa7966c9c8e5d10b9",
+      "status": "complete"
+    },
+    {
+      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
+      "seed": 155,
+      "board": [
+        2048,
+        65536,
+        4,
+        2,
+        4,
+        1024,
+        16,
+        4,
+        64,
+        256,
+        128,
+        8192,
+        2,
+        512,
+        16,
+        4
+      ],
+      "score": 1104012,
+      "steps": 35375,
+      "rngDraws": 70754,
+      "phaseCounts": {
+        "td": 14963,
+        "egtb": 14889,
+        "adaptive": 5523
+      },
+      "milestones": {
+        "first32768": 14963,
+        "second32768": 29852,
+        "first65536": 29853
+      },
+      "maxTile": 65536,
+      "traceSha256": "5f521c580e4c4374571766d6023567a06d2ae73c955fc0dd2252a6940c93cc75",
+      "status": "complete"
+    },
+    {
+      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
+      "seed": 164,
+      "board": [
         8,
         2,
-        1024,
-        512,
-        256,
         4,
-        16384,
-        4096,
-        128,
         2,
-        4,
-        32768,
+        16,
+        256,
+        1024,
+        65536,
+        32,
+        128,
+        512,
         8192,
+        2,
+        64,
+        32,
         8
       ],
-      "score": 819076,
-      "steps": 28704,
-      "rngDraws": 57412,
+      "score": 1084348,
+      "steps": 34525,
+      "rngDraws": 69054,
       "phaseCounts": {
-        "td": 14863,
-        "egtb": 13841,
-        "adaptive": 0
+        "td": 14922,
+        "egtb": 14974,
+        "adaptive": 4629
       },
       "milestones": {
-        "first32768": 14863
+        "first32768": 14922,
+        "second32768": 29896,
+        "first65536": 29899
       },
-      "maxTile": 32768,
-      "traceSha256": "8a1a072f1feb1f26a856ed676449575be68981458e649ec41f1af959e91589d4",
+      "maxTile": 65536,
+      "traceSha256": "d37cee499cd7ef7e0243ff252904567294236c813776fb6221329654f75b1dc5",
       "status": "complete"
     },
     {
       "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 57,
+      "seed": 420,
       "board": [
         2,
-        8,
-        32768,
-        4,
-        4,
-        64,
-        128,
-        16,
-        16,
-        512,
-        8192,
+        32,
         4096,
+        65536,
+        4,
+        128,
+        1024,
+        2048,
+        2,
+        16,
+        256,
+        512,
+        4,
+        2,
+        64,
+        8
+      ],
+      "score": 1051204,
+      "steps": 33424,
+      "rngDraws": 66852,
+      "phaseCounts": {
+        "td": 14848,
+        "egtb": 14858,
+        "adaptive": 3718
+      },
+      "milestones": {
+        "first32768": 14848,
+        "second32768": 29706,
+        "first65536": 29707
+      },
+      "maxTile": 65536,
+      "traceSha256": "ccd3180feae8ea2859d91e0edffec9f0e0381ad0a1bdf206b58dfa7d591f4e4a",
+      "status": "complete"
+    },
+    {
+      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
+      "seed": 599,
+      "board": [
+        8192,
+        32768,
+        512,
+        4,
+        16384,
+        4096,
+        256,
+        64,
+        2048,
+        1024,
+        128,
+        32,
+        2,
+        4,
+        2,
+        4
+      ],
+      "score": 840472,
+      "steps": 29897,
+      "rngDraws": 59798,
+      "phaseCounts": {
+        "td": 14949,
+        "egtb": 14948,
+        "adaptive": 0
+      },
+      "milestones": {
+        "first32768": 14949
+      },
+      "maxTile": 32768,
+      "traceSha256": "a9ccc4b7aa5582b9010b7aebd8c9613dd02c463e30484846bb7b1d294dfd2a80",
+      "status": "complete"
+    },
+    {
+      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
+      "seed": 271,
+      "board": [
+        2,
         32,
         64,
+        2,
+        4,
+        128,
+        256,
+        512,
+        8,
         1024,
+        32768,
+        4096,
+        16,
+        2048,
+        8192,
         16384
       ],
-      "score": 818472,
-      "steps": 28755,
-      "rngDraws": 57514,
+      "score": 840224,
+      "steps": 29829,
+      "rngDraws": 59662,
       "phaseCounts": {
-        "td": 14863,
-        "egtb": 13892,
+        "td": 14908,
+        "egtb": 14921,
         "adaptive": 0
       },
       "milestones": {
-        "first32768": 14863
+        "first32768": 14908
       },
       "maxTile": 32768,
-      "traceSha256": "ccadd624424947fbe761e7c749e481fa6f001b382d8ecbf93067334d1d69db14",
+      "traceSha256": "87e3ebc4d0c87ea416afe97379d9700d438ccefd4eb8623d341c9ac1d3247c45",
       "status": "complete"
     },
     {
       "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 27,
+      "seed": 815,
       "board": [
         4,
-        8,
-        4,
-        2,
         2,
         64,
-        256,
-        1024,
-        4,
-        128,
-        4096,
-        16384,
-        8,
-        32,
-        8192,
-        32768
-      ],
-      "score": 815920,
-      "steps": 28623,
-      "rngDraws": 57250,
-      "phaseCounts": {
-        "td": 14917,
-        "egtb": 13706,
-        "adaptive": 0
-      },
-      "milestones": {
-        "first32768": 14917
-      },
-      "maxTile": 32768,
-      "traceSha256": "af1afb4d7d657b77b653beceb25cfe0b233f853e48c29194635dc590f37ad14a",
-      "status": "complete"
-    },
-    {
-      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 25,
-      "board": [
-        4,
-        8,
-        32,
-        8,
-        2,
-        128,
-        256,
-        4096,
         16,
-        64,
         512,
-        16384,
-        2,
-        32,
-        32768,
-        8192
-      ],
-      "score": 810940,
-      "steps": 28380,
-      "rngDraws": 56764,
-      "phaseCounts": {
-        "td": 14909,
-        "egtb": 13471,
-        "adaptive": 0
-      },
-      "milestones": {
-        "first32768": 14909
-      },
-      "maxTile": 32768,
-      "traceSha256": "95477553fd002aecc0ac1b80112efaebae09c623e79b49db5a7769e1d3401021",
-      "status": "complete"
-    },
-    {
-      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 51,
-      "board": [
-        32768,
-        8192,
-        1024,
         256,
+        128,
+        8,
+        32768,
+        4096,
+        1024,
+        4,
+        8192,
         16384,
         2048,
+        2
+      ],
+      "score": 839836,
+      "steps": 29749,
+      "rngDraws": 59502,
+      "phaseCounts": {
+        "td": 14885,
+        "egtb": 14864,
+        "adaptive": 0
+      },
+      "milestones": {
+        "first32768": 14885
+      },
+      "maxTile": 32768,
+      "traceSha256": "cb081dbf1c61e7e0785a5228fd952c75602537fc0ce6163266d3f1dbd3fd4c3d",
+      "status": "complete"
+    },
+    {
+      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
+      "seed": 482,
+      "board": [
+        32768,
+        4096,
         512,
-        128,
-        4,
-        64,
         32,
+        16384,
+        8192,
+        256,
+        16,
+        2048,
+        1024,
+        128,
         8,
-        8,
+        2,
         4,
         2,
         4
       ],
-      "score": 795856,
-      "steps": 27958,
-      "rngDraws": 55920,
+      "score": 839656,
+      "steps": 29736,
+      "rngDraws": 59476,
       "phaseCounts": {
-        "td": 14950,
-        "egtb": 13008,
+        "td": 14899,
+        "egtb": 14837,
         "adaptive": 0
       },
       "milestones": {
-        "first32768": 14950
+        "first32768": 14899
       },
       "maxTile": 32768,
-      "traceSha256": "5c51cd4b69258c181e234ada4f8973d0b6fe901919bac4863286c8dd942b84ca",
+      "traceSha256": "824c6a3d5cfb773c2187b4b61364933b5f84deffa3b496da112c063e18b7f2d0",
       "status": "complete"
     },
     {
       "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 55,
+      "seed": 248,
       "board": [
-        2,
-        256,
-        128,
-        16,
-        1024,
-        512,
-        64,
         4,
-        2048,
-        8192,
-        32,
+        2,
+        4,
         2,
         16384,
+        1024,
+        128,
+        4,
+        8192,
+        2048,
+        256,
+        16,
+        4096,
         32768,
-        8,
-        4
+        512,
+        8
       ],
-      "score": 795700,
-      "steps": 27915,
-      "rngDraws": 55834,
+      "score": 839584,
+      "steps": 29735,
+      "rngDraws": 59474,
+      "phaseCounts": {
+        "td": 14930,
+        "egtb": 14805,
+        "adaptive": 0
+      },
+      "milestones": {
+        "first32768": 14930
+      },
+      "maxTile": 32768,
+      "traceSha256": "44ae37c7d441b6ea332e99591c311adad47dc6cff5fb77187bce51cf82ef090a",
+      "status": "complete"
+    },
+    {
+      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
+      "seed": 390,
+      "board": [
+        8192,
+        4096,
+        2048,
+        8,
+        16384,
+        32768,
+        1024,
+        4,
+        512,
+        256,
+        64,
+        2,
+        2,
+        4,
+        32,
+        16
+      ],
+      "score": 839476,
+      "steps": 29771,
+      "rngDraws": 59546,
+      "phaseCounts": {
+        "td": 14854,
+        "egtb": 14917,
+        "adaptive": 0
+      },
+      "milestones": {
+        "first32768": 14854
+      },
+      "maxTile": 32768,
+      "traceSha256": "0e493da61436255b53e26f0ac7cf56b516796bdfb39d4d50938ad5cf5840fc71",
+      "status": "complete"
+    },
+    {
+      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
+      "seed": 763,
+      "board": [
+        2,
+        2048,
+        4096,
+        16384,
+        8,
+        1024,
+        8192,
+        32768,
+        4,
+        64,
+        256,
+        512,
+        2,
+        8,
+        16,
+        32
+      ],
+      "score": 839308,
+      "steps": 29728,
+      "rngDraws": 59460,
       "phaseCounts": {
         "td": 14907,
-        "egtb": 13008,
+        "egtb": 14821,
         "adaptive": 0
       },
       "milestones": {
         "first32768": 14907
       },
       "maxTile": 32768,
-      "traceSha256": "99d97cf516c105c0a451a1516b3e339ac9d39e5544c1984d280030b9953c7ebc",
+      "traceSha256": "a754e212a11f6632cb08905534a2bc86572861e1e393472cd963d9802d19352a",
       "status": "complete"
     },
     {
       "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 1,
+      "seed": 215,
       "board": [
-        2,
-        64,
-        2,
-        64,
-        4,
-        2048,
-        128,
-        8,
-        32768,
-        16384,
-        256,
-        2,
+        4096,
         8192,
+        2048,
         2,
+        16384,
+        32768,
+        1024,
         4,
-        512
-      ],
-      "score": 787096,
-      "steps": 27530,
-      "rngDraws": 55064,
-      "phaseCounts": {
-        "td": 14950,
-        "egtb": 12580,
-        "adaptive": 0
-      },
-      "milestones": {
-        "first32768": 14950
-      },
-      "maxTile": 32768,
-      "traceSha256": "8ecf00ab7674b5055335925cdb5410e10812a113ae7171731cc0755fb06e99f8",
-      "status": "complete"
-    },
-    {
-      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 65,
-      "board": [
-        4,
+        512,
+        256,
         16,
         2,
         4,
-        2,
-        32,
-        256,
-        512,
-        4,
+        16,
         8,
-        1024,
-        16384,
-        2,
-        128,
-        8192,
-        32768
+        4
       ],
-      "score": 775480,
-      "steps": 27006,
-      "rngDraws": 54016,
+      "score": 838556,
+      "steps": 29602,
+      "rngDraws": 59208,
       "phaseCounts": {
-        "td": 14906,
-        "egtb": 12100,
+        "td": 14863,
+        "egtb": 14739,
         "adaptive": 0
       },
       "milestones": {
-        "first32768": 14906
+        "first32768": 14863
       },
       "maxTile": 32768,
-      "traceSha256": "5684bfe3a008a2d1971f485d7b98c452d9cbc69ff6d7901e402b29d5e1f3f1e3",
+      "traceSha256": "09fcc4a3dd37d6d096932a416c11ed6217d6d2450ce083d707a198769d6bb8b2",
       "status": "complete"
     },
     {
       "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 0,
+      "seed": 731,
       "board": [
+        2,
         4,
+        2,
+        4,
+        8,
+        16,
+        32,
         64,
+        128,
+        1024,
+        32768,
+        2048,
+        256,
+        16384,
+        4096,
+        8192
+      ],
+      "score": 836112,
+      "steps": 29570,
+      "rngDraws": 59144,
+      "phaseCounts": {
+        "td": 14908,
+        "egtb": 14662,
+        "adaptive": 0
+      },
+      "milestones": {
+        "first32768": 14908
+      },
+      "maxTile": 32768,
+      "traceSha256": "ff8ec6712195c9addb528f2bb0c31951add39f9d73665c64dc3144a1c1448618",
+      "status": "complete"
+    },
+    {
+      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
+      "seed": 152,
+      "board": [
+        2,
+        256,
+        16384,
+        32768,
+        16,
+        128,
+        8192,
+        4096,
+        8,
+        64,
+        1024,
+        2048,
+        2,
+        4,
+        32,
+        4
+      ],
+      "score": 836024,
+      "steps": 29548,
+      "rngDraws": 59100,
+      "phaseCounts": {
+        "td": 14909,
+        "egtb": 14639,
+        "adaptive": 0
+      },
+      "milestones": {
+        "first32768": 14909
+      },
+      "maxTile": 32768,
+      "traceSha256": "e7e329e4ca69732f675afc12a4db220eddaed2a83720852524369985a1db24bf",
+      "status": "complete"
+    },
+    {
+      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
+      "seed": 145,
+      "board": [
+        2,
+        4,
+        8,
+        8192,
         4096,
         16384,
+        32768,
+        2,
+        256,
+        128,
+        2048,
+        4,
+        8,
+        64,
+        1024,
+        8
+      ],
+      "score": 835912,
+      "steps": 29540,
+      "rngDraws": 59084,
+      "phaseCounts": {
+        "td": 14929,
+        "egtb": 14611,
+        "adaptive": 0
+      },
+      "milestones": {
+        "first32768": 14929
+      },
+      "maxTile": 32768,
+      "traceSha256": "9945551505484b1a3d633437593b0279ae3b2e5c41d1e4af0e612a67b12a5b9a",
+      "status": "complete"
+    },
+    {
+      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
+      "seed": 209,
+      "board": [
+        4,
+        64,
+        2048,
+        4096,
         2,
         32,
-        2048,
         32768,
+        16384,
         4,
         16,
-        512,
         1024,
+        8192,
         2,
         8,
         128,
         256
       ],
-      "score": 743300,
-      "steps": 26079,
-      "rngDraws": 52162,
+      "score": 835888,
+      "steps": 29514,
+      "rngDraws": 59032,
       "phaseCounts": {
-        "td": 14961,
-        "egtb": 11118,
+        "td": 14905,
+        "egtb": 14609,
         "adaptive": 0
       },
       "milestones": {
-        "first32768": 14961
+        "first32768": 14905
       },
       "maxTile": 32768,
-      "traceSha256": "11926049633bdecddb70daccac8d42269792adb167857511e4990ab876cef580",
+      "traceSha256": "df0c6918763a6e5bc3e77b17ff0f2cbcb367d341e33833050045d0f618c64c61",
       "status": "complete"
     },
     {
       "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 3,
+      "seed": 222,
       "board": [
         2,
-        16384,
-        1024,
-        256,
-        8,
+        4,
+        64,
+        2,
         2048,
-        512,
-        128,
-        4,
-        32768,
-        4096,
-        16,
-        2,
-        32,
-        64,
-        4
-      ],
-      "score": 743280,
-      "steps": 26074,
-      "rngDraws": 52152,
-      "phaseCounts": {
-        "td": 14895,
-        "egtb": 11179,
-        "adaptive": 0
-      },
-      "milestones": {
-        "first32768": 14895
-      },
-      "maxTile": 32768,
-      "traceSha256": "a6d3197a7efd95f228a1095a48f3e7e977758a1c38e0eafcc6d00b0ca895d87e",
-      "status": "complete"
-    },
-    {
-      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 30,
-      "board": [
-        32,
-        1024,
-        2048,
-        16384,
-        16,
-        512,
-        4096,
-        32768,
-        4,
-        64,
-        256,
-        128,
-        2,
-        4,
-        16,
-        2
-      ],
-      "score": 743192,
-      "steps": 26048,
-      "rngDraws": 52100,
-      "phaseCounts": {
-        "td": 14871,
-        "egtb": 11177,
-        "adaptive": 0
-      },
-      "milestones": {
-        "first32768": 14871
-      },
-      "maxTile": 32768,
-      "traceSha256": "e1bc4a40dd88ae4a325bc8e56e35fd370eda62ee1d67d82cc6c7355dc0172bc1",
-      "status": "complete"
-    },
-    {
-      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 79,
-      "board": [
-        4,
-        2,
-        4,
-        2,
-        64,
-        32,
-        16,
-        4,
-        128,
-        512,
-        2048,
-        4096,
-        256,
-        1024,
-        16384,
-        32768
-      ],
-      "score": 743120,
-      "steps": 26035,
-      "rngDraws": 52074,
-      "phaseCounts": {
-        "td": 14914,
-        "egtb": 11121,
-        "adaptive": 0
-      },
-      "milestones": {
-        "first32768": 14914
-      },
-      "maxTile": 32768,
-      "traceSha256": "7fc9e0dfe1dba15748a1c3c471a6ef350ceaf29342ea84b775b6260345850efd",
-      "status": "complete"
-    },
-    {
-      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 34,
-      "board": [
-        4,
-        32,
-        32768,
-        16384,
-        2,
-        128,
-        4096,
-        2048,
-        8,
-        64,
-        256,
-        1024,
-        2,
-        32,
-        4,
-        2
-      ],
-      "score": 739292,
-      "steps": 25834,
-      "rngDraws": 51672,
-      "phaseCounts": {
-        "td": 14927,
-        "egtb": 10907,
-        "adaptive": 0
-      },
-      "milestones": {
-        "first32768": 14927
-      },
-      "maxTile": 32768,
-      "traceSha256": "8f7f4608649d892cf900a735d8aab17f6700e26068fcf19f33c13abed587bfe2",
-      "status": "complete"
-    },
-    {
-      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 67,
-      "board": [
-        32,
-        64,
-        16,
-        4,
-        8,
         128,
         256,
         1024,
         4,
-        32,
-        2048,
-        4096,
-        16384,
+        16,
         32768,
-        4,
-        2
+        16384,
+        2,
+        8,
+        8192,
+        4096
       ],
-      "score": 739124,
-      "steps": 25787,
-      "rngDraws": 51578,
+      "score": 835868,
+      "steps": 29526,
+      "rngDraws": 59056,
       "phaseCounts": {
-        "td": 14879,
-        "egtb": 10908,
+        "td": 14912,
+        "egtb": 14614,
         "adaptive": 0
       },
       "milestones": {
-        "first32768": 14879
+        "first32768": 14912
       },
       "maxTile": 32768,
-      "traceSha256": "5cececec8e0cceb4d7f9680286aa622c7b67f0e3bbbec9461140d774cba46a66",
+      "traceSha256": "6cd8aaeb9c6e582e3bd8a40566ef9e955e97c40091e1b31f21174dfdc154ff68",
       "status": "complete"
     },
     {
       "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 24,
+      "seed": 227,
       "board": [
-        32768,
-        16384,
-        512,
-        2,
-        4096,
-        2048,
-        256,
         4,
+        2,
+        8,
+        2,
+        2,
+        16,
         32,
         64,
-        32,
         128,
-        16,
-        8,
-        4,
-        2
-      ],
-      "score": 734436,
-      "steps": 25639,
-      "rngDraws": 51282,
-      "phaseCounts": {
-        "td": 14902,
-        "egtb": 10737,
-        "adaptive": 0
-      },
-      "milestones": {
-        "first32768": 14902
-      },
-      "maxTile": 32768,
-      "traceSha256": "351418bd666b3fb20a278143946f308bb63fcab89c36e8b9edeed8360f9ff097",
-      "status": "complete"
-    },
-    {
-      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 75,
-      "board": [
-        32768,
+        512,
         4096,
-        16,
-        4,
-        16384,
+        8192,
+        256,
         2048,
-        128,
-        2,
-        512,
-        256,
-        64,
-        4,
-        2,
-        4,
-        8,
-        2
-      ],
-      "score": 734352,
-      "steps": 25652,
-      "rngDraws": 51308,
-      "phaseCounts": {
-        "td": 14964,
-        "egtb": 10688,
-        "adaptive": 0
-      },
-      "milestones": {
-        "first32768": 14964
-      },
-      "maxTile": 32768,
-      "traceSha256": "d7aaa0886e31ee0da04a31c5818dae82b3136332e0b1bba8eefa43e99ef29512",
-      "status": "complete"
-    },
-    {
-      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 61,
-      "board": [
-        16384,
         32768,
-        512,
-        128,
-        4096,
-        2048,
-        256,
-        32,
-        8,
-        16,
-        32,
-        16,
-        2,
-        4,
-        2,
-        8
-      ],
-      "score": 734252,
-      "steps": 25636,
-      "rngDraws": 51276,
-      "phaseCounts": {
-        "td": 14944,
-        "egtb": 10692,
-        "adaptive": 0
-      },
-      "milestones": {
-        "first32768": 14944
-      },
-      "maxTile": 32768,
-      "traceSha256": "04695eee22c19c048377e379aa4e85e10d30f7e5f4c1a3555fa16db23f58026f",
-      "status": "complete"
-    },
-    {
-      "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 72,
-      "board": [
-        32,
-        8,
-        4,
-        2,
-        64,
-        1024,
-        32768,
-        4,
-        128,
-        256,
-        4096,
-        8,
-        4,
-        512,
-        8,
         16384
       ],
-      "score": 723100,
-      "steps": 25129,
-      "rngDraws": 50262,
+      "score": 831184,
+      "steps": 29362,
+      "rngDraws": 58728,
       "phaseCounts": {
-        "td": 14872,
-        "egtb": 10257,
+        "td": 14894,
+        "egtb": 14468,
         "adaptive": 0
       },
       "milestones": {
-        "first32768": 14872
+        "first32768": 14894
       },
       "maxTile": 32768,
-      "traceSha256": "81d6c9d3742aafe53a311da3d58dc0299fa2b25514c319eb3b775fec31c453e2",
+      "traceSha256": "cead8eb3d447a216f3e0488308227a0638ae7c42bd894de2ee2e3077b4e8d795",
       "status": "complete"
     },
     {
       "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 7,
+      "seed": 338,
       "board": [
+        8192,
+        4096,
+        64,
+        2,
         32768,
-        2048,
-        512,
-        128,
         16384,
-        1024,
-        256,
-        16,
-        4,
-        16,
         32,
         8,
-        2,
+        2048,
+        512,
+        16,
         4,
-        2,
-        4
+        256,
+        128,
+        8,
+        2
       ],
-      "score": 699052,
-      "steps": 24278,
-      "rngDraws": 48560,
+      "score": 830800,
+      "steps": 29265,
+      "rngDraws": 58534,
       "phaseCounts": {
-        "td": 14981,
-        "egtb": 9297,
+        "td": 14883,
+        "egtb": 14382,
         "adaptive": 0
       },
       "milestones": {
-        "first32768": 14981
+        "first32768": 14883
       },
       "maxTile": 32768,
-      "traceSha256": "aedec4a5e3c49b2211da213595061bc150177f13d51ef11ce42a0cc9fdf3f5c6",
+      "traceSha256": "5c5daebdc7e7cc3bc572a0a6ee34bb3c7f4977515e54381b6193aa07704cc048",
       "status": "complete"
     },
     {
       "campaign": "03649ac181519e19383bda344767deedfa687a9a751240000a20f9eaa3fce82a",
-      "seed": 66,
+      "seed": 218,
       "board": [
-        32768,
-        2048,
-        128,
-        2,
-        16384,
-        1024,
-        64,
         4,
+        2,
+        4,
+        2,
+        8,
+        64,
+        32,
+        16,
+        16384,
+        8192,
         512,
         256,
-        16,
-        2,
-        16,
-        4,
-        2,
-        4
+        32768,
+        4096,
+        2048,
+        2
       ],
-      "score": 698936,
-      "steps": 24218,
-      "rngDraws": 48440,
+      "score": 830200,
+      "steps": 29245,
+      "rngDraws": 58494,
       "phaseCounts": {
         "td": 14918,
-        "egtb": 9300,
+        "egtb": 14327,
         "adaptive": 0
       },
       "milestones": {
         "first32768": 14918
       },
       "maxTile": 32768,
-      "traceSha256": "9c89edfa0cf1b1731bd9be639a84183b0e3f21be4b500d1d4dfc81695e40e02b",
+      "traceSha256": "664f4156cebbd2e75408c2a69f9b913f15f0f8d366da5033ae46830356abf719",
       "status": "complete"
     }
   ]
