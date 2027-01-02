@@ -15,7 +15,7 @@
   "total_uncompressed_data_bytes": 33554427,
   "gzip_bytes": 18526282,
   "raw_sha256": "8b1d2039235ef145cc0c8e8e7a7dae45a23e4dc81ecac6916c29b52e30e53249",
-  "gzip_sha256": "267d59701f98bb85cef5feee81ac8dc5346a5d75f1cba005487e1a4a1eb2f675",
+  "gzip_sha256": "0f9fd590568088a9bfea136247159a983501dcb8e025e40287088fa1ff2a12c0",
   "candidate_records": 26230774,
   "layer_quotas": {
     "0": 2,
