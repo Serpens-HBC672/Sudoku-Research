@@ -1,0 +1,235 @@
+name: Operation 65536+ Seed Sweep
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: New or unfinished seeds to attempt
+        required: true
+        default: '200'
+      start:
+        description: Inclusive lower uint32 seed bound
+        required: true
+        default: '0'
+      end:
+        description: Inclusive upper uint32 seed bound
+        required: true
+        default: '4294967295'
+      shards:
+        description: Matrix jobs (1–20)
+        required: true
+        default: '20'
+      budget_minutes:
+        description: Search time per job (1–300; remaining job time is for saving)
+        required: true
+        default: '50'
+  push:
+    branches: ['Codex/2048-Seed-Sweep/**']
+    paths:
+      - .github/workflows/2048-seed-sweep.yml
+      - tools/2048-operation/embed-hybrid.cjs
+      - tools/2048-operation/sweep/*.cjs
+      - tools/2048-operation/sweep/request.json
+permissions:
+  contents: write
+concurrency:
+  group: operation-65536-seed-sweep
+  cancel-in-progress: false
+env:
+  MODEL_URL: https://github.com/Serpens-HBC672/Sudoku-Research/releases/download/2048-model-8x6-0899be24-v1/8x6patt.f32
+  MODEL_SHA: 4e9342fa525ae41d5268e294f396dd066822cd9df88076b864d35f356f3f3297
+jobs:
+  classify:
+    if: github.ref == 'refs/heads/Codex/2048-Seed-Sweep/Operation-65536++'
+    runs-on: ubuntu-24.04
+    outputs:
+      mode: ${{ steps.classify.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: classify
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = workflow_dispatch ]; then
+            echo mode=sweep >> "$GITHUB_OUTPUT"
+          elif [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            git cat-file -e "$BEFORE^{commit}" 2>/dev/null || git fetch --depth=1 origin "$BEFORE"
+            if git diff --name-only "$BEFORE" HEAD | grep -Fxq tools/2048-operation/sweep/request.json; then
+              echo mode=sweep >> "$GITHUB_OUTPUT"
+            else
+              echo mode=verify >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo mode=verify >> "$GITHUB_OUTPUT"
+          fi
+
+  verify:
+    needs: classify
+    if: needs.classify.outputs.mode == 'verify'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/8x6patt.f32
+          key: operation65536-td8-4e9342fa525ae41d
+      - name: Verify pinned model
+        run: |
+          set -euo pipefail
+          test -f "$RUNNER_TEMP/8x6patt.f32" || curl -fLsS --retry 3 "$MODEL_URL" -o "$RUNNER_TEMP/8x6patt.f32"
+          echo "$MODEL_SHA  $RUNNER_TEMP/8x6patt.f32" | sha256sum -c -
+      - name: Three-stage replay and resume checks
+        run: |
+          set -euo pipefail
+          node tools/2048-operation/embed-hybrid.cjs
+          node tools/2048-operation/sweep/test-resume.cjs "$RUNNER_TEMP/8x6patt.f32"
+          node tools/2048-operation/benchmark-trajectory.cjs
+          node tools/2048-operation/egtb-extension/test-extension.cjs
+          test "$(git hash-object tools/drafting-games-1.single-2.html)" = 99ddb771acb00c7fd25163d3b3e908b74323fe96
+      - name: Browser replay matches headless prefix
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/browser" playwright --no-audit --no-fund
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install chromium
+          node tools/2048-operation/sweep/test-browser-hybrid.cjs "$RUNNER_TEMP/8x6patt.f32"
+          node tools/2048-operation/test-adaptive-browser.cjs
+      - name: Publish verified hybrid replay page
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tools/2048-Operation-65536-Plus.html
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'feat(2048): embed verified three-stage replay mode'
+          git push origin "HEAD:$GITHUB_REF"
+
+  plan:
+    needs: classify
+    if: needs.classify.outputs.mode == 'sweep'
+    runs-on: ubuntu-24.04
+    outputs:
+      campaign: ${{ steps.plan.outputs.campaign }}
+      count: ${{ steps.plan.outputs.count }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      budget_seconds: ${{ steps.plan.outputs.budget_seconds }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_COUNT: ${{ inputs.count }}
+          INPUT_START: ${{ inputs.start }}
+          INPUT_END: ${{ inputs.end }}
+          INPUT_SHARDS: ${{ inputs.shards }}
+          INPUT_BUDGET: ${{ inputs.budget_minutes }}
+        run: |
+          set -euo pipefail
+          node <<'JS'
+          const fs=require('fs'),assert=require('assert/strict'),{spawnSync}=require('child_process');
+          const C=require('./tools/2048-operation/sweep/core.cjs');
+          assert(C.readPage().html.includes('option value="hybrid"'),'Verified hybrid page not published yet');
+          const i=process.env.EVENT==='workflow_dispatch'?{count:process.env.INPUT_COUNT,start:process.env.INPUT_START,end:process.env.INPUT_END,shards:process.env.INPUT_SHARDS,budgetMinutes:process.env.INPUT_BUDGET}:JSON.parse(fs.readFileSync('tools/2048-operation/sweep/request.json','utf8'));
+          const b=Number(i.budgetMinutes);assert(Number.isInteger(b)&&b>=1&&b<=300);
+          const run=spawnSync(process.execPath,['tools/2048-operation/sweep/plan.cjs','--count',String(i.count),'--start',String(i.start),'--end',String(i.end),'--shards',String(i.shards),'--out','sweep-plans'],{stdio:'inherit'});
+          assert.equal(run.status,0);fs.appendFileSync(process.env.GITHUB_OUTPUT,'budget_seconds='+b*60+'\n');
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sweep-plan
+          path: sweep-plans
+          if-no-files-found: error
+          retention-days: 7
+
+  sweep:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: sweep-plan
+          path: sweep-plans
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/8x6patt.f32
+          key: operation65536-td8-4e9342fa525ae41d
+      - name: Verify model and process assigned seeds
+        env:
+          CAMPAIGN: ${{ needs.plan.outputs.campaign }}
+          SHARD: ${{ matrix.shard }}
+          BUDGET: ${{ needs.plan.outputs.budget_seconds }}
+        run: |
+          set -euo pipefail
+          test -f "$RUNNER_TEMP/8x6patt.f32" || curl -fLsS --retry 3 "$MODEL_URL" -o "$RUNNER_TEMP/8x6patt.f32"
+          echo "$MODEL_SHA  $RUNNER_TEMP/8x6patt.f32" | sha256sum -c -
+          test "$(node tools/2048-operation/sweep/run.cjs --identify | jq -r .campaign)" = "$CAMPAIGN"
+          node tools/2048-operation/sweep/run.cjs --model "$RUNNER_TEMP/8x6patt.f32" --plan "sweep-plans/$SHARD.json" --base "tools/2048-operation/sweep/results/$CAMPAIGN" --out "sweep-delta" --budget-seconds "$BUDGET"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sweep-shard-${{ matrix.shard }}
+          path: sweep-delta/
+          if-no-files-found: warn
+          retention-days: 14
+
+  collect:
+    needs: [plan,sweep]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.count != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: Codex/2048-Seed-Sweep/Operation-65536++
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: sweep-plan
+          path: sweep-plans
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: sweep-shard-*
+          path: sweep-artifacts
+      - name: Merge available completed seeds and checkpoints
+        env:
+          CAMPAIGN: ${{ needs.plan.outputs.campaign }}
+          PLANNED: ${{ needs.plan.outputs.count }}
+        run: |
+          set -euo pipefail
+          test "$(node tools/2048-operation/sweep/run.cjs --identify | jq -r .campaign)" = "$CAMPAIGN"
+          if ! find sweep-artifacts -name manifest.json -print -quit 2>/dev/null | grep -q .; then
+            echo "No shard checkpoints were available; retry planned range." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          node tools/2048-operation/sweep/collect.cjs --base "tools/2048-operation/sweep/results/$CAMPAIGN" --artifacts sweep-artifacts --plan-dir sweep-plans
+          echo "Planned seeds this invocation: $PLANNED" >> "$GITHUB_STEP_SUMMARY"
+          cat "tools/2048-operation/sweep/results/$CAMPAIGN/summary.json" >> "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "tools/2048-operation/sweep/results/$CAMPAIGN"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'research(2048): persist completed seeds and resume checkpoints'
+          git push origin "HEAD:$GITHUB_REF"

@@ -16,7 +16,7 @@ async function run(browser, engine, rate, moves, modelFile){
   await page.evaluate(()=>{document.querySelector('#nodes2048').value='10000';Drafting2048.newGame();});
   const initial=await page.evaluate(()=>Drafting2048.getState());
   assert.equal(initial.seed,42); assert.equal(initial.rngDraws,4); assert.deepEqual(initial.board,Game.initialBoard(Game.createRng(42)));
-  const options=await page.locator('#engine2048 option').count(); assert.equal(options,3);
+  const options=await page.locator('#engine2048 option').count(); assert.equal(options,4);
   if(engine==='egtb'){
     await page.locator('#engine2048').selectOption('egtb');
     await page.waitForFunction(()=>document.querySelector('#egtbStatus2048').dataset.state==='ready',null,{timeout:90000});
